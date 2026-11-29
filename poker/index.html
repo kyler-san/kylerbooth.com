@@ -173,6 +173,10 @@ const SCHEDULE = [
   "2027-02-09T18:00","2027-02-23T18:00","2027-03-09T18:00","2027-03-23T18:00",
 ];
 const GAME_HOURS = 4.5; // 6–10:30pm
+/* Names left off the RSVP choices (still on the leaderboard and game log). */
+const RSVP_HIDE = ["James A.","Bobby S."];
+/* Always RSVP'd in for every game; their chip can't be tapped off. */
+const RSVP_ALWAYS = ["Kyler B."];
 /* ===== end data ===== */
 
 const $ = s => document.querySelector(s);
@@ -225,11 +229,14 @@ function rsvp(game){
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   const counts={};GAMES.forEach(g=>g.players.forEach(([n])=>counts[n]=(counts[n]||0)+1));
   const extra=(store.get("poker-extra-names")||"").split("|").filter(Boolean);
-  const roster=[...new Set([...Object.keys(counts),...extra])].sort((a,b)=>a.localeCompare(b));
+  const hidden=new Set(RSVP_HIDE.map(n=>n.toLowerCase()));
+  const roster=[...new Set([...Object.keys(counts),...extra])].filter(n=>!hidden.has(n.toLowerCase())).sort((a,b)=>a.localeCompare(b));
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const clean=t=>String(t||"").replace(/[<>"&]/g,"").replace(/\s+/g," ").trim().slice(0,30);
   let going={}, loaded=false;
-  const isIn=n=>going[n.toLowerCase()]?.status==="in";
+  const always=new Set(RSVP_ALWAYS.map(n=>n.toLowerCase()));
+  const isIn=n=>always.has(n.toLowerCase())||going[n.toLowerCase()]?.status==="in";
+  RSVP_ALWAYS.forEach(n=>{if(!roster.some(r=>r.toLowerCase()===n.toLowerCase()))roster.push(n)});
   function take(list){
     going={};(list||[]).forEach(r=>{going[r.name.toLowerCase()]=r;
       if(r.status==="in"&&!roster.some(n=>n.toLowerCase()===r.name.toLowerCase()))roster.push(r.name)});
@@ -237,8 +244,10 @@ function rsvp(game){
   }
   function draw(msg){
     const ins=roster.filter(isIn), rest=roster.filter(n=>!isIn(n));
-    const guests=ins.reduce((t,n)=>t+(going[n.toLowerCase()].guests||0),0), total=ins.length+guests;
-    const chip=(n,on)=>`<button class="rv-n ${on?"on":""}" data-n="${esc(n)}">${on?"✓ ":""}${esc(n)}</button>`;
+    const guests=ins.reduce((t,n)=>t+(going[n.toLowerCase()]?.guests||0),0), total=ins.length+guests;
+    const chip=(n,on)=>always.has(n.toLowerCase())
+      ?`<span class="rv-n on">✓ ${esc(n)}</span>`
+      :`<button class="rv-n ${on?"on":""}" data-n="${esc(n)}">${on?"✓ ":""}${esc(n)}</button>`;
     box.innerHTML=`<div class="rv-in">
         <div class="rv-h">${loaded?(total?`✓ ${total} coming${guests?` (incl. ${guests} guest${guests>1?"s":""})`:""}`:"No one's in yet"):"Loading who's in…"}</div>
         ${ins.length?`<div class="rv-names">${ins.map(n=>chip(n,true)).join("")}</div>`:""}
