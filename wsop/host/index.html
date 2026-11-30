@@ -20,7 +20,8 @@
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
   .ctl .grid2:first-child{margin-top:0}
   .ctl .big{min-height:58px;font-size:21px;font-weight:900}
-  .adj{min-height:1.3em;margin-top:8px;text-align:center;color:var(--teal);font-weight:700}
+  .adj{margin-top:10px;text-align:center;color:var(--teal);font-weight:700}
+  .adj:empty{display:none}
   .btn{appearance:none;border:1px solid var(--line);background:var(--dusk-2);color:var(--cream);border-radius:12px;padding:12px 12px;
     font:700 17px var(--sans);cursor:pointer;min-height:46px}
   .btn.go{background:var(--sun);color:var(--night);border-color:var(--sun)}
@@ -34,7 +35,29 @@
   .row{display:flex;gap:8px;margin-top:10px;align-items:center}
   input.t,textarea.t{flex:1;min-width:0;background:rgba(0,0,0,.25);color:var(--cream);border:1px solid var(--line);border-radius:12px;padding:11px;font:500 17px var(--sans)}
   textarea.t{width:100%;min-height:220px;line-height:1.4}
-  .pl{display:grid;grid-template-columns:1fr 78px 70px 44px;gap:8px;align-items:center;padding:10px 12px}
+  .pl{display:grid;grid-template-columns:1fr 82px 74px;gap:8px;align-items:center;padding:10px 12px}
+  .pl.out{background:rgba(43,23,92,.45);grid-template-columns:1fr auto}
+  .pl.out .nm{color:var(--haze);font-weight:700}
+  .pl.out .btn{min-height:38px;padding:6px 10px;font-size:15px;color:var(--haze)}
+  .now{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .now .lv{font-weight:900;font-size:22px;line-height:1.1}
+  .now .lv span{display:block;font-size:17px;color:var(--haze);font-weight:700}
+  .now .t{font-weight:900;font-size:54px;line-height:1;color:var(--sun)}
+  .now .t.paused{color:var(--haze)}
+  details.dd{margin-top:14px}
+  details.dd summary{list-style:none;display:flex;justify-content:space-between;align-items:center;background:var(--dusk);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:20px}
+  details.dd summary::-webkit-details-marker{display:none}
+  details.dd summary::after{content:"▾";color:var(--haze);font-size:18px;transition:transform .2s}
+  details.dd[open] summary::after{transform:rotate(180deg)}
+  details.dd[open] summary{margin-bottom:10px}
+  .tbls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .tbl{text-align:center}
+  .tbl .lbl{font-weight:900;font-size:16px;color:var(--sun);margin-bottom:20px}
+  .felt{position:relative;aspect-ratio:1.35;margin:0 14px}
+  .felt::before{content:"";position:absolute;inset:16% 14%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,#1f7a4a,#0f4a2c);border:4px solid #5a2f1a;box-shadow:inset 0 0 12px rgba(0,0,0,.5)}
+  .seat{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--cream);color:var(--night);font-weight:900;font-size:12px;letter-spacing:-.02em;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .seat.gone{background:rgba(255,241,214,.18);color:var(--haze);text-decoration:line-through}
   .pl .nm{font-weight:900;font-size:20px;line-height:1.1;overflow-wrap:anywhere}
   .pl .meta{font-size:14px;color:var(--haze)}
   .pl .btn{padding:10px 6px}
@@ -192,6 +215,28 @@ function applyChips() {
   if (plan.total > 0) { S.stack = plan.total; S.rebuyStack = plan.total; }
 }
 
+/* ---------- seat map ---------- */
+// Short labels: initials for two-word names, first two letters otherwise; longer if two players would match.
+function seatLabels() {
+  const base = (n) => { const w = n.replace(/[^A-Za-z0-9 ]/g, "").trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
+  const names = S.players.map((p) => p.name), b = {}, out = {};
+  names.forEach((n) => (b[n] = base(n)));
+  names.forEach((n) => (out[n] = names.some((m) => m !== n && b[m] === b[n]) ? n.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() : b[n]));
+  return out;
+}
+function seatsHtml() {
+  const seated = S.players.filter((p) => p.table);
+  if (!seated.length) return "";
+  const lab = seatLabels(), T = [...new Set(seated.map((p) => p.table))].sort();
+  return `<div class="tbls">${T.map((t) => {
+    const at = seated.filter((p) => p.table === t).sort((a, b) => a.seat - b.seat), n = Math.max(at.length, 2);
+    return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${at.map((p, i) => {
+      const a = (-90 + (i * 360) / n) * Math.PI / 180, x = 50 + 47 * Math.cos(a), y = 50 + 44 * Math.sin(a);
+      return `<span class="seat ${S.out.includes(p.name) ? "gone" : ""}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" title="Seat ${p.seat}: ${esc(p.name)}">${esc(lab[p.name])}</span>`;
+    }).join("")}</div></div>`;
+  }).join("")}</div>`;
+}
+
 /* ---------- view ---------- */
 function draw() {
   const app = $("#app");
@@ -210,6 +255,8 @@ function draw() {
   let h = `<div class="top"><h1 class="wordmark one"><span>WSOP host</span></h1><nav><a href="/wsop/tv/" target="_blank">TV board</a><a href="/wsop/">Public page</a></nav></div>
 
   <div class="box ctl">
+    <div class="now"><div class="lv">${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}<span class="tnum">${k.cur.type === "break" ? "Next " + (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</span></div>
+      <div class="t tnum ${k.running ? "" : "paused"}" id="clk">${W.clockText(k.left)}</div></div>
     <div class="grid2"><button class="btn go big" id="start" ${k.running ? "disabled" : ""}>Start</button><button class="btn big" id="pause" ${k.running ? "" : "disabled"}>Pause</button></div>
     <div class="grid4"><button class="btn" id="m5">−5 min</button><button class="btn" id="m1">−1 min</button><button class="btn" id="p1">+1 min</button><button class="btn" id="p5">+5 min</button></div>
     <div class="grid2"><button class="btn" id="prev">◀ Level</button><button class="btn" id="next">Level ▶</button></div>
@@ -220,13 +267,12 @@ function draw() {
   <div class="box"><div class="row" style="margin-top:0"><input class="t" id="newname" placeholder="Add a walk-in" maxlength="30"><button class="btn go" id="addnew">Add</button></div>
     <div class="muted" style="margin-top:8px">Everyone who RSVPs is added automatically.</div></div>`;
 
-  alive.forEach((p) => {
+  alive.slice().sort((x, y) => x.name.localeCompare(y.name)).forEach((p) => {
     const i = S.players.indexOf(p);
     const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", p.rebuys ? p.rebuys + (p.rebuys > 1 ? " rebuys" : " rebuy") : ""].filter(Boolean).join(", ");
     h += `<div class="box pl"><div><div class="nm">${esc(p.name)}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>
       <button class="btn cool" data-rebuy="${i}" ${S.started && k.rebuysOpen ? "" : "disabled"}>Rebuy</button>
-      <button class="btn hot" data-bust="${i}" ${S.started ? "" : "disabled"}>Bust</button>
-      <button class="btn" data-rm="${i}" aria-label="Remove ${esc(p.name)}">✕</button>`;
+      <button class="btn hot" data-bust="${i}" ${S.started ? "" : "disabled"}>Bust</button>`;
     if (ui.open === i) {
       h += `<div class="pick"><div class="q">${esc(p.name)} busted.${k.rebuysOpen ? " Rebuys are open." : ""}</div>
         <div class="grid2" style="margin:0">${k.rebuysOpen ? `<button class="btn cool" id="b-rebuy">Rebuy ${W.money(S.rebuyCost)}</button>` : `<button class="btn" id="b-cancel">Cancel</button>`}
@@ -234,28 +280,24 @@ function draw() {
     }
     h += `</div>`;
   });
+  gone.forEach((p) => {
+    h += `<div class="box pl out"><div><div class="nm">${esc(p.name)}</div><div class="meta">Out in ${W.ord(W.place(S, p.name))}${p.rebuys ? `, ${p.rebuys} rebuy${p.rebuys > 1 ? "s" : ""}` : ""}</div></div>
+      <button class="btn" data-revive="${esc(p.name)}">Bring back</button></div>`;
+  });
 
-  if (gone.length) {
-    h += `<h2>Out</h2><div class="box">${gone.map((p) =>
-      `<div class="gone"><div><b>${W.ord(W.place(S, p.name))}</b> ${esc(p.name)}</div>
-        <button class="btn" data-revive="${esc(p.name)}">Bring back</button></div>`
-    ).join("")}</div>`;
-  }
-
-  h += `<h2>Seats</h2><div class="box">
+  h += `<h2>Seats</h2><div class="box">${seatsHtml()}
     <div class="row" style="margin-top:0"><span class="muted" style="flex:1">Randomly seat everyone still in at ${S.tables} table${S.tables > 1 ? "s" : ""}. Shows on the TV.</span>
       <button class="btn cool" id="seats" ${alive.length ? "" : "disabled"}>Shuffle</button></div></div>
 
-  <h2>Starting stack</h2>
-  <div class="box"><div class="muted" style="margin-bottom:10px">How many of each chip you have. Split evenly across ${plan.stacks} stacks (${S.players.length} players + extra for rebuys).</div>
+  <details class="dd"><summary>Starting stack</summary><div class="box"><div class="muted" style="margin-bottom:10px">How many of each chip you have. Split evenly across ${plan.stacks} stacks (${S.players.length} players + extra for rebuys).</div>
     <div class="stk">${plan.per.map((c) => `<span class="pc" style="--c:${c.c};--e:${c.e}"></span><span class="cl"><b>${c.name}</b> ${W.num(c.v)}</span>
       <input class="t tnum" data-inv="${c.name}" inputmode="numeric" placeholder="0" value="${c.have || ""}" aria-label="${c.name} chips you have">`).join("")}
       <span></span><span class="cl">Extra stacks for rebuys</span><input class="t tnum" id="rbs" inputmode="numeric" value="${S.rebuyStacks ?? 4}"></div>
     <div class="give">${plan.any ? `Each stack: ${plan.per.filter((c) => c.each).map((c) => `<b>${c.each}</b> ${c.name.toLowerCase()}`).join(", ") || "not enough chips"}<br>
       = <b>${W.num(plan.total)}</b> in chips per player and per rebuy${plan.per.some((c) => c.have - c.each * plan.stacks) ? `<br><span class="muted">Left in the case: ${plan.per.filter((c) => c.have - c.each * plan.stacks).map((c) => `${c.have - c.each * plan.stacks} ${c.name.toLowerCase()}`).join(", ")}</span>` : ""}`
-      : `<span class="muted">Enter your chips and each player's stack is worked out here.</span>`}</div></div>
+      : `<span class="muted">Enter your chips and each player's stack is worked out here.</span>`}</div></div></details>
 
-  <details ${S.started ? "" : "open"}><summary>Settings</summary><div class="box set">
+  <details class="dd"><summary>Settings</summary><div class="box set">
     <label for="s-buyin">Buy-in $</label><input class="t tnum" id="s-buyin" data-set="buyin" inputmode="decimal" value="${S.buyin}">
     <label for="s-rc">Rebuy $</label><input class="t tnum" id="s-rc" data-set="rebuyCost" inputmode="decimal" value="${S.rebuyCost}">
     <label for="s-thru">Rebuys through level (0 = all night)</label><input class="t tnum" id="s-thru" data-set="rebuyThru" inputmode="numeric" value="${S.rebuyThru}">
@@ -264,12 +306,16 @@ function draw() {
     <label for="s-tables">Tables</label><input class="t tnum" id="s-tables" data-set="tables" inputmode="numeric" value="${S.tables}">
     <label for="s-pay">Payout % (blank = winner take all, 2nd gets money back)</label><input class="t tnum" id="s-pay" data-setstr="payoutPct" placeholder="50/30/20" value="${esc(S.payoutPct || "")}">
   </div>
-  <div class="box"><label class="muted" for="s-levels">Blind levels, one per line: small/big, optional /ante, optional minutes. "break 10" adds a break.</label>
-    <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
-    <div class="row"><button class="btn" id="lv-reset">Use default levels</button><button class="btn go" id="lv-save">Save levels</button></div></div>
-  <button class="btn hot wide" id="reset">Reset the tournament</button></details>`;
+  <button class="btn hot wide" id="reset">Reset the tournament</button></details>
 
+  <details class="dd"><summary>Blinds</summary>
+  <div class="box"><label class="muted" for="s-levels">One level per line: small/big, optional /ante, optional minutes. "break 10" adds a break.</label>
+    <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
+    <div class="row"><button class="btn" id="lv-reset">Use default levels</button><button class="btn go" id="lv-save">Save levels</button></div></div></details>`;
+
+  const openDd = [...document.querySelectorAll("details.dd[open] summary")].map((x) => x.textContent);
   app.innerHTML = h;
+  document.querySelectorAll("details.dd").forEach((d) => { if (openDd.includes(d.querySelector("summary").textContent)) d.open = true; });
   bind(k, alive);
 }
 
@@ -289,11 +335,6 @@ function bind(k, alive) {
   on("b-rebuy", () => bust(S.players[ui.open].name, null, true));
   on("b-out", () => bust(S.players[ui.open].name, null, false));
   on("b-cancel", () => { ui = { open: null }; draw(); });
-  document.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => {
-    const p = S.players[+b.dataset.rm];
-    if (confirm(`Remove ${p.name} from the tournament? Use this for a mistaken sign-up, not a bust.`))
-      act(() => { S.players.splice(+b.dataset.rm, 1); S.ko = S.ko.filter((x) => x.victim !== p.name && x.by !== p.name); S.skip = [...(S.skip || []), p.name]; });
-  }));
   document.querySelectorAll("[data-revive]").forEach((b) => (b.onclick = () => revive(b.dataset.revive)));
   document.querySelectorAll("[data-inv]").forEach((el) => (el.onchange = () => {
     const v = Math.max(0, Math.floor(Number(el.value) || 0));
@@ -322,7 +363,12 @@ function bind(k, alive) {
 }
 
 // Clock tick; redraw when a level rolls over.
-setInterval(() => { if (KEY && W.clock(S, W.now()).idx !== lastIdx) draw(); }, 1000);
+setInterval(() => {
+  if (!KEY) return;
+  const k = W.clock(S, W.now());
+  if (k.idx !== lastIdx) return draw();
+  const el = $("#clk"); if (el) el.textContent = W.clockText(k.left);
+}, 250);
 
 async function sync(first) {
   try {
