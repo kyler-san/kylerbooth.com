@@ -76,6 +76,14 @@
   .stk .cl{color:var(--haze)} .stk .cl b{color:var(--cream)}
   .give{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.5}
   .give b{font-weight:900}
+  .ss{display:flex;justify-content:space-between;align-items:baseline}
+  .ss b{font-size:34px;color:var(--sun)}
+  .each{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}
+  .ec{display:inline-flex;align-items:center;gap:6px}
+  .ec .pc{width:22px;height:22px}
+  .why{margin:6px 0 8px;padding-left:18px;color:var(--cream);font-size:15px}
+  .why li{margin:3px 0}
+  .warn{color:var(--pink);font-weight:700;margin:6px 0}
   .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
     background:rgba(28,14,61,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
   .bar .in{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center}
@@ -146,6 +154,7 @@ function syncRsvps() {
     add.forEach((name) => S.players.push({ name, rebuys: 0, chips: null, table: null, seat: null }));
     S.players = S.players.filter((p) => !drop.includes(p));
     S.auto = [...auto.filter((n) => !drop.some((d) => d.name === n)), ...add];
+    applyChips();
   }, null, true);
   draw();
 }
@@ -204,15 +213,36 @@ function drawSeats() {
 }
 
 /* ---------- chips: what you own -> what each stack gets (shown only here) ---------- */
+let planMemo = { key: "", plan: null };
 function chipPlan() {
-  const inv = S.chipInv || {}, stacks = Math.max(1, S.players.length + (S.rebuyStacks ?? 4));
-  const per = W.CHIPS.map((c) => ({ ...c, have: +inv[c.name] || 0, each: Math.floor((+inv[c.name] || 0) / stacks) }));
-  const total = per.reduce((t, c) => t + c.each * c.v, 0);
-  return { per, stacks, total, any: per.some((c) => c.have > 0) };
+  const n = Math.max(1, S.players.length + (S.rebuyStacks ?? 4));
+  const key = JSON.stringify([S.chipInv || {}, n, S.levelsText, S.levelMin]);
+  if (planMemo.key !== key) planMemo = { key, plan: W.planStacks(S.chipInv || {}, n, W.levels(S)) };
+  return planMemo.plan;
 }
 function applyChips() {
   const plan = chipPlan();
   if (plan.total > 0) { S.stack = plan.total; S.rebuyStack = plan.total; }
+}
+function stackHtml(plan) {
+  const any = plan.chips.some((c) => c.have > 0), fmt = (c, k) => `<b>${k}</b> ${c.name.toLowerCase()}`;
+  if (!any) return `<span class="muted">Enter how many of each chip you own and the starting stack is worked out here.</span>`;
+  if (!plan.total) return `<span class="warn">${plan.warn}</span>`;
+  const used = plan.per.filter((c) => c.each), small = plan.per[0], why = [];
+  if (small.each) why.push(`${small.each} ${small.name.toLowerCase()}s each so everyone can post the early blinds without making change`);
+  why.push(`About ${Math.round(plan.total / plan.ref.bb)} big blinds at ${W.num(plan.ref.sb)}/${W.num(plan.ref.bb)}, ${plan.count} chips a stack`);
+  const top = plan.per[plan.per.length - 1];
+  if (top.have && !top.each) why.push(`${top.name}s stay in the bank for color-ups and rebuys`);
+  if (plan.colorUp) {
+    const t = W.setTimes(S, W.now()).times[plan.colorUp.idx];
+    why.push(`Color up the ${plan.colorUp.small.name.toLowerCase()}s at break ${plan.colorUp.num}${S.started ? "" : " (around " + W.timeText(t).replace(":00", "") + ")"}: after that every blind is a multiple of ${W.num(plan.colorUp.next.v)}`);
+  }
+  const bank = plan.bank.filter((c) => c.left > 0);
+  return `<div class="ss"><span class="muted">Starting stack</span><b class="tnum">${W.num(plan.total)}</b></div>
+    <div class="each">${used.map((c) => `<span class="ec"><span class="pc" style="--c:${c.c};--e:${c.e}"></span>${fmt(c, c.each)}</span>`).join("")}</div>
+    <ul class="why">${why.map((w) => `<li>${w}</li>`).join("")}</ul>
+    ${plan.warn ? `<div class="warn">${plan.warn}</div>` : ""}
+    ${bank.length ? `<div class="muted">Left in the bank after ${plan.n} stacks: ${bank.map((c) => `${c.left} ${c.name.toLowerCase()}`).join(", ")}</div>` : ""}`;
 }
 
 /* ---------- seat map ---------- */
@@ -289,13 +319,11 @@ function draw() {
     <div class="row" style="margin-top:0"><span class="muted" style="flex:1">Randomly seat everyone still in at ${S.tables} table${S.tables > 1 ? "s" : ""}. Shows on the TV.</span>
       <button class="btn cool" id="seats" ${alive.length ? "" : "disabled"}>Shuffle</button></div></div>
 
-  <details class="dd"><summary>Starting stack</summary><div class="box"><div class="muted" style="margin-bottom:10px">How many of each chip you have. Split evenly across ${plan.stacks} stacks (${S.players.length} players + extra for rebuys).</div>
-    <div class="stk">${plan.per.map((c) => `<span class="pc" style="--c:${c.c};--e:${c.e}"></span><span class="cl"><b>${c.name}</b> ${W.num(c.v)}</span>
+  <details class="dd"><summary>Starting stack</summary><div class="box"><div class="muted" style="margin-bottom:10px">How many of each chip you own in total. Stacks are made for ${plan.n} (${S.players.length} players + extra for rebuys).</div>
+    <div class="stk">${plan.chips.map((c) => `<span class="pc" style="--c:${c.c};--e:${c.e}"></span><span class="cl"><b>${c.name}</b> ${W.num(c.v)}</span>
       <input class="t tnum" data-inv="${c.name}" inputmode="numeric" placeholder="0" value="${c.have || ""}" aria-label="${c.name} chips you have">`).join("")}
       <span></span><span class="cl">Extra stacks for rebuys</span><input class="t tnum" id="rbs" inputmode="numeric" value="${S.rebuyStacks ?? 4}"></div>
-    <div class="give">${plan.any ? `Each stack: ${plan.per.filter((c) => c.each).map((c) => `<b>${c.each}</b> ${c.name.toLowerCase()}`).join(", ") || "not enough chips"}<br>
-      = <b>${W.num(plan.total)}</b> in chips per player and per rebuy${plan.per.some((c) => c.have - c.each * plan.stacks) ? `<br><span class="muted">Left in the case: ${plan.per.filter((c) => c.have - c.each * plan.stacks).map((c) => `${c.have - c.each * plan.stacks} ${c.name.toLowerCase()}`).join(", ")}</span>` : ""}`
-      : `<span class="muted">Enter your chips and each player's stack is worked out here.</span>`}</div></div></details>
+    <div class="give">${stackHtml(plan)}</div></div></details>
 
   <details class="dd"><summary>Settings</summary><div class="box set">
     <label for="s-buyin">Buy-in $</label><input class="t tnum" id="s-buyin" data-set="buyin" inputmode="decimal" value="${S.buyin}">

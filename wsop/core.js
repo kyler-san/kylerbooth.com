@@ -46,6 +46,57 @@
     players: [], out: [], ko: [], feed: null, seq: 0,
   });
 
+  /* ---------- starting stack planner ----------
+     Given how many of each chip you own and how many stacks to make (players + rebuys), pick a
+     per-player stack the way a tournament director would, not just an even split:
+       - enough of the smallest chip (8-12) to post the early blinds without making change
+       - total around 200 big blinds at the level-2 blinds, on a round number
+       - 25-50 chips per stack so it's easy to handle
+       - a few of the next chip for change, mostly mid chips, the top chip kept in the bank
+         for color-ups and rebuys
+     Also works out when the smallest chip can be colored up. */
+  W.planStacks = (inv, n, L) => {
+    const chips = W.CHIPS.map((c) => ({ ...c, have: Math.max(0, Math.floor(+(inv || {})[c.name] || 0)) })).sort((a, b) => a.v - b.v);
+    n = Math.max(1, n | 0);
+    const lv = L.filter((x) => x.type === "level"), ref = lv[1] || lv[0] || { sb: 25, bb: 50 };
+    const target = 200 * ref.bb, caps = chips.map((c) => Math.floor(c.have / n)), hi = [20, 20, 25, 15, 6];
+    const cur = chips.map(() => 0), last = chips.length - 1;
+    let best = null;
+    const score = (total, count) => {
+      let s = (Math.abs(total - target) / target) * 100;
+      s += total % 1000 === 0 ? 0 : total % 500 === 0 ? 2 : 8;
+      s += Math.max(0, 25 - count) * 0.4 + Math.max(0, count - 50) * 0.4;
+      s += Math.max(0, Math.min(8, caps[0]) - cur[0]) * 3 + Math.max(0, cur[0] - 14) * 0.6;
+      if (caps[1] > 0) s += Math.max(0, Math.min(4, caps[1]) - cur[1]) + Math.max(0, cur[1] - 14) * 0.5;
+      if (caps[2] > 0) s += Math.max(0, Math.min(6, caps[2]) - cur[2]) * 0.6;
+      if (last >= 3) s += cur[last] * 1.2;
+      return s;
+    };
+    const rec = (i, total, count) => {
+      if (i === chips.length) { if (total > 0) { const sc = score(total, count); if (!best || sc < best.sc) best = { sc, cnt: cur.slice(), total, count }; } return; }
+      const top = Math.min(caps[i], hi[i] ?? 10);
+      for (let k = i === 0 ? Math.min(6, caps[0]) : 0; k <= top; k++) {
+        if (total + k * chips[i].v > target * 1.6) break;
+        cur[i] = k; rec(i + 1, total + k * chips[i].v, count + k);
+      }
+      cur[i] = 0;
+    };
+    rec(0, 0, 0);
+    if (!best) return { chips, n, target, ref, total: 0, per: [], bank: chips, warn: chips.some((c) => c.have) ? "Not enough chips for " + n + " stacks." : "" };
+    const per = chips.map((c, i) => ({ ...c, each: best.cnt[i] }));
+    const bank = chips.map((c, i) => ({ ...c, left: c.have - best.cnt[i] * n }));
+    // first break after which every blind is a multiple of the second-smallest chip
+    let colorUp = null;
+    if (chips.length > 1 && per[0].each) {
+      const v2 = chips[1].v, breaks = L.map((x, i) => (x.type === "break" ? i : -1)).filter((i) => i > -1);
+      const ok = (from) => L.slice(from).every((x) => x.type === "break" || (x.sb % v2 === 0 && x.bb % v2 === 0));
+      const b = breaks.findIndex((bi) => ok(bi + 1));
+      if (b > -1) colorUp = { idx: breaks[b], num: b + 1, small: chips[0], next: chips[1] };
+    }
+    const warn = caps[0] < 8 && chips[0].have ? `Short on ${chips[0].name.toLowerCase()}s: ${n} stacks really want ${8 * n}, you have ${chips[0].have}.` : "";
+    return { chips, n, target, ref, total: best.total, count: best.count, per, bank, colorUp, warn };
+  };
+
   /* ---------- formatting ---------- */
   W.esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   W.money = (n) => "$" + Math.round(n).toLocaleString("en-US");
