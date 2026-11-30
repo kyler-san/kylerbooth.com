@@ -360,7 +360,7 @@ function bind(k, alive) {
     const p = S.players[+b.dataset.rebuy]; act(() => { p.rebuys = (p.rebuys || 0) + 1; }, { type: "rebuy", victim: p.name });
   }));
   document.querySelectorAll("[data-bust]").forEach((b) => (b.onclick = () => {
-    const i = +b.dataset.bust; ui = ui.open === i ? { open: null } : { open: i }; draw();
+    bust(S.players[+b.dataset.bust].name, null, false); // straight out, no follow-up question (Undo or Bring back fixes a mistake)
   }));
   on("b-rebuy", () => bust(S.players[ui.open].name, null, true));
   on("b-out", () => bust(S.players[ui.open].name, null, false));

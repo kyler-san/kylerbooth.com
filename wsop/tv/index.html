@@ -269,7 +269,7 @@ function onFeed(f) {
     sound("bust");
   } else if (f.type === "rebuy") {
     const p = S.players.find((x) => x.name === f.victim), n = p ? p.rebuys : 1;
-    splash(`<div class="k">Back from the lot</div><div class="n">${esc(f.victim)}</div>
+    splash(`<div class="k">Encore</div><div class="n">${esc(f.victim)}</div>
       <div class="d">Rebuy number ${n}. Prize pool is now <b>${W.money(W.pool(S).net)}</b></div>`, 7000, "rise");
     sound("rebuy");
   } else if (f.type === "champ") {
