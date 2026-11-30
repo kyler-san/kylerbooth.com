@@ -84,28 +84,20 @@
   .tables div div span{color:var(--haze);display:inline-block;width:2.2em;font-weight:500}
   .seatscr .wordmark{font-size:4.2vw} .seatscr .wordmark span{transform-origin:50% 50%}
   .seatscr .fy{font-family:var(--wordmark);font-size:4.4vw;line-height:1.15;margin:1vh 0 1.5vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
-  /* seat chart: tall felt ovals, seat chips on the rail, names outside */
-  .tmap{display:flex;justify-content:center;gap:2vw;margin-top:1vh}
-  .tmap .tb{width:42vw;display:flex;flex-direction:column;align-items:center;padding-bottom:7vh}
-  .tmap h3{margin:0 0 5.2vw;font-weight:900;font-size:2.6vw;color:var(--sun);line-height:1}
-  .tmap .ov{position:relative;width:17.5vh;height:42vh;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#1f7a4a,#0f4a2c);
-    border:.45vw solid #5a2f1a;box-shadow:inset 0 0 2vw rgba(0,0,0,.55),0 1vh 3vh rgba(0,0,0,.45)}
-  .tmap .sp{position:absolute;width:0;height:0}
-  .tmap .sp b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:3.2vw;height:3.2vw;border-radius:50%;background:var(--cream);color:var(--night);
-    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6vw;box-shadow:0 .3vh 0 rgba(0,0,0,.35)}
-  .tmap .sp.dl b{background:var(--sun)} .tmap .sp.sb b{box-shadow:0 0 0 .3vw var(--teal)} .tmap .sp.bb b{box-shadow:0 0 0 .3vw var(--pink)}
-  .tmap .sp span{position:absolute;display:flex;flex-direction:column;gap:.4vh;white-space:nowrap;font-weight:700;font-size:2.2vw;line-height:1;text-transform:uppercase}
-  .tmap .sp span i{font-style:normal}
-  .tmap .sp.rt span{left:2.4vw;top:0;transform:translateY(-50%);align-items:flex-start}
-  .tmap .sp.lt span{right:2.4vw;top:0;transform:translateY(-50%);align-items:flex-end}
-  .tmap .sp.top span{bottom:2.3vw;left:0;transform:translateX(-50%);align-items:center}
-  .tmap .sp.bot span{top:2.3vw;left:0;transform:translateX(-50%);align-items:center}
-  .tmap .sp.dl span{color:var(--sun);font-weight:900}
-  .tmap em{font-style:normal;font-size:1vw;font-weight:900;padding:.25em .7em;border-radius:999px;background:var(--teal);color:var(--night);letter-spacing:.05em}
-  .tmap em.bb{background:var(--pink)}
-  .tmap.n3 .tb,.tmap.n4 .tb{width:23vw} .tmap.n3 .ov,.tmap.n4 .ov{width:15vh;height:36vh}
-  .tmap.n3 .sp span,.tmap.n4 .sp span{font-size:1.4vw} .tmap.n3 .sp b,.tmap.n4 .sp b{width:2.4vw;height:2.4vw;font-size:1.2vw}
-  .tmap.n3 .rt span,.tmap.n4 .rt span{left:1.8vw} .tmap.n3 .lt span,.tmap.n4 .lt span{right:1.8vw}
+  /* seat chart: the same wide-table drawing as the host phone, scaled up */
+  .tbls{display:flex;justify-content:center;gap:5vw;margin-top:2vh}
+  .tbl{width:38vw;text-align:center}
+  .tbl .lbl{font-weight:900;font-size:2.6vw;color:var(--sun);margin-bottom:3vh;line-height:1}
+  .felt{position:relative;aspect-ratio:1.35;margin:0 2vw}
+  .felt::before{content:"";position:absolute;inset:16% 14%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,#1f7a4a,#0f4a2c);
+    border:.4vw solid #5a2f1a;box-shadow:inset 0 0 2vw rgba(0,0,0,.5),0 1vh 3vh rgba(0,0,0,.4)}
+  .seat{position:absolute;width:4.4vw;height:4.4vw;margin:-2.2vw 0 0 -2.2vw;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--cream);color:var(--night);font-weight:900;font-size:1.7vw;letter-spacing:-.02em;box-shadow:0 .3vh 0 rgba(0,0,0,.35)}
+  .seat.dealer{background:var(--sun);color:var(--night)}
+  .seat i{position:absolute;top:100%;left:50%;transform:translate(-50%,-.4vw);font:900 1vw/1 var(--sans);font-style:normal;padding:.25vw .6vw;border-radius:999px;background:var(--teal);color:var(--night);letter-spacing:.03em}
+  .seat.bb i{background:var(--pink)}
+  .seat.sb{box-shadow:0 0 0 .3vw var(--teal),0 .3vh 0 rgba(0,0,0,.35)} .seat.bb{box-shadow:0 0 0 .3vw var(--pink),0 .3vh 0 rgba(0,0,0,.35)}
+  .tbls.n3 .tbl,.tbls.n4 .tbl{width:21vw} .tbls.n3 .seat,.tbls.n4 .seat{width:3vw;height:3vw;margin:-1.5vw 0 0 -1.5vw;font-size:1.2vw}
   .tables em{font-style:normal;font-size:.5em;font-weight:900;margin-left:.7em;padding:.2em .6em;border-radius:999px;background:var(--teal);color:var(--night);vertical-align:.35em;letter-spacing:.04em}
   .tables em.bb{background:var(--pink)}
   .tables div div.dl{color:var(--sun)} .tables div div.dl span{color:var(--sun);font-weight:900}

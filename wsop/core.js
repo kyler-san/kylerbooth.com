@@ -181,33 +181,27 @@
     return null;
   };
 
-  // The seat chart, shared by the TV and the host phone so both show the same thing: each table drawn as a
-  // tall felt oval with numbered seats around the rail and names outside. A designated dealer sits at the top;
-  // seat 1 is on the dealer's left and numbers run clockwise. Starting blinds are tagged. Busted players drop off.
+  // Seat-chip labels: initials for two-word names, first two letters otherwise; three letters if two players would match.
+  W.seatLabels = (s) => {
+    const base = (n) => { const w = n.replace(/[^A-Za-z0-9 ]/g, "").trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
+    const names = s.players.map((p) => p.name), b = {}, out = {};
+    names.forEach((n) => (b[n] = base(n)));
+    names.forEach((n) => (out[n] = names.some((m) => m !== n && b[m] === b[n]) ? n.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() : b[n]));
+    return out;
+  };
+  // The seat chart, shared by the TV and the host phone so both draw the same picture: each table a wide felt oval
+  // with a chip per seat. A designated dealer sits top center; seat 1 is on the dealer's left and seats run clockwise.
+  // Starting blinds get a ring and an SB / BB tag. Busted players drop off.
   W.seatMap = (s) => {
     const a = W.alive(s).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
     if (!T.length) return "";
-    const d = s.dealers ? 1 : 0;
-    // Seats are spaced evenly by distance around the rail (not by angle), so a tall table doesn't bunch them at the ends.
-    // K is the oval's height / width as drawn on both screens.
-    const K = 2.4, ring = (n) => {
-      const N = 720, pts = [], len = [0];
-      for (let j = 0; j <= N; j++) { const t = -Math.PI / 2 + (j / N) * 2 * Math.PI; pts.push([Math.cos(t), Math.sin(t)]); }
-      for (let j = 1; j <= N; j++) len.push(len[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], K * (pts[j][1] - pts[j - 1][1])));
-      const L = len[N], out = [];
-      for (let i = 0, j = 0; i < n; i++) { const want = (i * L) / n; while (len[j] < want) j++; out.push(pts[j]); }
-      return out;
-    };
-    return `<div class="tmap n${T.length}">${T.map((t) => {
-      const at = a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat), n = Math.max(at.length + d, 2), R = ring(n);
-      const spot = (i, chip, label, cls) => {
-        const [cx, cy] = R[i];
-        const side = Math.abs(cx) < 0.3 ? (cy < 0 ? "top" : "bot") : cx > 0 ? "rt" : "lt";
-        return `<div class="sp ${side} ${cls}" style="left:${(50 + 50 * cx).toFixed(2)}%;top:${(50 + 50 * cy).toFixed(2)}%"><b>${chip}</b><span>${label}</span></div>`;
-      };
-      return `<div class="tb"><h3>Table ${t}</h3><div class="ov">${d ? spot(0, "D", "Dealer", "dl") : ""}${at.map((p, i) => {
+    const lab = W.seatLabels(s), d = s.dealers ? 1 : 0;
+    return `<div class="tbls n${T.length}">${T.map((t) => {
+      const at = a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat), n = Math.max(at.length + d, 2);
+      const pos = (i) => { const r = ((-90 + (i * 360) / n) * Math.PI) / 180; return `left:${(50 + 47 * Math.cos(r)).toFixed(1)}%;top:${(50 + 44 * Math.sin(r)).toFixed(1)}%`; };
+      return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${d ? `<span class="seat dealer" style="${pos(0)}" title="Dealer">D</span>` : ""}${at.map((p, i) => {
         const bl = W.blindOf(s, p.name);
-        return spot(i + d, p.seat, `<i>${W.esc(p.name)}</i>${bl ? `<em class="${bl.toLowerCase()}">${bl === "SB" ? "Small blind" : "Big blind"}</em>` : ""}`, bl ? bl.toLowerCase() : "");
+        return `<span class="seat ${bl ? bl.toLowerCase() : ""}" style="${pos(i + d)}" title="Seat ${p.seat}: ${W.esc(p.name)}${bl ? ", " + bl : ""}">${W.esc(lab[p.name])}${bl ? `<i>${bl}</i>` : ""}</span>`;
       }).join("")}</div></div>`;
     }).join("")}</div>`;
   };
