@@ -477,12 +477,12 @@ function liveHtml(now) {
   const order = W.headline(W.billing(rsvps, S.players.map((p) => p.name))).map((n) => n.toLowerCase());
   const pos = (n) => { const i = order.indexOf(n.toLowerCase()); return i < 0 ? 999 : i; };
   const acts = alive.slice().sort((x, y) => pos(x.name) - pos(y.name) || x.name.localeCompare(y.name));
-  const tiers = [acts.slice(0, 2), acts.slice(2, 5)];
-  for (let i = 5; i < acts.length; i += 4) tiers.push(acts.slice(i, i + 4));
-  const small = tiers.length > 4;
+  const byName = (n) => acts.find((p) => p.name === n);
+  const tiers = W.tierRows(acts.map((p) => p.name)).map((row) => row.map(byName));
+  const small = tiers.filter((t) => t.length).length > 4;
   let s = 0;
-  const bill = tiers.filter((t) => t.length).map((t, i) => `<div class="row r${Math.min(i, 2)}${i > 2 && i % 2 ? " alt" : ""}">` + t.map((p) =>
-    `<span>${esc(p.name)}${p.rebuys ? `<sup class="enc">encore${p.rebuys > 1 ? " \u00d7" + p.rebuys : ""}</sup>` : ""}</span>`).reduce((h, x, j) => h + (j ? W.suit(s++) : "") + x, "") + `</div>`).join("");
+  const bill = tiers.map((t, i) => (!t.length ? "" : `<div class="row r${Math.min(i, 2)}${i > 2 && i % 2 ? " alt" : ""}">` + t.map((p) =>
+    `<span>${esc(p.name)}${p.rebuys ? `<sup class="enc">encore${p.rebuys > 1 ? " \u00d7" + p.rebuys : ""}</sup>` : ""}</span>`).reduce((h, x, j) => h + (j ? W.suit(s++) : "") + x, "") + `</div>`)).join("");
   const brk = k.onBreak, rb = rebuyLeft(k);
   const hurry = k.running && k.left < 60000;
   return `<div class="fp${small ? " small" : ""}">

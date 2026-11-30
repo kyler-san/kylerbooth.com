@@ -311,7 +311,17 @@
     return ins;
   };
   // TV screensaver billing: these headline, in this order, when they're in. Everyone else follows in RSVP order.
-  W.HEADLINERS = ["Wook Prince", "KB", "Wavey Davey", "Lee", "Dizer"];
+  // Billing tiers everywhere (TV and invite): the top row, the second row, then everyone else four to a row in RSVP order.
+  W.TIERS = [["Wook Prince", "KB"], ["Wavey Davey", "Lee", "Dizer", "Cook"]];
+  W.HEADLINERS = W.TIERS.flat();
+  // Rows of names, one per tier (a tier with nobody in yet comes back empty), then the rest in fours.
+  W.tierRows = (names) => {
+    const k = (n) => n.toLowerCase(), used = new Set(), rows = [];
+    W.TIERS.forEach((t) => { const row = t.map((h) => names.find((n) => k(n) === k(h))).filter(Boolean); row.forEach((n) => used.add(n)); rows.push(row); });
+    const rest = names.filter((n) => !used.has(n));
+    for (let i = 0; i < rest.length; i += 4) rows.push(rest.slice(i, i + 4));
+    return rows;
+  };
   W.headline = (names) => {
     const k = (n) => n.toLowerCase(), top = W.HEADLINERS.map((h) => names.find((n) => k(n) === k(h))).filter(Boolean);
     return [...top, ...names.filter((n) => !top.includes(n))];
@@ -321,13 +331,6 @@
   W.suit = (i) => `<i class="suit${i % 4 === 1 || i % 4 === 2 ? " red" : ""}" aria-hidden="true">${W.SUITS[i % 4]}︎</i>`;
   W.poster = (names) => {
     let s = 0;
-    const rows = [], sizes = [];
-    let i = 0, r = 0;
-    while (i < names.length) {
-      const take = r === 0 ? 2 : r === 1 ? 3 : 4;
-      rows.push(names.slice(i, i + take)); sizes.push(r === 0 ? "xl" : r === 1 ? "l" : "m");
-      i += take; r++;
-    }
-    return rows.map((row, j) => `<div class="bill ${sizes[j]}">${row.map((n) => `<span>${W.esc(n)}</span>`).reduce((h, x, k) => h + (k ? W.suit(s++) : "") + x, "")}</div>`).join("");
+    return W.tierRows(names).map((row, j) => (row.length ? `<div class="bill ${j === 0 ? "xl" : j === 1 ? "l" : "m"}">${row.map((n) => `<span>${W.esc(n)}</span>`).reduce((h, x, k) => h + (k ? W.suit(s++) : "") + x, "")}</div>` : "")).join("");
   };
 })();
