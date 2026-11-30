@@ -138,11 +138,10 @@ function blindRows() {
 function drawDeal() {
   const pool = W.pool(S), field = pool.entries || W.billing(responses, ALWAYS).length;
   const pcts = W.payouts(S, field).map((p) => p.pct + "%").join(" / ");
-  const rows = [
-    ["Buy-in", `<b>${W.money(S.buyin)}</b>`],
-    ["Rebuys", `<b>${W.money(S.rebuyCost)}</b>`],
-    ...blindRows(),
-  ];
+  // Same price for both: one row. If they ever differ, each gets its own.
+  const money = S.buyin === S.rebuyCost ? [["Buy-in and rebuys", `<b>${W.money(S.buyin)}</b>`]]
+    : [["Buy-in", `<b>${W.money(S.buyin)}</b>`], ["Rebuys", `<b>${W.money(S.rebuyCost)}</b>`]];
+  const rows = [...money, ...blindRows()];
   if (S.payoutPct) rows.push(["Payouts", `<b>${pcts}</b>`]);
   if (S.started && pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
