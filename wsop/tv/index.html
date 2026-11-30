@@ -308,9 +308,40 @@ function tone(f, t0, dur, type, vol) {
   g.gain.linearRampToValueAtTime(vol || .25, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
   o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + dur + .05);
 }
+// Blind change: a festival air horn (two short blasts and a long one) into a wobbling bass drop.
+// Runs through a compressor so it comes out loud without clipping. Takes any audio context so it can be rendered offline too.
+function hornDrop(ctx, t, out) {
+  const comp = ctx.createDynamicsCompressor(), master = ctx.createGain();
+  comp.threshold.value = -14; comp.knee.value = 6; comp.ratio.value = 10; comp.attack.value = .003; comp.release.value = .2;
+  master.gain.value = 1; comp.connect(master).connect(out);
+  const horn = (t0, dur) => {
+    const bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    bp.type = "peaking"; bp.frequency.value = 1800; bp.gain.value = 8; bp.Q.value = .8;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.34, t0 + .015); g.gain.setValueAtTime(.34, t0 + dur - .04); g.gain.linearRampToValueAtTime(0, t0 + dur);
+    [[466, 0], [466, 9], [554, -6], [932, 4]].forEach(([f, cents], i) => {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = "sawtooth"; o.detune.value = cents;
+      o.frequency.setValueAtTime(f * .9, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .05); // the little scoop up a real horn makes
+      og.gain.value = i === 3 ? .35 : 1; o.connect(og).connect(bp); o.start(t0); o.stop(t0 + dur + .02);
+    });
+    bp.connect(g).connect(comp);
+  };
+  horn(t, .17); horn(t + .23, .17); horn(t + .46, .8);
+  // the drop: sub sweep plus a wobbling saw bass ("wub wub")
+  const d = t + 1.2, sub = ctx.createOscillator(), sg = ctx.createGain();
+  sub.frequency.setValueAtTime(110, d); sub.frequency.exponentialRampToValueAtTime(42, d + .9);
+  sg.gain.setValueAtTime(.9, d); sg.gain.exponentialRampToValueAtTime(.001, d + 1.5);
+  sub.connect(sg).connect(comp); sub.start(d); sub.stop(d + 1.6);
+  const saw = ctx.createOscillator(), lp = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), lg = ctx.createGain(), wg = ctx.createGain();
+  saw.type = "sawtooth"; saw.frequency.value = 55; lp.type = "lowpass"; lp.frequency.value = 600; lp.Q.value = 10;
+  lfo.frequency.value = 5; lg.gain.value = 520; lfo.connect(lg).connect(lp.frequency);
+  wg.gain.setValueAtTime(0, d); wg.gain.linearRampToValueAtTime(.5, d + .04); wg.gain.setValueAtTime(.5, d + 1); wg.gain.exponentialRampToValueAtTime(.001, d + 1.5);
+  saw.connect(lp).connect(wg).connect(comp); saw.start(d); lfo.start(d); saw.stop(d + 1.6); lfo.stop(d + 1.6);
+}
 function sound(kind) {
   if (!AC || AC.state !== "running") return;
   const t = AC.currentTime;
+  if (kind === "blinds") return hornDrop(AC, t, AC.destination);
   if (kind === "bust") { // the drop: sub sweep under a wobbling saw
     const sub = AC.createOscillator(), sg = AC.createGain();
     sub.frequency.setValueAtTime(140, t); sub.frequency.exponentialRampToValueAtTime(38, t + 1.4);
@@ -356,7 +387,7 @@ function onFeed(f) {
   } else if (f.type === "champ") {
     sound("champ"); // the winner screen itself does the rest
   } else if (f.type === "start") {
-    splash(`<div class="k">Shuffle up and deal</div><div class="n">${esc(W.blinds(W.clock(S, W.now()).cur))}</div><div class="d">Level 1</div>`, 5000, false);
+    splash(`<div class="k">Shuffle up and deal</div><div class="n">${esc(W.blinds(W.clock(S, W.now()).cur))}</div><div class="d">Blind 1</div>`, 5000, false);
     sound("level");
   } else if (f.type === "seats") {
     sound("level"); // the seat screen itself stays up until the host hits Deal
@@ -365,8 +396,8 @@ function onFeed(f) {
 function onLevel(k) {
   const closed = !k.rebuysOpen && k.idx - 1 <= k.thruIdx ? "Rebuys are now closed" : "";
   if (k.onBreak) splash(`<div class="n">On break</div><div class="d">${[closed, k.next ? "Next up " + W.blinds(k.next) : ""].filter(Boolean).join(". ")}</div>`, 6000);
-  else splash(`<div class="k">Level ${k.cur.n}</div><div class="n">${W.blinds(k.cur)}</div><div class="d">${closed}</div>`, 6000);
-  sound("level");
+  else splash(`<div class="k">Blind ${k.cur.n}</div><div class="n">${W.blinds(k.cur)}</div><div class="d">${closed}</div>`, 6000);
+  sound("blinds");
 }
 
 /* ---------- views ---------- */
