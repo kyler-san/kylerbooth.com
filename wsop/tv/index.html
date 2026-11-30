@@ -379,6 +379,11 @@ function onFeed(f) {
     splash(`<div class="k">Sent to the lot</div><div class="n">${esc(f.victim)}</div>
       <div class="d">Out in <b>${W.ord(f.place)}</b>${f.by ? `, busted by <b>${esc(f.by)}</b>` : ""}</div>`, 7000, true);
     sound("bust");
+    // a table move to balance the tables shows right after the bust
+    if (f.move) setTimeout(() => {
+      splash(`<div class="k">Table move</div><div class="n">${esc(f.move.name)}</div><div class="d">Take seat <b>${f.move.seat}</b> at <b>Table ${f.move.table}</b></div>`, 12000, false);
+      sound("level");
+    }, 7200);
   } else if (f.type === "rebuy") {
     const p = S.players.find((x) => x.name === f.victim), n = p ? p.rebuys : 1;
     splash(`<div class="k">Encore</div><div class="n">${esc(f.victim)}</div>

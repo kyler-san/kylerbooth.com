@@ -39,6 +39,9 @@
   .pl.out{background:rgba(43,23,92,.45);grid-template-columns:1fr auto 40px}
   .pl .btn.x{padding:10px 0;background:transparent;border:1px solid var(--line);color:var(--haze);font-size:16px}
   .seatset{margin-bottom:12px}
+  .notice{appearance:none;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;
+    background:var(--sun);color:var(--night);font:900 18px/1.2 var(--sans);text-align:left;cursor:pointer}
+  .notice span{flex:none;font-size:14px;padding:6px 10px;border-radius:999px;background:rgba(28,14,61,.15)}
   .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--cream);font-size:18px;cursor:pointer}
   .chk input{width:24px;height:24px;accent-color:var(--sun);margin:0}
   .seat.dealer{background:var(--sun);color:var(--night)}
@@ -119,10 +122,12 @@ if (hk) { KEY = hk[1]; W.store.set("poker-host-key", KEY); history.replaceState(
 let S = W.merge(JSON.parse(W.store.get("wsop-host") || "null"));
 let hist = [], ui = { open: null, step: null, by: null }, rsvps = [], loadedRsvps = false, saveT = null, dirty = false, lastIdx = -1;
 
+let notice = "";
 function status(t) { $("#st").textContent = t; }
 function act(fn, feed, quiet) {
   hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift();
   fn();
+  if (typeof feed === "function") feed = feed(); // a feed that depends on what fn just did
   if (feed) { S.seq = (S.seq || 0) + 1; S.feed = Object.assign({ id: S.seq, at: W.now() }, feed); }
   S.rev = (S.rev || 0) + 1;
   persist();
@@ -211,11 +216,16 @@ const nudge = (ms) => {
 function bust(name, by, rebuy) {
   const p = find(name); if (!p) return;
   const alive = W.alive(S).length, place = alive;
+  let after = null;
   act(() => {
     S.ko.push({ victim: name, by: by || null, at: W.now(), rebuy: !!rebuy });
     if (rebuy) p.rebuys = (p.rebuys || 0) + 1, p.chips = null;
-    else { S.out.push(name); p.chips = 0; }
-  }, rebuy ? { type: "rebuy", victim: name, by: by || null } : { type: "bust", victim: name, by: by || null, place });
+    else { S.out.push(name); p.chips = 0; if (alive - 1 > 1) after = settleTables(p); }
+  }, rebuy ? { type: "rebuy", victim: name, by: by || null }
+    : () => Object.assign({ type: "bust", victim: name, by: by || null, place }, after || {}));
+  // a banner on this phone until you tap it (the status line gets overwritten by sync messages)
+  if (after && after.move) { notice = `Table move: ${after.move.name} to Table ${after.move.table}, seat ${after.move.seat}`; draw(); }
+  if (after && after.reseat) { notice = "Down to one table. New seats are up on the TV; hit Deal when everyone's sat."; draw(); }
   if (!rebuy && alive - 1 === 1) {
     const champ = W.alive(S)[0], pay = W.payouts(S)[0];
     S.seq++; S.feed = { id: S.seq, at: W.now(), type: "champ", name: champ.name, amt: pay ? pay.amt : 0, runnerUp: name };
@@ -229,10 +239,35 @@ function revive(name) {
     const p = find(name); if (p) p.chips = null;
   });
 }
-function drawSeats() {
+// Pause the clock where it is (used when seats go up).
+function pauseNow() {
+  const k = W.clock(S, W.now());
+  if (k.running) S.clock = { running: false, idx: k.idx, left: k.left, endsAt: null };
+}
+// After a bust at 2+ tables:
+//  - 8 or fewer left: break down to one table (clock pauses, new seats on the TV until Deal)
+//  - one table now 2+ players shorter than another: move a random player from the biggest table into the empty seat
+//    at the shortest (the busted player's seat when it's there)
+function settleTables(gone) {
+  const a = W.alive(S).filter((p) => p.table), tables = [...new Set(a.map((p) => p.table))];
+  if (tables.length < 2) return null;
+  if (W.alive(S).length <= 8) { pauseNow(); seatEveryone(); return { reseat: true }; }
+  const n = (t) => a.filter((p) => p.table === t).length;
+  const big = tables.reduce((x, y) => (n(y) > n(x) ? y : x)), small = tables.reduce((x, y) => (n(y) < n(x) ? y : x));
+  if (n(big) - n(small) < 2) return null;
+  const pool = a.filter((p) => p.table === big), mover = pool[Math.floor(Math.random() * pool.length)];
+  const taken = new Set(a.filter((p) => p.table === small).map((p) => p.seat));
+  let seat = gone.table === small && !taken.has(gone.seat) ? gone.seat : 1;
+  while (taken.has(seat)) seat++;
+  mover.table = small; mover.seat = seat;
+  return { move: { name: mover.name, table: small, seat } };
+}
+// Shuffle: pause the clock, reseat everyone still in, and keep the seats on the TV until Deal.
+function drawSeats() { act(() => { pauseNow(); seatEveryone(); }, { type: "seats" }); }
+function seatEveryone() {
   // 8 or fewer left: everyone goes to one table (the Tables setting stays as is for the next game).
   const T = W.alive(S).length <= 8 ? 1 : Math.max(1, Math.min(4, +S.tables || 1));
-  act(() => {
+  {
     const a = W.alive(S).slice();
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     S.players.forEach((p) => { if (!a.includes(p)) { p.table = null; p.seat = null; } }); // busted players lose their old seats
@@ -248,7 +283,7 @@ function drawSeats() {
       // the button sits just before the small blind (heads-up, the small blind has it)
       S.blindSeats[t] = { sb: at[r].name, bb: at[(r + 1) % at.length].name, btn: at.length === 2 ? at[r].name : at[(r - 1 + at.length) % at.length].name };
     }
-  }, { type: "seats" });
+  }
 }
 
 /* ---------- chips: what you own -> what each stack gets (shown only here) ---------- */
@@ -314,6 +349,7 @@ function draw() {
     <div class="adj" id="adj">${adj ? "Clock " + adj : ""}</div>
   </div>
 
+  ${notice ? `<button class="notice" id="notice">${esc(notice)}<span>Got it</span></button>` : ""}
   <h2>Players</h2>
   <div class="box"><div class="row" style="margin-top:0"><input class="t" id="newname" placeholder="Add a walk-in" maxlength="30"><button class="btn go" id="addnew">Add</button></div>
     <div class="muted" style="margin-top:8px">Everyone who RSVPs is added automatically.</div></div>`;
@@ -345,7 +381,7 @@ function draw() {
     <div class="set seatset"><label for="s-tables">Tables</label><input class="t tnum" id="s-tables" data-set="tables" inputmode="numeric" value="${S.tables}">
       <label class="chk"><input type="checkbox" id="s-dealers" ${S.dealers ? "checked" : ""}> Designated dealers</label></div>
     ${seatsHtml()}
-    <div class="row"><span class="muted" style="flex:1">${S.seating ? "Seats are up on the TV until you hit Deal." : `Randomly seat everyone still in at ${alive.length <= 8 ? "1 table" + (S.tables > 1 ? " (8 or fewer left)" : "") : S.tables + " table" + (S.tables > 1 ? "s" : "")}${S.dealers ? ", with a dealer's seat" + (alive.length <= 8 || S.tables < 2 ? "" : " at each") : ""}. Stays on the TV until you hit Deal.`}</span>
+    <div class="row"><span class="muted" style="flex:1">${S.seating ? "Seats are up on the TV until you hit Deal." : `Randomly seat everyone still in at ${alive.length <= 8 ? "1 table" + (S.tables > 1 ? " (8 or fewer left)" : "") : S.tables + " table" + (S.tables > 1 ? "s" : "")}${S.dealers ? ", with a dealer's seat" + (alive.length <= 8 || S.tables < 2 ? "" : " at each") : ""}. Pauses the clock and stays on the TV until you hit Deal.`}</span>
       <button class="btn cool" id="seats" ${alive.length ? "" : "disabled"}>Shuffle</button></div></div>
 
   <details class="dd"><summary>Starting stack</summary><div class="box"><div class="muted" style="margin-bottom:10px">How many of each chip you own in total. Stacks are made for ${plan.n} (${S.players.length} players + extra for rebuys).</div>
@@ -380,6 +416,7 @@ function draw() {
 
 function bind(k, alive) {
   const on = (id, fn) => { const el = $("#" + id); if (el) el.onclick = fn; };
+  on("notice", () => { notice = ""; draw(); });
   on("start", deal); on("pause", pauseClock);
   on("prev", () => stepLevel(-1)); on("next", () => stepLevel(1));
   on("m5", () => nudge(-300000)); on("m1", () => nudge(-60000)); on("p1", () => nudge(60000)); on("p5", () => nudge(300000));
