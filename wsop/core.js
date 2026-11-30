@@ -181,6 +181,16 @@
     return null;
   };
 
+  // The seat list, shared by the TV and the host phone so both show the same thing:
+  // each table, the dealer's seat if there are designated dealers, seat numbers, names and the starting blinds.
+  // Busted players drop off.
+  W.seatList = (s) => {
+    const a = W.alive(s).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
+    if (!T.length) return "";
+    return `<div class="tables">${T.map((t) => `<div><h3>Table ${t}</h3>${s.dealers ? `<div class="dl"><span>D</span>Dealer</div>` : ""}${a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat)
+      .map((p) => { const bl = W.blindOf(s, p.name); return `<div><span>${p.seat}</span>${W.esc(p.name)}${bl ? `<em class="${bl.toLowerCase()}">${bl === "SB" ? "Small blind" : "Big blind"}</em>` : ""}</div>`; }).join("")}</div>`).join("")}</div>`;
+  };
+
   /* ---------- money ---------- */
   W.rebuys = (s) => s.players.reduce((t, p) => t + (p.rebuys || 0), 0);
   W.pool = (s) => {

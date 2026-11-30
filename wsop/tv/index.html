@@ -336,12 +336,7 @@ function onLevel(k) {
 }
 
 /* ---------- views ---------- */
-function tablesHtml() {
-  const a = W.alive(S).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
-  if (!T.length) return "";
-  return `<div class="tables">${T.map((t) => `<div><h3>Table ${t}</h3>${S.dealers ? `<div class="dl"><span>D</span>Dealer</div>` : ""}${a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat)
-    .map((p) => { const bl = W.blindOf(S, p.name); return `<div><span>${p.seat}</span>${esc(p.name)}${bl ? `<em class="${bl.toLowerCase()}">${bl === "SB" ? "Small blind" : "Big blind"}</em>` : ""}</div>`; }).join("")}</div>`).join("")}</div>`;
-}
+const tablesHtml = () => W.seatList(S);
 // After a Shuffle the seats stay on the TV until the host hits Deal. Busted players drop off as they bust.
 function seatScreenHtml() {
   const T = new Set(W.alive(S).filter((p) => p.table).map((p) => p.table)).size;
