@@ -138,8 +138,12 @@
   W.getRsvps = async (game) => {
     const r = await fetch("/api/rsvp?game=" + (game || W.EVENT.date), { cache: "no-store" });
     if (!r.ok) throw new Error("http " + r.status);
-    return ((await r.json()).responses || []);
+    return W.cleanRsvps((await r.json()).responses);
   };
+  // The RSVP API always adds "Kyler B." as host for every game (poker nights use that name).
+  // At the WSOP the host goes by KB, so that entry is dropped here.
+  W.HOST_ALIASES = ["kyler b."];
+  W.cleanRsvps = (list) => (list || []).filter((r) => !W.HOST_ALIASES.includes(String(r.name || "").toLowerCase()));
   W.store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -150,7 +154,7 @@
   /* ---------- lineup poster ---------- */
   // Billing order is RSVP order (earliest RSVP headlines). Names with no RSVP time go last.
   W.billing = (rsvps, extra) => {
-    const ins = (rsvps || []).filter((r) => r.status === "in")
+    const ins = W.cleanRsvps(rsvps).filter((r) => r.status === "in")
       .sort((a, b) => (a.at ? Date.parse(a.at) : Infinity) - (b.at ? Date.parse(b.at) : Infinity) || a.name.localeCompare(b.name))
       .map((r) => r.name);
     for (const n of extra || []) if (!ins.some((x) => x.toLowerCase() === n.toLowerCase())) ins.push(n);
