@@ -155,7 +155,7 @@ function drawRsvp(msg) {
   // Billed like a festival poster: headliners up top, then everyone else in RSVP order, suits between names.
   $("#rsvp").innerHTML = `<div class="lineup"><div class="lu">The Lineup</div>
       <div class="acts">${loaded ? W.poster(W.headline(ins)) : `<div class="bill m">Loading who's in…</div>`}</div>
-      <div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players in") : ""}</div>
+      <div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players") : ""}</div>
       <button class="plus" id="rv-add" aria-label="Add your name">+</button></div>
     <div class="msg" role="status">${msg || ""}</div>`;
   $("#rv-add").onclick = addName;
