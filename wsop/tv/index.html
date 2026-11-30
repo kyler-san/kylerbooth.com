@@ -206,11 +206,11 @@ function preHtml(now) {
   const seated = S.players.some((p) => p.table);
   const day = new Date(start).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const left = start - now, days = Math.ceil(left / 864e5);
-  const when = left > 864e5 ? `Shuffle up in <b>${days} days</b>` : left > 0 ? `Shuffle up in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Cards in the air any minute</b>`;
+  const when = left > 864e5 ? `Shuffle up in <b>${days} days</b>` : left > 0 ? `Shuffle up in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Shuffle up and deal any minute</b>`;
   return `<div class="pre"><h1 class="wordmark">Wook Series<br>of Poker</h1>
     <div class="when">${esc(day)}. ${when}</div>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
-    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>${W.num(S.stack)}</b> chips</div><div><b>${S.levelMin}</b>-minute levels</div>
+    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Winner</b> takes all</div><div><b>${S.levelMin}</b>-minute levels</div>
       <div>${S.rebuyThru > 0 ? `Rebuys through <b>level ${S.rebuyThru}</b>` : `<b>Unlimited</b> rebuys`}</div></div></div>`;
 }
 function liveHtml(now) {
@@ -300,8 +300,28 @@ async function poll() {
 async function pollRsvps() { try { rsvps = await W.getRsvps(W.EVENT.date); lastKey = ""; } catch (e) {} }
 
 let idleT; document.addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 3000); });
-pollRsvps().then(poll);
-setInterval(poll, 2500); setInterval(pollRsvps, 30000); setInterval(tick, 250);
+/* ---------- preview: /wsop/tv/?demo shows the live board with sample data, nothing is saved ---------- */
+function demoState() {
+  const s = W.fresh(), now = W.now();
+  const names = ["Kyler B.", "Chris C.", "David F.", "David S.", "Jake Dav.", "Jon D.", "Matt W.", "Nick G.", "Ricky A.", "Tyler V."];
+  const chips = [24000, 19500, 17000, 15500, 14000, 12000, 10000, 8000];
+  s.started = true; s.out = ["Jon D.", "Nick G."];
+  s.players = names.map((name) => ({ name, rebuys: name === "David S." || name === "Matt W." ? 1 : 0, chips: null, table: null, seat: null }));
+  W.alive(s).forEach((p, i) => (p.chips = chips[i]));
+  s.ko = [{ victim: "David S.", by: "Matt W.", rebuy: true }, { victim: "Matt W.", by: "Kyler B.", rebuy: true },
+    { victim: "Jon D.", by: "Chris C.", rebuy: false }, { victim: "Nick G.", by: "Kyler B.", rebuy: false }];
+  s.clock = { running: true, idx: 2, left: null, endsAt: now + 11 * 60000 + 23000 };
+  return s;
+}
+if (new URLSearchParams(location.search).has("demo")) {
+  S = demoState(); lastIdx = W.clock(S, W.now()).idx; render();
+  const tag = $("#net"); tag.textContent = "Preview with sample data";
+  tag.style.cssText = "top:1vh;bottom:auto;left:50%;transform:translateX(-50%)";
+  setInterval(tick, 250);
+} else {
+  pollRsvps().then(poll);
+  setInterval(poll, 2500); setInterval(pollRsvps, 30000); setInterval(tick, 250);
+}
 </script>
 </body>
 </html>
