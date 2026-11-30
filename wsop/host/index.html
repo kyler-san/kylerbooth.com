@@ -61,6 +61,7 @@
   details.dd[open] summary{margin-bottom:10px}
   .tbls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
   .tbls.n1{grid-template-columns:minmax(0,230px);justify-content:center}
+  .tbls.named .seat{width:auto;min-width:32px;margin:0;padding:0 7px;transform:translate(-50%,-50%);border-radius:999px;font-size:12px;letter-spacing:0;white-space:nowrap}
   .tbl{text-align:center}
   .tbl .lbl{font-weight:900;font-size:16px;color:var(--sun);margin-bottom:20px}
   .felt{position:relative;aspect-ratio:1.35;margin:0 14px}
@@ -281,7 +282,7 @@ function stackHtml(plan) {
 }
 
 /* ---------- seats: the same list the TV shows ---------- */
-const seatsHtml = () => W.seatMap(S);
+const seatsHtml = () => W.seatMap(S, { first: true }); // first names, same as the TV
 
 /* ---------- view ---------- */
 function draw() {
