@@ -144,7 +144,7 @@ function drawDeal() {
     ...blindRows(),
   ];
   if (S.payoutPct) rows.push(["Payouts", `<b>${pcts}</b>`]);
-  if (pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
+  if (S.started && pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
 }
 
