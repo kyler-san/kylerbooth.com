@@ -414,29 +414,8 @@ async function poll() {
 async function pollRsvps() { try { rsvps = await W.getRsvps(W.EVENT.date); lastKey = ""; } catch (e) {} }
 
 let idleT; document.addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 3000); });
-/* ---------- preview: /wsop/tv/?demo shows the live board with sample data, nothing is saved ---------- */
-// Built from whoever has RSVP'd: host first, two busted, a couple of rebuys.
-function demoState(names) {
-  const s = W.fresh(), now = W.now();
-  s.started = true; s.out = names.length > 4 ? [names[names.length - 1], names[names.length - 2]] : [];
-  s.players = names.map((name, i) => ({ name, rebuys: i === 2 ? 2 : i === 5 ? 1 : 0, chips: null, table: null, seat: null }));
-  s.clock = { running: true, idx: 2, left: null, endsAt: now + 11 * 60000 + 23000 };
-  return s;
-}
-if (new URLSearchParams(location.search).has("demo")) (async () => {
-  const FALLBACK = ["Bot", "Wavey Davey", "Dizer", "Jamie", "Wook Prince", "Nick O", "Nate", "Jake", "Cook"];
-  let names = [];
-  try { names = W.billing(await W.getRsvps(W.EVENT.date)); } catch (e) {}
-  if (names.length < 4) names = FALLBACK;
-  names = ["KB", ...names.filter((n) => n.toLowerCase() !== "kb")];
-  S = demoState(names); lastIdx = W.clock(S, W.now()).idx; render();
-  const tag = $("#net"); tag.textContent = "Preview with sample data";
-  tag.style.cssText = "top:2vh;bottom:auto;left:auto;right:2.6vw;font-size:1.4vw";
-  setInterval(tick, 250);
-})(); else {
-  pollRsvps().then(poll);
-  setInterval(poll, 1000); setInterval(pollRsvps, 30000); setInterval(tick, 250);
-}
+pollRsvps().then(poll);
+setInterval(poll, 1000); setInterval(pollRsvps, 30000); setInterval(tick, 250);
 </script>
 </body>
 </html>
