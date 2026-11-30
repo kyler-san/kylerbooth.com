@@ -83,7 +83,7 @@
   .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
   .tables div div span{color:var(--haze);display:inline-block;width:2.2em;font-weight:500}
   .seatscr .wordmark{font-size:4.2vw} .seatscr .wordmark span{transform-origin:50% 50%}
-  .seatscr .fy{font-family:var(--wordmark);font-size:4.4vw;line-height:1.15;margin:1vh 0 1.5vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  .seatscr .fy{font-family:var(--wordmark);font-size:5.6vw;line-height:1.15;margin:0 0 3vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
   /* seat chart: the same wide-table drawing as the host phone, scaled up */
   .tbls{display:flex;justify-content:center;gap:5vw;margin-top:2vh}
   .tbl{width:38vw;text-align:center}
@@ -351,8 +351,7 @@ const tablesHtml = () => W.seatMap(S, { first: true }); // first names on the TV
 // After a Shuffle the seats stay on the TV until the host hits Deal. Busted players drop off as they bust.
 function seatScreenHtml() {
   const T = new Set(W.alive(S).filter((p) => p.table).map((p) => p.table)).size;
-  return `<div class="pre seatscr${T > 2 ? " many" : ""}"><h1 class="wordmark one"><span>Wook Series of Poker</span></h1>
-    <div class="fy">Find your seat</div>${tablesHtml() || `<div class="bill m">Seats coming up</div>`}</div>`;
+  return `<div class="pre seatscr${T > 2 ? " many" : ""}"><div class="fy">Wooks, find your seat</div>${tablesHtml() || `<div class="bill m">Seats coming up</div>`}</div>`;
 }
 function headHtml(pool, pays) {
   return `<div class="head"><h1 class="wordmark one"><span>Wook Series of Poker</span></h1></div>`;
