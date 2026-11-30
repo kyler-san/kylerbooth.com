@@ -37,7 +37,7 @@
   .bl .ante{font-size:2.2vw;color:var(--haze);font-weight:700}
   .nx{font-size:2.1vw;color:var(--haze);margin-top:1vh}
   .nx b{color:var(--cream)}
-  .facts{margin-top:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:2vw}
+  .facts{margin-top:auto;display:grid;grid-template-columns:1fr;gap:2vw}
   .fact{border-top:.25vw solid var(--dusk-2);padding-top:1vh}
   .fact b{display:block;font-weight:900;font-size:5.6vw;line-height:1}
   .fact span{font-size:1.7vw;color:var(--haze)}
@@ -358,14 +358,13 @@ function liveHtml(now) {
       <div class="facts">
         <div class="fact"><b class="tnum">${W.money(pool.net)}</b><span>Prize pool</span>
           <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div>
-        <div class="fact"><b class="tnum">${alive.length}<small> of ${pool.entries}</small></b><span>Wooks left</span></div>
       </div>
     </div>
     <div class="side poster">
       <div class="spots" aria-hidden="true"><i></i><i></i></div>
       <div class="ph">Tonight's Lineup</div>
       <div class="acts" style="--fs:${actSize(alive.length)}vw">${acts}</div>
-      ${gone.length ? `<div class="lot"><h3>Sent to the lot</h3><div class="lotnames">${gone.map((p) =>
+      ${gone.length ? `<div class="lot"><h3>Wooks sent to the lot</h3><div class="lotnames">${gone.map((p) =>
         `<span><s>${esc(p.name)}</s> <b class="tnum">${W.ord(W.place(S, p.name))}</b></span>`).join("")}</div></div>` : ""}
       ${banner}
     </div></div>`;
