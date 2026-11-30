@@ -415,7 +415,7 @@ function liveHtml(now) {
       <div class="l"><div class="lbl">${brk ? "Blinds after the break" : "Blind " + k.levelNo}</div>
         <div class="bl tnum">${brk ? (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</div>
         ${brk ? "" : `<div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}</div>`}
-        <div class="rb">${rb.all ? "Rebuys open all night" : rb.closed ? "Rebuys closed" : `Rebuys end in <b class="tnum" id="rbx">${W.clockText(rb.ms)}</b>`}</div></div>
+        <div class="rb">${rb.all ? "Rebuys open all night" : rb.closed ? "Rebuys closed" : `Rebuys through <b>Blind ${+S.rebuyThru}</b>`}</div></div>
       <div class="c">${k.running ? `<div class="ck tnum${hurry ? " hurry" : ""}" id="clk">${W.clockText(k.left)}</div>` : `<div class="ck brk">On break</div>`}</div>
       <div class="r"><div class="lbl">Prize pool</div><div class="pp tnum">${W.money(pool.net)}</div>
         <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div>
@@ -446,7 +446,6 @@ function tick() {
     if (lastIdx !== null && k.idx !== lastIdx) { lastIdx = k.idx; render(); onLevel(k); return; }
     lastIdx = k.idx;
     const el = $("#clk"); if (el) { el.textContent = W.clockText(k.left); el.classList.toggle("hurry", k.running && k.left < 60000); }
-    const rx = $("#rbx"); if (rx) { const r = rebuyLeft(k); if (r.ms != null) rx.textContent = W.clockText(r.ms); else render(); }
   } else {
     const cd = $("#cd"); if (cd) { const left = W.localDate(W.EVENT.start).getTime() - now; if (left <= 0) render(); else cd.textContent = W.clockText(left); }
   }
