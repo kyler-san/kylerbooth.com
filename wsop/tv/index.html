@@ -112,8 +112,6 @@
   @keyframes glow{to{filter:drop-shadow(0 0 2.2vw rgba(63,224,197,.75))}}
   @keyframes bounce{0%,100%{transform:none}50%{transform:translateY(-1.4vh)}}
 
-  .start{position:fixed;right:1.6vw;bottom:1.6vh;z-index:6;appearance:none;border:1px solid var(--line);background:var(--dusk);color:var(--cream);
-    font:700 1.3vw var(--sans);border-radius:999px;padding:.7vw 1.4vw;cursor:pointer}
   .net{position:fixed;left:1.6vw;bottom:1.2vh;font-size:1.1vw;color:var(--pink);z-index:6}
 
   /* ---------- wook mode: liquid light show, slow sunburst, lasers (all behind the board) ---------- */
@@ -200,7 +198,6 @@
   <div class="fog a"></div><div class="fog b"></div><div class="fog puff"></div></div>
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-live="polite"></div>
-<button class="start" id="start">Click for sound and full screen</button>
 <div class="net" id="net"></div>
 <script src="/wsop/core.js"></script>
 <script>
@@ -212,13 +209,15 @@ let AC = null;
 function unlock() {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
   try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {}
-  wake(); $("#start").remove();
+  wake();
 }
 let lock = null;
 async function wake() { try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} }
 document.addEventListener("visibilitychange", () => { if (lock && document.visibilityState === "visible") wake(); });
-$("#start").onclick = unlock;
-setTimeout(() => { const b = $("#start"); if (b) b.remove(); }, 90000); // don't sit on the board all night
+// Browsers only allow sound and full screen after someone touches the page, so the first click,
+// tap or key press anywhere on the board turns both on (and keeps the screen awake). No button.
+const firstTouch = () => { unlock(); ["pointerdown", "keydown"].forEach((t) => removeEventListener(t, firstTouch)); };
+["pointerdown", "keydown"].forEach((t) => addEventListener(t, firstTouch));
 
 function tone(f, t0, dur, type, vol) {
   const o = AC.createOscillator(), g = AC.createGain();
