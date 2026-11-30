@@ -3,7 +3,7 @@
   const W = (window.W = {});
 
   W.EVENT = { date: "2026-12-18", start: "2026-12-18T18:00" };
-  W.ROSTER = ["Chris C.", "David F.", "David S.", "Jake Dav.", "Jake Dun.", "Jon D.", "Kyler B.",
+  W.ROSTER = ["Chris C.", "David F.", "David S.", "Jake Dav.", "Jake Dun.", "Jon D.", "KB",
     "Matt W.", "Nick G.", "Ricky A.", "Taylor N.", "Tommy B.", "Tyler V."];
 
   W.DEFAULT_LEVELS = [

@@ -18,7 +18,8 @@
   h2{font-weight:900;font-size:32px;line-height:1;margin:44px 0 6px}
   .sub{color:var(--haze);margin:0 0 14px}
 
-  .hero .kicker{font-weight:900;font-size:20px;text-transform:uppercase;letter-spacing:.08em;color:var(--pink);margin:0 0 6px}
+  .hero .bday{font-weight:900;font-size:21px;color:var(--pink);margin:12px 0 0;text-wrap:balance}
+  .hero .tag,.sub{text-wrap:balance}
 
   .live{margin-top:26px;background:var(--dusk);border:1px solid var(--line);border-radius:18px;padding:16px}
   .live .row1{display:flex;justify-content:center;align-items:baseline;gap:18px;font-weight:900;font-size:22px}
@@ -35,12 +36,12 @@
   .stand .out{color:var(--haze)}
   .stand .out .nm{font-weight:700}
 
-  .rsvp .in{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px}
-  .rsvp .names{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .rsvp h2{display:flex;justify-content:center;align-items:center;gap:12px}
+  .plus{appearance:none;border:0;background:var(--sun);color:var(--night);width:44px;height:44px;border-radius:50%;font:900 30px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px}
+  .rsvp .in{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .rv{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);border-radius:999px;padding:10px 15px;font:700 18px var(--sans);cursor:pointer}
   .rv.on{background:var(--sun);border-color:var(--sun);color:var(--night)}
   .rv.host{cursor:default}
-  .rv.add{border-style:dashed;color:var(--haze)}
   .count{font-weight:900;font-size:22px;margin:0 0 10px}
   .msg{min-height:1.4em;color:var(--teal);margin-top:10px}
 
@@ -64,17 +65,17 @@
 <body>
 <main class="wrap">
   <header class="hero">
-    <p class="kicker">You're invited</p>
     <h1 class="wordmark">Wook Series of Poker</h1>
     <div class="when" id="when">Friday, December 18. Deal at 6pm.</div>
+    <p class="bday">Nick Gonet's surprise birthday. Don't tell him.</p>
     <p class="tag">A home tournament for bass heads and degenerates. Last wook standing takes the pot.</p>
   </header>
 
   <section id="live" hidden></section>
 
   <section class="rsvp">
-    <h2>RSVP</h2>
-    <p class="sub">Tap your name if you're in. You can tap in a friend too. Tap again to drop out.</p>
+    <h2>RSVP <button class="plus" id="rv-add" aria-label="Add your name">+</button></h2>
+    <p class="sub">Tap + to add your name. Tap your name to drop out.</p>
     <div id="rsvp">Loading who's in…</div>
   </section>
 
@@ -95,35 +96,31 @@
 <script>
 const $ = (s) => document.querySelector(s), esc = W.esc, GAME = W.EVENT.date;
 let S = W.fresh(), responses = [], loaded = false;
-const ALWAYS = ["Kyler B."];
+const ALWAYS = ["KB"];
 
-/* ---------- RSVP ---------- */
-const extra = (W.store.get("poker-extra-names") || "").split("|").filter(Boolean);
-const roster = [...new Set([...W.ROSTER, ...extra])];
+/* ---------- RSVP: only who's in shows; + adds a name, tapping a name drops it ---------- */
 const key = (n) => n.toLowerCase();
-const isIn = (n) => ALWAYS.some((a) => key(a) === key(n)) || responses.some((r) => key(r.name) === key(n) && r.status === "in");
 const clean = (t) => String(t || "").replace(/[<>"&]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
 
 function drawRsvp(msg) {
-  responses.forEach((r) => { if (r.status === "in" && !roster.some((n) => key(n) === key(r.name))) roster.push(r.name); });
   drawDeal();
-  roster.sort((a, b) => a.localeCompare(b));
-  const ins = W.billing(responses, ALWAYS), rest = roster.filter((n) => !isIn(n));
-  const chip = (n, on) => ALWAYS.some((a) => key(a) === key(n))
+  const ins = [...ALWAYS, ...W.billing(responses).filter((n) => !ALWAYS.some((a) => key(a) === key(n)))];
+  const chip = (n) => ALWAYS.some((a) => key(a) === key(n))
     ? `<span class="rv on host" title="Hosting">${esc(n)}</span>`
-    : `<button class="rv ${on ? "on" : ""}" data-n="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`;
+    : `<button class="rv on" data-n="${esc(n)}" title="Tap to drop out">${esc(n)}</button>`;
   $("#rsvp").innerHTML = `<div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players in") : "Loading who's in…"}</div>
-    <div class="in">${ins.map((n) => chip(n, true)).join("")}</div>
-    <div class="names">${rest.map((n) => chip(n, false)).join("")}<button class="rv add" id="rv-add">+ Not listed</button></div>
+    <div class="in">${ins.map(chip).join("")}</div>
     <div class="msg" role="status">${msg || ""}</div>`;
-  document.querySelectorAll("#rsvp [data-n]").forEach((b) => (b.onclick = () => setRsvp(b.dataset.n, isIn(b.dataset.n) ? "out" : "in")));
-  $("#rv-add").onclick = () => {
-    const n = clean(prompt("Your name (first name and last initial):")); if (!n) return;
-    const hit = roster.find((r) => key(r) === key(n));
-    if (!hit) { roster.push(n); extra.push(n); W.store.set("poker-extra-names", extra.join("|")); }
-    setRsvp(hit || n, "in");
-  };
+  document.querySelectorAll("#rsvp [data-n]").forEach((b) => (b.onclick = () => {
+    const n = b.dataset.n; if (confirm(`Take ${n} off the list?`)) setRsvp(n, "out");
+  }));
 }
+$("#rv-add").onclick = () => {
+  const n = clean(prompt("Your name (first name and last initial):")); if (!n) return;
+  const hit = W.billing(responses, ALWAYS).find((r) => key(r) === key(n));
+  if (hit) return drawRsvp(`${hit} is already in.`);
+  setRsvp(n, "in");
+};
 async function setRsvp(n, status) {
   drawRsvp("Saving…");
   try {

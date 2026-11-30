@@ -291,7 +291,7 @@ let idleT; document.addEventListener("mousemove", () => { document.body.classLis
 /* ---------- preview: /wsop/tv/?demo shows the live board with sample data, nothing is saved ---------- */
 function demoState() {
   const s = W.fresh(), now = W.now();
-  const names = ["Kyler B.", "Chris C.", "David F.", "David S.", "Jake Dav.", "Jon D.", "Matt W.", "Ricky A.", "Tommy B.", "Tyler V."];
+  const names = ["KB", "Chris C.", "David F.", "David S.", "Jake Dav.", "Jon D.", "Matt W.", "Ricky A.", "Tommy B.", "Tyler V."];
   s.started = true; s.out = ["Jon D.", "Tommy B."];
   s.players = names.map((name) => ({ name, rebuys: name === "David S." ? 2 : name === "Matt W." ? 1 : 0, chips: null, table: null, seat: null }));
   s.clock = { running: true, idx: 2, left: null, endsAt: now + 11 * 60000 + 23000 };
