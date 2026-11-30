@@ -312,7 +312,7 @@
   };
   // TV screensaver billing: these headline, in this order, when they're in. Everyone else follows in RSVP order.
   // Billing tiers everywhere (TV and invite): the top row, the second row, then everyone else four to a row in RSVP order.
-  W.TIERS = [["Wook Prince", "KB"], ["Wavey Davey", "Lee", "Dizer", "Cook"]];
+  W.TIERS = [["Wook Prince", "KB"], ["Wavey Davey", "Lee", "Cook"]];
   W.HEADLINERS = W.TIERS.flat();
   // Rows of names, one per tier (a tier with nobody in yet comes back empty), then the rest in fours.
   W.tierRows = (names) => {

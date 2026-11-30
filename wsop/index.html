@@ -43,9 +43,12 @@
   .count{font-weight:900;font-size:22px;margin:0 0 10px}
   .msg{min-height:1.4em;color:var(--teal);margin-top:10px}
 
-  .deal{border-top:1px solid var(--line)}
-  .deal div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}
-  .deal .k{color:var(--haze);font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+  /* buy-in and blinds side by side under the lineup */
+  .deal{display:grid;grid-template-columns:1fr 1fr;margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .deal div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 6px;font-size:16px}
+  .deal div + div{border-left:1px solid var(--line)}
+  .deal div:nth-child(2n+1){border-left:0} .deal div:nth-child(n+3){border-top:1px solid var(--line)}
+  .deal .k{color:var(--haze);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
   .deal b{font-weight:900}
   .deal div span:last-child{text-wrap:balance}
 
@@ -53,12 +56,12 @@
   .lineup{position:relative;margin-top:40px;padding:24px 12px 22px;border-radius:6px;
     background:radial-gradient(90% 45% at 50% 108%,rgba(255,79,163,.32),transparent 70%),linear-gradient(rgba(28,14,61,.55),rgba(43,23,92,.8));
     box-shadow:inset 0 0 0 2px rgba(255,154,60,.75),inset 0 0 0 7px rgba(28,14,61,.7),inset 0 0 0 9px rgba(255,79,163,.6)}
-  .lineup .lu{font-family:var(--wordmark);font-size:clamp(30px,9vw,44px);line-height:1.15;margin-bottom:14px;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  .lineup .lu{font-family:var(--wordmark);font-size:clamp(34px,10.5vw,52px);line-height:1.15;margin-bottom:14px;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
   .lineup .acts{display:flex;flex-direction:column;gap:8px;align-items:center}
   .lineup .bill{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 0;font-weight:900;text-transform:uppercase;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35)}
-  .lineup .bill.xl{font-size:clamp(30px,9.4vw,52px);color:var(--cream)}
-  .lineup .bill.l{font-size:clamp(22px,6.6vw,36px);color:var(--sun)}
-  .lineup .bill.m{font-size:clamp(17px,5vw,27px);color:var(--teal)} .lineup .bill.m:nth-child(even){color:#ff8cc6}
+  .lineup .bill.xl{font-size:clamp(36px,11.6vw,64px);color:var(--cream)}
+  .lineup .bill.l{font-size:clamp(26px,8.2vw,46px);color:var(--sun)}
+  .lineup .bill.m{font-size:clamp(20px,6.3vw,34px);color:var(--teal)} .lineup .bill.m:nth-child(even){color:#ff8cc6}
   .lineup .suit{font-style:normal;font-family:system-ui,sans-serif;font-size:.45em;padding:0 .45em;color:var(--cream);text-shadow:none}
   .lineup .suit.red{color:var(--pink)}
   .lineup span[role=button]{cursor:pointer}
@@ -125,7 +128,6 @@
   </section>
 
   <section>
-    <h2>Structure</h2>
     <div class="deal" id="deal"></div>
   </section>
 
