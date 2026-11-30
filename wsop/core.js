@@ -175,6 +175,12 @@
     return { k, times };
   };
 
+  // Starting blinds set when seats are drawn: "SB", "BB" or null for this player.
+  W.blindOf = (s, name) => {
+    for (const b of Object.values(s.blindSeats || {})) { if (b.sb === name) return "SB"; if (b.bb === name) return "BB"; }
+    return null;
+  };
+
   /* ---------- money ---------- */
   W.rebuys = (s) => s.players.reduce((t, p) => t + (p.rebuys || 0), 0);
   W.pool = (s) => {

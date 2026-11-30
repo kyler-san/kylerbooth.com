@@ -41,6 +41,9 @@
   .seatset{margin-bottom:12px}
   .tog.on{background:var(--sun);border-color:var(--sun);color:var(--night)}
   .seat.dealer{background:var(--sun);color:var(--night)}
+  .seat i{position:absolute;top:100%;left:50%;transform:translate(-50%,-4px);font:900 10px/1 var(--sans);font-style:normal;padding:2px 5px;border-radius:999px;background:var(--teal);color:var(--night);letter-spacing:.02em}
+  .seat.bb i{background:var(--pink)}
+  .seat.sb{box-shadow:0 0 0 2px var(--teal),0 2px 0 rgba(0,0,0,.35)} .seat.bb{box-shadow:0 0 0 2px var(--pink),0 2px 0 rgba(0,0,0,.35)}
   .mini{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--cream);border-radius:999px;padding:3px 10px;margin-left:4px;font:700 14px var(--sans);cursor:pointer;vertical-align:1px}
   .pl.out .nm{color:var(--haze);font-weight:700}
   .pl.out .btn{min-height:38px;padding:6px 10px;font-size:15px;color:var(--haze)}
@@ -220,7 +223,17 @@ function drawSeats() {
   act(() => {
     const a = W.alive(S).slice();
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    S.players.forEach((p) => { if (!a.includes(p)) { p.table = null; p.seat = null; } }); // busted players lose their old seats
     a.forEach((p, i) => { p.table = (i % T) + 1; p.seat = Math.floor(i / T) + 1; });
+    // Starting blinds at each table: a random seat posts the small blind, the next seat clockwise the big blind.
+    // The button is the seat just before the small blind.
+    S.blindSeats = {};
+    for (let t = 1; t <= T; t++) {
+      const at = a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat);
+      if (at.length < 2) continue;
+      const r = Math.floor(Math.random() * at.length);
+      S.blindSeats[t] = { sb: at[r].name, bb: at[(r + 1) % at.length].name };
+    }
   }, { type: "seats" });
 }
 
@@ -275,8 +288,10 @@ function seatsHtml() {
   return `<div class="tbls">${T.map((t) => {
     const at = seated.filter((p) => p.table === t).sort((a, b) => a.seat - b.seat), n = Math.max(at.length + d, 2);
     const pos = (i) => { const a = (-90 + (i * 360) / n) * Math.PI / 180; return `left:${(50 + 47 * Math.cos(a)).toFixed(1)}%;top:${(50 + 44 * Math.sin(a)).toFixed(1)}%`; };
-    return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${d ? `<span class="seat dealer" style="${pos(0)}" title="Dealer">D</span>` : ""}${at.map((p, i) =>
-      `<span class="seat ${S.out.includes(p.name) ? "gone" : ""}" style="${pos(i + d)}" title="Seat ${p.seat}: ${esc(p.name)}">${esc(lab[p.name])}</span>`).join("")}</div></div>`;
+    return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${d ? `<span class="seat dealer" style="${pos(0)}" title="Dealer">D</span>` : ""}${at.map((p, i) => {
+      const bl = W.blindOf(S, p.name);
+      return `<span class="seat ${S.out.includes(p.name) ? "gone" : ""} ${bl ? bl.toLowerCase() : ""}" style="${pos(i + d)}" title="Seat ${p.seat}: ${esc(p.name)}${bl ? ", " + bl : ""}">${esc(lab[p.name])}${bl ? `<i>${bl}</i>` : ""}</span>`;
+    }).join("")}</div></div>`;
   }).join("")}</div>`;
 }
 
@@ -316,7 +331,8 @@ function draw() {
   const rm = (p, i) => `<button class="btn x" data-rm="${i}" aria-label="Remove ${esc(p.name)} from the tournament">✕</button>`;
   alive.slice().sort((x, y) => x.name.localeCompare(y.name)).forEach((p) => {
     const i = S.players.indexOf(p);
-    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", rbMeta(p, i)].filter(Boolean).join(", ");
+    const bl = W.blindOf(S, p.name);
+    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", bl ? (bl === "SB" ? "small blind" : "big blind") : "", rbMeta(p, i)].filter(Boolean).join(", ");
     h += `<div class="box pl"><div><div class="nm">${esc(p.name)}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>
       <button class="btn cool" data-rebuy="${i}" ${S.started ? "" : "disabled"}>Rebuy</button>
       <button class="btn hot" data-bust="${i}" ${S.started ? "" : "disabled"}>Bust</button>${rm(p, i)}`;

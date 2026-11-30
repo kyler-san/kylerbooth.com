@@ -82,6 +82,8 @@
   .tables h3{margin:0 0 1vh;font-weight:900;font-size:2.6vw;color:var(--sun)}
   .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
   .tables div div span{color:var(--haze);display:inline-block;width:2.2em;font-weight:500}
+  .tables em{font-style:normal;font-size:.5em;font-weight:900;margin-left:.7em;padding:.2em .6em;border-radius:999px;background:var(--teal);color:var(--night);vertical-align:.35em;letter-spacing:.04em}
+  .tables em.bb{background:var(--pink)}
   .tables div div.dl{color:var(--sun)} .tables div div.dl span{color:var(--sun);font-weight:900}
 
   /* champion */
@@ -333,7 +335,7 @@ function tablesHtml() {
   const a = W.alive(S).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
   if (!T.length) return "";
   return `<div class="tables">${T.map((t) => `<div><h3>Table ${t}</h3>${S.dealers ? `<div class="dl"><span>D</span>Dealer</div>` : ""}${a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat)
-    .map((p) => `<div><span>${p.seat}</span>${esc(p.name)}</div>`).join("")}</div>`).join("")}</div>`;
+    .map((p) => { const bl = W.blindOf(S, p.name); return `<div><span>${p.seat}</span>${esc(p.name)}${bl ? `<em class="${bl.toLowerCase()}">${bl === "SB" ? "Small blind" : "Big blind"}</em>` : ""}</div>`; }).join("")}</div>`).join("")}</div>`;
 }
 function headHtml(pool, pays) {
   return `<div class="head"><h1 class="wordmark one"><span>Wook Series of Poker</span></h1></div>`;
