@@ -436,7 +436,7 @@ if (new URLSearchParams(location.search).has("demo")) (async () => {
   setInterval(tick, 250);
 })(); else {
   pollRsvps().then(poll);
-  setInterval(poll, 2500); setInterval(pollRsvps, 30000); setInterval(tick, 250);
+  setInterval(poll, 1000); setInterval(pollRsvps, 30000); setInterval(tick, 250);
 }
 </script>
 </body>
