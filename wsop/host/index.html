@@ -40,7 +40,7 @@
   .row{display:flex;gap:8px;margin-top:10px;align-items:center}
   input.t,textarea.t{flex:1;min-width:0;background:rgba(0,0,0,.25);color:var(--cream);border:1px solid var(--line);border-radius:12px;padding:11px;font:500 17px var(--sans)}
   textarea.t{width:100%;min-height:220px;line-height:1.4}
-  .pl{display:grid;grid-template-columns:1fr 112px;gap:8px 10px;align-items:center}
+  .pl{display:grid;grid-template-columns:1fr;gap:8px 10px;align-items:center}
   .pl .nm{font-weight:900;font-size:21px}
   .pl .meta{font-size:15px;color:var(--haze)}
   .pl .acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 44px;gap:8px}
@@ -163,10 +163,6 @@ function drawSeats() {
     a.forEach((p, i) => { p.table = (i % T) + 1; p.seat = Math.floor(i / T) + 1; });
   }, { type: "seats" });
 }
-const parseChips = (v) => {
-  const m = String(v).trim().toLowerCase().replace(/,/g, "").match(/^([\d.]+)\s*(k|m)?$/);
-  if (!m) return null; return Math.round(+m[1] * (m[2] === "k" ? 1e3 : m[2] === "m" ? 1e6 : 1));
-};
 
 /* ---------- view ---------- */
 function draw() {
@@ -215,32 +211,25 @@ function draw() {
 
   if (!alive.length) h += `<div class="box muted">Register players above to start the lineup.</div>`;
   alive.forEach((p) => {
-    const i = S.players.indexOf(p), kos = W.kos(S, p.name);
-    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", p.rebuys ? p.rebuys + (p.rebuys > 1 ? " rebuys" : " rebuy") : "", kos ? kos + " KO" + (kos > 1 ? "s" : "") : ""].filter(Boolean).join(", ");
+    const i = S.players.indexOf(p);
+    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", p.rebuys ? p.rebuys + (p.rebuys > 1 ? " rebuys" : " rebuy") : ""].filter(Boolean).join(", ");
     h += `<div class="box pl"><div><div class="nm">${esc(p.name)}</div><div class="meta">${meta || "&nbsp;"}</div></div>
-      <input class="t tnum" inputmode="decimal" data-chips="${i}" value="${p.chips ? p.chips : ""}" placeholder="Chips" aria-label="${esc(p.name)} chip count">
       <div class="acts"><button class="btn cool" data-rebuy="${i}" ${k.rebuysOpen ? "" : "disabled"}>Rebuy ${W.money(S.rebuyCost)}</button>
         <button class="btn hot" data-bust="${i}">Bust</button>
         <button class="btn" data-rm="${i}" aria-label="Remove ${esc(p.name)}">✕</button></div>`;
-    if (ui.open === i && ui.step === "by") {
-      const others = alive.filter((q) => q !== p);
-      h += `<div class="pick"><div class="q">Who busted ${esc(p.name)}?</div><div class="chips">
-        ${others.map((q) => `<button class="chip" data-by="${esc(q.name)}">${esc(q.name)}</button>`).join("")}
-        <button class="chip" data-by="">Skip</button></div></div>`;
-    }
-    if (ui.open === i && ui.step === "after") {
-      h += `<div class="pick"><div class="q">${esc(p.name)}${ui.by ? " got busted by " + esc(ui.by) : " busted"}. Rebuys are open.</div>
-        <div class="grid2" style="margin:0"><button class="btn cool" id="b-rebuy">Rebuy ${W.money(S.rebuyCost)}</button><button class="btn hot" id="b-out">Out in ${W.ord(alive.length)}</button></div></div>`;
+    if (ui.open === i) {
+      h += `<div class="pick"><div class="q">${esc(p.name)} busted.${k.rebuysOpen ? " Rebuys are open." : ""}</div>
+        <div class="grid2" style="margin:0">${k.rebuysOpen ? `<button class="btn cool" id="b-rebuy">Rebuy ${W.money(S.rebuyCost)}</button>` : `<button class="btn" id="b-cancel">Cancel</button>`}
+        <button class="btn hot" id="b-out">Out in ${W.ord(alive.length)}</button></div></div>`;
     }
     h += `</div>`;
   });
 
   if (gone.length) {
-    h += `<h2>Out</h2><div class="box">${gone.map((p) => {
-      const by = W.knockedBy(S, p.name);
-      return `<div class="gone"><div><b>${W.ord(W.place(S, p.name))}</b> ${esc(p.name)}${by ? ` <span class="muted">by ${esc(by)}</span>` : ""}</div>
-        <button class="btn" data-revive="${esc(p.name)}">Bring back</button></div>`;
-    }).join("")}</div>`;
+    h += `<h2>Out</h2><div class="box">${gone.map((p) =>
+      `<div class="gone"><div><b>${W.ord(W.place(S, p.name))}</b> ${esc(p.name)}</div>
+        <button class="btn" data-revive="${esc(p.name)}">Bring back</button></div>`
+    ).join("")}</div>`;
   }
 
   h += `<h2>Seats</h2><div class="box">
@@ -279,25 +268,15 @@ function bind(k, alive) {
     const p = S.players[+b.dataset.rebuy]; act(() => { p.rebuys = (p.rebuys || 0) + 1; }, { type: "rebuy", victim: p.name });
   }));
   document.querySelectorAll("[data-bust]").forEach((b) => (b.onclick = () => {
-    const i = +b.dataset.bust; ui = ui.open === i ? { open: null } : { open: i, step: "by" }; draw();
+    const i = +b.dataset.bust; ui = ui.open === i ? { open: null } : { open: i }; draw();
   }));
-  document.querySelectorAll("[data-by]").forEach((b) => (b.onclick = () => {
-    const p = S.players[ui.open], by = b.dataset.by || null;
-    if (W.clock(S, W.now()).rebuysOpen) { ui = { open: ui.open, step: "after", by }; draw(); }
-    else bust(p.name, by, false);
-  }));
-  on("b-rebuy", () => bust(S.players[ui.open].name, ui.by, true));
-  on("b-out", () => bust(S.players[ui.open].name, ui.by, false));
+  on("b-rebuy", () => bust(S.players[ui.open].name, null, true));
+  on("b-out", () => bust(S.players[ui.open].name, null, false));
+  on("b-cancel", () => { ui = { open: null }; draw(); });
   document.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => {
     const p = S.players[+b.dataset.rm];
     if (confirm(`Remove ${p.name} from the tournament? Use this for a mistaken sign-up, not a bust.`))
       act(() => { S.players.splice(+b.dataset.rm, 1); S.ko = S.ko.filter((x) => x.victim !== p.name && x.by !== p.name); });
-  }));
-  document.querySelectorAll("[data-chips]").forEach((el) => (el.onchange = () => {
-    const p = S.players[+el.dataset.chips], v = el.value.trim() === "" ? null : parseChips(el.value);
-    if (el.value.trim() !== "" && v == null) return status("Chip count should be a number like 42000 or 42k");
-    act(() => { p.chips = v; }, null, true);
-    status(p.name + ": " + (v == null ? "chips cleared" : W.num(v) + " chips"));
   }));
   document.querySelectorAll("[data-revive]").forEach((b) => (b.onclick = () => revive(b.dataset.revive)));
   document.querySelectorAll("[data-set]").forEach((el) => (el.onchange = () => {

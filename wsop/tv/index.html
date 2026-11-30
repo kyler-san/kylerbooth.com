@@ -47,12 +47,9 @@
   .side h2{margin:0 0 .8vh;font-weight:900;font-size:2.2vw;display:flex;justify-content:space-between;align-items:baseline}
   .side h2 span{font-size:1.6vw;color:var(--haze);font-weight:700}
   .lineup{flex:1;min-height:0;display:flex;flex-direction:column;--fs:min(2.7vw, calc(46vh / var(--rows, 10)))}
-  .lr{display:grid;grid-template-columns:1.3em 1fr auto;align-items:baseline;gap:.6em;font-size:var(--fs);line-height:1.18;border-bottom:1px solid var(--line)}
-  .lr .rk{color:var(--haze);font-weight:700}
+  .lr{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.6em;font-size:var(--fs);line-height:1.18;border-bottom:1px solid var(--line)}
   .lr .nm{font-weight:900;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lr .nm small{font-weight:700;color:var(--haze);font-size:.6em;text-transform:none;letter-spacing:0;margin-left:.5em}
-  .lr .ch{font-weight:900}
-  .lr.lead .nm,.lr.lead .ch{color:var(--sun)}
+  .lr .rb{font-weight:700;color:var(--teal);font-size:.62em}
   .gone{margin-top:1.4vh}
   .gone h3{margin:0 0 .4vh;font-weight:900;font-size:1.9vw;color:var(--pink)}
   .gr{display:flex;gap:.8vw;font-size:1.6vw;line-height:1.35;white-space:nowrap;overflow:hidden}
@@ -206,7 +203,8 @@ function preHtml(now) {
   const seated = S.players.some((p) => p.table);
   const day = new Date(start).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const left = start - now, days = Math.ceil(left / 864e5);
-  const when = left > 864e5 ? `Shuffle up in <b>${days} days</b>` : left > 0 ? `Shuffle up in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Shuffle up and deal any minute</b>`;
+  const at = W.timeText(start).replace(":00", "");
+  const when = left > 864e5 ? `Deal at <b>${at}</b>` : left > 0 ? `Deal in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Deal any minute</b>`;
   return `<div class="pre"><h1 class="wordmark">Wook Series<br>of Poker</h1>
     <div class="when">${esc(day)}. ${when}</div>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
@@ -215,14 +213,10 @@ function preHtml(now) {
 }
 function liveHtml(now) {
   const k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), { alive, gone } = W.standings(S);
-  const avg = alive.length ? W.totalChips(S) / alive.length : 0, lead = W.chipLeader(S), ko = W.koLeader(S);
-  const counted = alive.some((p) => p.chips > 0), paid = pays.length;
+  const avg = alive.length ? W.totalChips(S) / alive.length : 0, paid = pays.length;
   const bb = k.cur.type === "level" ? k.cur.bb : (k.next ? k.next.bb : 0);
-  const rows = alive.map((p, i) => {
-    const tags = [p.rebuys ? (p.rebuys > 1 ? p.rebuys + " rebuys" : "1 rebuy") : "", W.kos(S, p.name) ? W.kos(S, p.name) + " KO" : ""].filter(Boolean).join(", ");
-    return `<div class="lr ${lead && lead === p ? "lead" : ""}"><span class="rk tnum">${counted && p.chips > 0 ? i + 1 : ""}</span>
-      <span class="nm">${esc(p.name)}${tags ? `<small>${tags}</small>` : ""}</span><span class="ch tnum">${p.chips > 0 ? W.num(p.chips) : ""}</span></div>`;
-  }).join("");
+  const rows = alive.map((p) => `<div class="lr"><span class="nm">${esc(p.name)}</span>
+      <span class="rb">${p.rebuys ? (p.rebuys > 1 ? p.rebuys + " rebuys" : "1 rebuy") : ""}</span></div>`).join("");
   const goneShown = gone.slice(0, 5);
   let banner = "";
   if (alive.length > 1 && alive.length === paid + 1) banner = `<div class="banner bubble">Bubble time. Next one out gets nothing.</div>`;
@@ -240,18 +234,14 @@ function liveHtml(now) {
         <div class="fact"><b class="tnum">${alive.length}<small> of ${pool.entries}</small></b><span>Players left</span></div>
         <div class="fact"><b class="tnum">${W.short(Math.round(avg))}${bb ? `<small> ${Math.round(avg / bb)} BB</small>` : ""}</b><span>Average stack</span></div>
         <div class="fact"><b class="tnum">${pool.rebuys}</b><span>Rebuys</span></div>
-        ${lead ? `<div class="fact"><b>${esc(lead.name)}</b><span>Chip leader</span></div>` : ""}
-        ${ko ? `<div class="fact"><b>${esc(ko.name)}<small> ${ko.k}</small></b><span>Most knockouts</span></div>` : ""}
-        <div class="fact"><b class="tnum">${W.short(W.totalChips(S))}</b><span>Chips in play</span></div>
       </div>
     </div>
     <div class="side">
-      <h2>Still in <span>${counted ? "Ranked by chips" : alive.length + " players"}</span></h2>
+      <h2>Still in <span>${alive.length} players</span></h2>
       <div class="lineup" style="--rows:${Math.max(8, alive.length)}">${rows}</div>
-      ${goneShown.length ? `<div class="gone"><h3>Gone to the lot</h3>${goneShown.map((p) => {
-        const by = W.knockedBy(S, p.name);
-        return `<div class="gr"><b class="tnum">${W.ord(W.place(S, p.name))}</b><span class="nm">${esc(p.name)}</span>${by ? `<span class="by">by ${esc(by)}</span>` : ""}</div>`;
-      }).join("")}${gone.length > 5 ? `<div class="gr by">and ${gone.length - 5} more</div>` : ""}</div>` : ""}
+      ${goneShown.length ? `<div class="gone"><h3>Gone to the lot</h3>${goneShown.map((p) =>
+        `<div class="gr"><b class="tnum">${W.ord(W.place(S, p.name))}</b><span class="nm">${esc(p.name)}</span></div>`
+      ).join("")}${gone.length > 5 ? `<div class="gr by">and ${gone.length - 5} more</div>` : ""}</div>` : ""}
       ${banner}
     </div></div>`;
 }
@@ -303,13 +293,9 @@ let idleT; document.addEventListener("mousemove", () => { document.body.classLis
 /* ---------- preview: /wsop/tv/?demo shows the live board with sample data, nothing is saved ---------- */
 function demoState() {
   const s = W.fresh(), now = W.now();
-  const names = ["Kyler B.", "Chris C.", "David F.", "David S.", "Jake Dav.", "Jon D.", "Matt W.", "Nick G.", "Ricky A.", "Tyler V."];
-  const chips = [24000, 19500, 17000, 15500, 14000, 12000, 10000, 8000];
-  s.started = true; s.out = ["Jon D.", "Nick G."];
-  s.players = names.map((name) => ({ name, rebuys: name === "David S." || name === "Matt W." ? 1 : 0, chips: null, table: null, seat: null }));
-  W.alive(s).forEach((p, i) => (p.chips = chips[i]));
-  s.ko = [{ victim: "David S.", by: "Matt W.", rebuy: true }, { victim: "Matt W.", by: "Kyler B.", rebuy: true },
-    { victim: "Jon D.", by: "Chris C.", rebuy: false }, { victim: "Nick G.", by: "Kyler B.", rebuy: false }];
+  const names = ["Kyler B.", "Chris C.", "David F.", "David S.", "Jake Dav.", "Jon D.", "Matt W.", "Ricky A.", "Tommy B.", "Tyler V."];
+  s.started = true; s.out = ["Jon D.", "Tommy B."];
+  s.players = names.map((name) => ({ name, rebuys: name === "David S." ? 2 : name === "Matt W." ? 1 : 0, chips: null, table: null, seat: null }));
   s.clock = { running: true, idx: 2, left: null, endsAt: now + 11 * 60000 + 23000 };
   return s;
 }

@@ -11,17 +11,17 @@
 <link rel="stylesheet" href="/wsop/wook.css">
 <style>
   body{font-size:19px;line-height:1.4;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-  .wrap{max-width:640px;margin:0 auto;padding:28px 16px 64px}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 16px 64px;text-align:center}
   .hero .wordmark{font-size:clamp(54px,16vw,104px)}
   .hero .when{font-weight:900;font-size:26px;margin-top:14px;line-height:1.15}
-  .hero .tag{color:var(--haze);margin-top:6px;max-width:34ch}
+  .hero .tag{color:var(--haze);margin:6px auto 0;max-width:34ch}
   h2{font-weight:900;font-size:32px;line-height:1;margin:44px 0 6px}
   .sub{color:var(--haze);margin:0 0 14px}
 
   .hero .kicker{font-weight:900;font-size:20px;text-transform:uppercase;letter-spacing:.08em;color:var(--pink);margin:0 0 6px}
 
   .live{margin-top:26px;background:var(--dusk);border:1px solid var(--line);border-radius:18px;padding:16px}
-  .live .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:900;font-size:22px}
+  .live .row1{display:flex;justify-content:center;align-items:baseline;gap:18px;font-weight:900;font-size:22px}
   .live .row1 .on{color:var(--pink)}
   .live .clk{font-weight:900;font-size:76px;line-height:.95;color:var(--sun)}
   .live .clk.paused{color:var(--haze)}
@@ -30,13 +30,13 @@
   .live .facts b{display:block;font-weight:900;font-size:26px}
   .live .facts span{color:var(--haze);font-size:15px}
   .stand{margin-top:14px;border-top:1px solid var(--line)}
-  .stand div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .stand div{display:flex;justify-content:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
   .stand .nm{font-weight:900;text-transform:uppercase}
   .stand .out{color:var(--haze)}
   .stand .out .nm{font-weight:700}
 
-  .rsvp .in{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-  .rsvp .names{display:flex;flex-wrap:wrap;gap:8px}
+  .rsvp .in{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px}
+  .rsvp .names{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .rv{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);border-radius:999px;padding:10px 15px;font:700 18px var(--sans);cursor:pointer}
   .rv.on{background:var(--sun);border-color:var(--sun);color:var(--night)}
   .rv.host{cursor:default}
@@ -45,20 +45,20 @@
   .msg{min-height:1.4em;color:var(--teal);margin-top:10px}
 
   .deal{border-top:1px solid var(--line)}
-  .deal div{display:grid;grid-template-columns:9.5em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .deal dt,.deal .k{color:var(--haze)}
+  .deal div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .deal .k{color:var(--haze);font-size:15px;text-transform:uppercase;letter-spacing:.06em}
   .deal b{font-weight:900}
 
   .sets{border-top:1px solid var(--line)}
-  .sets div{display:grid;grid-template-columns:5.2em 4.6em 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .sets div{display:grid;grid-template-columns:5.4em 4.6em 8.4em;justify-content:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
   .sets .tm{color:var(--haze)}
   .sets .lv{color:var(--haze);font-size:16px}
   .sets .bb{font-weight:900;font-size:21px}
   .sets .brk .bb{color:var(--teal);font-weight:700}
-  .sets .now{background:linear-gradient(90deg,rgba(255,154,60,.18),transparent)}
+  .sets .now{background:linear-gradient(90deg,transparent,rgba(255,154,60,.18),transparent)}
   .sets .now .bb{color:var(--sun)}
   .sets .past{opacity:.45}
-  .foot{margin-top:44px;color:var(--haze);font-size:16px;display:flex;gap:18px;flex-wrap:wrap}
+  .foot{margin-top:44px;color:var(--haze);font-size:16px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -66,7 +66,7 @@
   <header class="hero">
     <p class="kicker">You're invited</p>
     <h1 class="wordmark">Wook Series of Poker</h1>
-    <div class="when" id="when">Friday, December 18. Shuffle up and deal at 6pm.</div>
+    <div class="when" id="when">Friday, December 18. Deal at 6pm.</div>
     <p class="tag">A home tournament for bass heads and degenerates. Last wook standing takes the pot.</p>
   </header>
 
@@ -180,7 +180,7 @@ function drawLive() {
     <div class="clk tnum ${k.running ? "" : "paused"}" id="clk">${W.clockText(k.left)}</div>
     <div class="bl tnum">${W.blinds(k.cur)}</div>
     <div class="facts"><div><b>${W.money(pool.net)}</b><span>Prize pool</span></div><div><b>${alive.length}/${pool.entries}</b><span>Still in</span></div><div><b>${pool.rebuys}</b><span>Rebuys</span></div></div>
-    <div class="stand">${alive.map((p) => `<div><span class="nm">${esc(p.name)}</span><span class="tnum">${p.chips > 0 ? W.num(p.chips) : ""}</span></div>`).join("")}
+    <div class="stand">${alive.map((p) => `<div><span class="nm">${esc(p.name)}</span>${p.rebuys ? `<span class="out">${p.rebuys > 1 ? p.rebuys + " rebuys" : "1 rebuy"}</span>` : ""}</div>`).join("")}
       ${gone.map((p) => `<div class="out"><span class="nm">${esc(p.name)}</span><span>${W.ord(W.place(S, p.name))}</span></div>`).join("")}</div></div>`;
 }
 

@@ -117,26 +117,12 @@
   /* ---------- players ---------- */
   W.alive = (s) => s.players.filter((p) => !s.out.includes(p.name));
   W.place = (s, name) => { const i = s.out.indexOf(name); return i < 0 ? null : s.players.length - i; };
-  W.kos = (s, name) => s.ko.filter((k) => k.by === name).length;
   W.totalChips = (s) => s.players.length * s.stack + W.rebuys(s) * s.rebuyStack;
   W.standings = (s) => {
-    const alive = W.alive(s).slice().sort((a, b) => {
-      const ca = a.chips ?? -1, cb = b.chips ?? -1;
-      return cb - ca || a.name.localeCompare(b.name);
-    });
+    const alive = W.alive(s).slice().sort((a, b) => a.name.localeCompare(b.name));
     const gone = s.out.slice().reverse().map((n) => s.players.find((p) => p.name === n)).filter(Boolean);
     return { alive, gone };
   };
-  W.koLeader = (s) => {
-    let best = null;
-    for (const p of s.players) { const k = W.kos(s, p.name); if (k && (!best || k > best.k)) best = { name: p.name, k }; }
-    return best;
-  };
-  W.chipLeader = (s) => {
-    const a = W.alive(s).filter((p) => p.chips > 0).sort((x, y) => y.chips - x.chips);
-    return a[0] || null;
-  };
-  W.knockedBy = (s, name) => { const k = [...s.ko].reverse().find((x) => x.victim === name && !x.rebuy); return k ? k.by : null; };
 
   /* ---------- network ---------- */
   W.offset = 0;
