@@ -411,7 +411,7 @@ function liveHtml(now) {
     <div class="bill">${bill}
       ${gone.length ? `<div class="lot">Wooks sent to the lot: ${gone.map((p) => `<s>${esc(p.name)}</s> ${W.ord(W.place(S, p.name))}`).join(" \u00b7 ")}</div>` : ""}</div>
     <div class="bar">
-      <div class="l"><div class="lbl">${brk ? "Blinds after the break" : "Blinds"}</div>
+      <div class="l"><div class="lbl">${brk ? "Blinds after the break" : "Blind " + k.levelNo}</div>
         <div class="bl tnum">${brk ? (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</div>
         ${brk ? "" : `<div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}</div>`}
         <div class="rb">${rb.all ? "Rebuys open all night" : rb.closed ? "Rebuys closed" : `Rebuys end in <b class="tnum" id="rbx">${W.clockText(rb.ms)}</b>`}</div></div>
