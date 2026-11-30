@@ -16,7 +16,7 @@
     { name: "Blue", v: 1000, c: "#2563eb", e: "#fff1d6" },
   ];
 
-  // Blinds up every 30 minutes (levelMin), small steps early. No built-in breaks: the host pauses for those.
+  // Blinds up every 20 minutes (levelMin), small steps early. No built-in breaks: the host pauses for those.
   W.DEFAULT_LEVELS = [
     "25/25", "25/50", "50/100", "75/150",
     "100/200", "150/300", "200/400", "300/600",
@@ -40,7 +40,7 @@
   W.fresh = () => ({
     v: 1, rev: 0, date: W.EVENT.date, started: false,
     buyin: 25, rebuyCost: 25, stack: 10000, rebuyStack: 10000,
-    levelMin: 30, rebuyThru: 4, houseCut: 0, payoutPct: "", tables: 2, dealers: false,
+    levelMin: 20, rebuyThru: 4, houseCut: 0, payoutPct: "", tables: 2, dealers: false,
     levelsText: W.DEFAULT_LEVELS,
     clock: { running: false, idx: 0, left: null, endsAt: null },
     players: [], out: [], ko: [], feed: null, seq: 0,
@@ -245,7 +245,7 @@
   };
   W.merge = (s) => {
     const m = Object.assign(W.fresh(), s || {});
-    if (!m.started && (m.levelsText === W.OLD_LEVELS || m.levelsText === W.PREV_LEVELS)) { m.levelsText = W.DEFAULT_LEVELS; m.levelMin = 30; }
+    if (!m.started && (m.levelsText === W.OLD_LEVELS || m.levelsText === W.PREV_LEVELS)) { m.levelsText = W.DEFAULT_LEVELS; m.levelMin = 20; }
     // Breaks aren't scheduled any more; tidy old "break" lines out of the saved schedule before the game.
     if (!m.started && /^\s*break/im.test(m.levelsText || "")) m.levelsText = m.levelsText.split("\n").filter((l) => !/^\s*break/i.test(l)).join("\n");
     return m;
