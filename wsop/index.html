@@ -18,12 +18,7 @@
   h2{font-weight:900;font-size:32px;line-height:1;margin:44px 0 6px}
   .sub{color:var(--haze);margin:0 0 14px}
 
-  .poster{margin:30px 0 4px;padding:22px 12px;border-top:2px solid var(--pink);border-bottom:2px solid var(--pink);text-align:center;display:flex;flex-direction:column;gap:8px}
-  .bill{font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2em .4em}
-  .bill i{font-style:normal;color:var(--pink);font-size:.5em}
-  .bill.xl{font-size:clamp(38px,10.5vw,64px)}.bill.l{font-size:clamp(22px,6.2vw,42px);color:var(--sun)}.bill.m{font-size:clamp(17px,4.5vw,28px);color:var(--haze)}
-  .poster .empty{font-weight:900;font-size:30px;text-transform:uppercase;color:var(--haze)}
-  .billnote{text-align:center;color:var(--haze);font-size:16px}
+  .hero .kicker{font-weight:900;font-size:20px;text-transform:uppercase;letter-spacing:.08em;color:var(--pink);margin:0 0 6px}
 
   .live{margin-top:26px;background:var(--dusk);border:1px solid var(--line);border-radius:18px;padding:16px}
   .live .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:900;font-size:22px}
@@ -69,21 +64,17 @@
 <body>
 <main class="wrap">
   <header class="hero">
+    <p class="kicker">You're invited</p>
     <h1 class="wordmark">Wook Series of Poker</h1>
-    <div class="when" id="when">Friday, December 18. Cards in the air at 6pm.</div>
+    <div class="when" id="when">Friday, December 18. Shuffle up and deal at 6pm.</div>
     <p class="tag">A home tournament for bass heads and degenerates. Last wook standing takes the pot.</p>
   </header>
 
   <section id="live" hidden></section>
 
-  <section aria-label="The lineup">
-    <div class="poster" id="poster"><div class="empty">The lineup drops soon</div></div>
-    <div class="billnote">Billing order is RSVP order.</div>
-  </section>
-
   <section class="rsvp">
-    <h2>Get your wristband</h2>
-    <p class="sub">Tap your name to RSVP. You can tap in a friend too. Tap again to drop out.</p>
+    <h2>RSVP</h2>
+    <p class="sub">Tap your name if you're in. You can tap in a friend too. Tap again to drop out.</p>
     <div id="rsvp">Loading who's in…</div>
   </section>
 
@@ -121,7 +112,7 @@ function drawRsvp(msg) {
   const chip = (n, on) => ALWAYS.some((a) => key(a) === key(n))
     ? `<span class="rv on host" title="Hosting">${esc(n)}</span>`
     : `<button class="rv ${on ? "on" : ""}" data-n="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`;
-  $("#rsvp").innerHTML = `<div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " wristbands out") : "Loading who's in…"}</div>
+  $("#rsvp").innerHTML = `<div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players in") : "Loading who's in…"}</div>
     <div class="in">${ins.map((n) => chip(n, true)).join("")}</div>
     <div class="names">${rest.map((n) => chip(n, false)).join("")}<button class="rv add" id="rv-add">+ Not listed</button></div>
     <div class="msg" role="status">${msg || ""}</div>`;
@@ -132,7 +123,6 @@ function drawRsvp(msg) {
     if (!hit) { roster.push(n); extra.push(n); W.store.set("poker-extra-names", extra.join("|")); }
     setRsvp(hit || n, "in");
   };
-  $("#poster").innerHTML = W.poster(ins) || `<div class="empty">The lineup drops soon</div>`;
 }
 async function setRsvp(n, status) {
   drawRsvp("Saving…");
@@ -140,7 +130,7 @@ async function setRsvp(n, status) {
     const r = await fetch("/api/rsvp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game: GAME, name: n, status }) });
     if (!r.ok) throw 0;
     responses = (await r.json()).responses || []; loaded = true;
-    drawRsvp(status === "in" ? `${n} has a wristband.` : `${n} is off the list.`);
+    drawRsvp(status === "in" ? `${n} is in. See you there.` : `${n} is out.`);
   } catch (e) { drawRsvp("That didn't save. Try again, or text Kyler."); }
 }
 async function loadRsvps() {
@@ -151,12 +141,12 @@ async function loadRsvps() {
 /* ---------- deal + set times ---------- */
 function drawDeal() {
   const pool = W.pool(S), field = pool.entries || W.billing(responses, ALWAYS).length;
-  const pays = W.payouts(S, field), pcts = pays.map((p) => p.pct + "%").join(" / ");
+  const pcts = W.payouts(S, field).map((p) => p.pct + "%").join(" / ");
   const rows = [
-    ["Buy-in", `<b>${W.money(S.buyin)}</b> for ${W.num(S.stack)} chips`],
-    ["Rebuys", `<b>${W.money(S.rebuyCost)}</b> for ${W.num(S.rebuyStack)} chips, ${S.rebuyThru > 0 ? "through level " + S.rebuyThru : "all night"}`],
+    ["Buy-in", `<b>${W.money(S.buyin)}</b>`],
+    ["Rebuys", `<b>${W.money(S.rebuyCost)}</b>, ${S.rebuyThru > 0 ? "through level " + S.rebuyThru : "all night"}`],
     ["Levels", `<b>${S.levelMin} minutes</b> each, with breaks`],
-    ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Top ${pays.length}</b> (${pcts}) for a field of ${field}.${field <= 5 ? " Third place pays once 6 play." : field <= 15 ? " Fourth place pays once 16 play." : ""}`],
+    ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Winner takes all.</b> Second place gets their money back.`],
   ];
   if (pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} players and ${pool.rebuys} rebuys`]);
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");

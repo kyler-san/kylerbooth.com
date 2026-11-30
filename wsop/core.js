@@ -94,18 +94,20 @@
     const gross = entries * s.buyin + rebuys * s.rebuyCost;
     return { entries, rebuys, gross, net: Math.max(0, gross - (s.houseCut || 0)) };
   };
-  W.payPcts = (s, entries) => {
-    const custom = String(s.payoutPct || "").split(/[\/,\s]+/).map(Number).filter((x) => x > 0);
-    if (custom.length) return custom;
-    if (entries <= 5) return [65, 35];
-    if (entries <= 15) return [50, 30, 20];
-    return [45, 27, 18, 10];
-  };
   // Payouts for a field of `field` players (defaults to the registered field).
-  // Lower places round down to $5; first place takes the remainder.
+  // Default: winner takes all, second place gets their money back (buy-in plus their own rebuys).
+  // A custom payout % set on the host page overrides that: lower places round down to $5, first takes the remainder.
   W.payouts = (s, field) => {
     const { net, entries } = W.pool(s), n = field || entries;
-    const pcts = W.payPcts(s, Math.max(n, 1)).slice(0, n || undefined);
+    const pcts = String(s.payoutPct || "").split(/[\/,\s]+/).map(Number).filter((x) => x > 0).slice(0, n || undefined);
+    if (!pcts.length) {
+      if (n < 2) return [{ place: 1, pct: 100, amt: net }];
+      const done = s.players.length > 1 && W.alive(s).length === 1;
+      const ru = done ? s.players.find((p) => p.name === s.out[s.out.length - 1]) : null;
+      const back = Math.min(net, s.buyin + (ru ? (ru.rebuys || 0) * s.rebuyCost : 0));
+      const pct = (a) => (net ? Math.round((a / net) * 100) : 0);
+      return [{ place: 1, pct: pct(net - back), amt: net - back }, { place: 2, pct: pct(back), amt: back }];
+    }
     const sum = pcts.reduce((a, b) => a + b, 0) || 1, unit = net >= 100 ? 5 : 1;
     const amts = pcts.map((p) => Math.floor((net * p) / sum / unit) * unit);
     amts[0] = Math.round(net - amts.slice(1).reduce((a, b) => a + b, 0));
