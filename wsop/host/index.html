@@ -170,11 +170,15 @@ function clockSet(fn) {
 }
 const startClock = () => {
   const first = !S.started;
-  clockSet((c) => { c.running = true; });
+  // From a break, Start deals the next level with a full clock.
+  clockSet((c, k) => { if (k.onBreak && k.idx < k.L.length - 1) { c.idx = k.idx + 1; c.left = k.dur(c.idx); } c.running = true; });
   if (first) { S.started = true; S.seq++; S.feed = { id: S.seq, at: W.now(), type: "start" }; S.rev++; persist(); draw(); }
 };
 const pauseClock = () => clockSet((c) => { c.running = false; });
-const stepLevel = (d) => clockSet((c, k) => { c.idx = Math.min(Math.max(0, k.idx + d), k.L.length - 1); c.left = k.dur(c.idx); });
+const stepLevel = (d) => clockSet((c, k) => {
+  c.idx = Math.min(Math.max(0, k.idx + d), k.L.length - 1); c.left = k.dur(c.idx);
+  if (k.L[c.idx].type === "break") c.running = false; // landing on a break stops the clock, same as reaching it
+});
 // Time taps add up: +5 then +1 twice shows "+7 min" until you stop tapping for a few seconds.
 let adjMs = 0, adjT = null;
 const nudge = (ms) => {
@@ -286,9 +290,9 @@ function draw() {
 
   <div class="box ctl">
     <div class="now"><div class="lv">${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}<span class="tnum">${k.cur.type === "break" ? "Next " + (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</span></div>
-      <div class="t tnum ${k.running ? "" : "paused"}" id="clk">${W.clockText(k.left)}</div></div>
-    <div class="grid2"><button class="btn go big" id="start" ${k.running ? "disabled" : ""}>Start</button><button class="btn big" id="pause" ${k.running ? "" : "disabled"}>Pause</button></div>
-    <div class="grid4"><button class="btn" id="m5">−5 min</button><button class="btn" id="m1">−1 min</button><button class="btn" id="p1">+1 min</button><button class="btn" id="p5">+5 min</button></div>
+      <div class="t tnum ${k.running ? "" : "paused"}" id="clk">${k.onBreak ? "On break" : W.clockText(k.left)}</div></div>
+    <div class="grid2"><button class="btn go big" id="start" ${k.running ? "disabled" : ""}>${k.onBreak ? "Start next level" : "Start"}</button><button class="btn big" id="pause" ${k.running ? "" : "disabled"}>Pause</button></div>
+    <div class="grid4">${[["m5", "−5 min"], ["m1", "−1 min"], ["p1", "+1 min"], ["p5", "+5 min"]].map(([id, t]) => `<button class="btn" id="${id}" ${k.onBreak ? "disabled" : ""}>${t}</button>`).join("")}</div>
     <div class="grid2"><button class="btn" id="prev">◀ Level</button><button class="btn" id="next">Level ▶</button></div>
     ${S.started ? `<button class="btn wide" id="screen" style="margin-top:8px">${S.saver ? "Show the live board on the TV" : "Send the TV to the screensaver"}</button>` : ""}
     <div class="adj" id="adj">${adj ? "Clock " + adj : ""}</div>
@@ -338,7 +342,7 @@ function draw() {
   <button class="btn hot wide" id="reset">Reset the tournament</button></details>
 
   <details class="dd"><summary>Blinds</summary>
-  <div class="box"><label class="muted" for="s-levels">One level per line: small/big, optional /ante, optional minutes. "break 10" adds a break.</label>
+  <div class="box"><label class="muted" for="s-levels">One level per line: small/big, optional /ante, optional minutes. "break" adds a break: the clock stops there until you hit Start.</label>
     <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
     <div class="row"><button class="btn" id="lv-reset">Use default levels</button><button class="btn go" id="lv-save">Save levels</button></div></div></details>`;
 
@@ -356,13 +360,16 @@ function bind(k, alive) {
   on("addnew", () => addPlayer($("#newname").value)); on("seats", drawSeats);
   on("screen", () => act(() => { S.saver = !S.saver; }));
   const nn = $("#newname"); if (nn) nn.onkeydown = (e) => { if (e.key === "Enter") addPlayer(e.target.value); };
+  // Rebuys are checked against the clock at the moment of the tap, so a stale screen can't sneak one in after they close.
+  const rebuyOk = () => { if (W.clock(S, W.now()).rebuysOpen) return true; status("Rebuys are closed"); draw(); return false; };
   document.querySelectorAll("[data-rebuy]").forEach((b) => (b.onclick = () => {
+    if (!rebuyOk()) return;
     const p = S.players[+b.dataset.rebuy]; act(() => { p.rebuys = (p.rebuys || 0) + 1; }, { type: "rebuy", victim: p.name });
   }));
   document.querySelectorAll("[data-bust]").forEach((b) => (b.onclick = () => {
     bust(S.players[+b.dataset.bust].name, null, false); // straight out, no follow-up question (Undo or Bring back fixes a mistake)
   }));
-  on("b-rebuy", () => bust(S.players[ui.open].name, null, true));
+  on("b-rebuy", () => { if (rebuyOk()) bust(S.players[ui.open].name, null, true); });
   on("b-out", () => bust(S.players[ui.open].name, null, false));
   on("b-cancel", () => { ui = { open: null }; draw(); });
   document.querySelectorAll("[data-revive]").forEach((b) => (b.onclick = () => revive(b.dataset.revive)));
@@ -397,7 +404,7 @@ setInterval(() => {
   if (!KEY) return;
   const k = W.clock(S, W.now());
   if (k.idx !== lastIdx) return draw();
-  const el = $("#clk"); if (el) el.textContent = W.clockText(k.left);
+  const el = $("#clk"); if (el) el.textContent = k.onBreak ? "On break" : W.clockText(k.left);
 }, 250);
 
 async function sync(first) {

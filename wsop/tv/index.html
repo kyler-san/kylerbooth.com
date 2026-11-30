@@ -181,6 +181,10 @@
   .spots i:nth-child(1){left:-6%;--f:-6deg;--g:22deg}
   .spots i:nth-child(2){right:-6%;--f:6deg;--g:-22deg;animation-duration:9.5s;animation-delay:-3s;background:linear-gradient(to top,rgba(255,140,198,.32),rgba(255,140,198,.06) 70%,transparent)}
   @keyframes spot{from{transform:rotate(var(--f))}to{transform:rotate(var(--g))}}
+  /* stage spotlights from the two bottom corners of the screen, sweeping up through the smoke */
+  .spots.floor i{bottom:-2vh;width:42vw;height:120vh}
+  .spots.floor i:nth-child(1){left:-19vw;--f:8deg;--g:34deg}
+  .spots.floor i:nth-child(2){right:-19vw;--f:-8deg;--g:-34deg}
   .ph{font-family:var(--wordmark);font-size:2.9vw;line-height:1.1;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 2px 0 rgba(0,0,0,.4));margin-bottom:1vh}
   .acts{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.3vh;
@@ -196,11 +200,40 @@
   .lotnames{display:flex;flex-wrap:wrap;justify-content:center;gap:.3vh 1.8vw;font-size:1.7vw;font-weight:700;text-transform:uppercase;color:var(--haze)}
   .lotnames s{text-decoration-color:var(--pink);text-decoration-thickness:.2vw}
   .lotnames b{font-weight:500;font-size:.8em;color:var(--haze)}
+
+  /* live board: festival poster */
+  .fp{height:100vh;display:flex;flex-direction:column;align-items:center;padding:2.6vh 3vw 2.4vh;text-align:center}
+  .fp .wordmark{font-size:4.2vw} .fp .wordmark span{transform-origin:50% 50%}
+  .fp .sub{font-family:var(--wordmark);font-size:2vw;margin-top:.4vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .fp .bill{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.4vh;font-weight:900;text-transform:uppercase;line-height:1}
+  .fp .row{display:flex;justify-content:center;align-items:center;gap:.2em .5em;white-space:nowrap;text-shadow:0 .3vw 0 rgba(0,0,0,.35)}
+  .fp .r0{font-size:7vw;color:var(--cream)} .fp .r1{font-size:4.6vw;color:var(--sun)} .fp .r2{font-size:3.4vw;color:var(--teal)} .fp .r2.alt{color:#ff8cc6}
+  .fp.small .r0{font-size:5.6vw} .fp.small .r1{font-size:3.8vw} .fp.small .r2{font-size:2.8vw}
+  .suit{font-style:normal;color:var(--cream);text-shadow:none;font-family:system-ui,sans-serif}
+  .suit.red{color:var(--pink)}
+  .bill i.suit{color:var(--cream)} .bill i.suit.red{color:var(--pink)}
+  .fp .suit{font-size:.45em}
+  .fp .enc{font-size:.3em;text-shadow:none}
+  .fp .lot{font-size:1.9vw;color:var(--haze);font-weight:700;margin-top:1vh}
+  .fp .lot s{text-decoration-color:var(--pink);text-decoration-thickness:.18vw}
+  .fp .banner{margin-top:1vh;font-size:2vw}
+  .fp .bar{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:3vw;border-top:.2vw solid rgba(255,79,163,.5);padding-top:1.6vh}
+  .fp .bar .l{text-align:left} .fp .bar .r{text-align:right}
+  .fp .lbl{font-weight:900;font-size:1.9vw;color:var(--haze)}
+  .fp .bl{font-weight:900;font-size:4.6vw;line-height:1}
+  .fp .nx,.fp .rb{font-size:1.7vw;color:var(--haze);margin-top:.5vh} .fp .nx b,.fp .rb b{color:var(--cream)}
+  .fp .rb b{color:var(--teal)}
+  .fp .ck{font-weight:900;font-size:10.5vw;line-height:.85;color:var(--sun);text-shadow:0 0 2.5vw rgba(255,154,60,.3)}
+  .fp .ck.hurry{color:var(--pink)}
+  .fp .ck.brk{font-size:7.4vw;line-height:1;text-transform:uppercase;color:var(--teal);text-shadow:0 0 2.5vw rgba(63,224,197,.3);padding-bottom:1vh}
+  .fp .under{font-weight:700;font-size:1.6vw;color:var(--haze);min-height:1.2em;letter-spacing:.2em;text-transform:uppercase}
+  .fp .pp{font-weight:900;font-size:4.6vw;line-height:1} .fp .pays{justify-content:flex-end;font-size:1.7vw;margin-top:.3vh}
 </style>
 </head>
 <body>
 <div class="trip" aria-hidden="true"><div class="rays"></div><div class="blobs"><i></i><i></i><i></i><i></i></div>
   <div class="lasers"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="spots floor"><i></i><i></i></div>
   <div class="fog a"></div><div class="fog b"></div><div class="fog puff"></div></div>
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-live="polite"></div>
@@ -289,7 +322,7 @@ function onFeed(f) {
 }
 function onLevel(k) {
   const closed = !k.rebuysOpen && k.idx - 1 <= k.thruIdx ? "Rebuys are now closed" : "";
-  if (k.cur.type === "break") splash(`<div class="k">Break</div><div class="n">${k.cur.min} min</div><div class="d">${[closed, k.next ? "Next up " + W.blinds(k.next) : ""].filter(Boolean).join(". ")}</div>`, 6000);
+  if (k.onBreak) splash(`<div class="n">On break</div><div class="d">${[closed, k.next ? "Next up " + W.blinds(k.next) : ""].filter(Boolean).join(". ")}</div>`, 6000);
   else splash(`<div class="k">Level ${k.cur.n}</div><div class="n">${W.blinds(k.cur)}</div><div class="d">${closed}</div>`, 6000);
   sound("level");
 }
@@ -336,36 +369,34 @@ if (document.fonts) document.fonts.ready.then(() => render());
 function chipsHtml() {
   return `<div class="chips">${W.CHIPS.map((c) => `<div class="chip" style="--c:${c.c};--e:${c.e}"><i></i><b class="tnum">${W.num(c.v)}</b></div>`).join("")}</div>`;
 }
+// Live board: the festival poster. Headliners on top, blinds / clock / prize pool along the bottom.
+const rebuyLeft = (k) => W.rebuyLeft(S, k);
 function liveHtml(now) {
-  const k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), { alive, gone } = W.standings(S);
-  const paid = pays.length;
-  const acts = alive.map((p, i) => `<span class="act t${i % 4}">${esc(p.name)}${p.rebuys ? `<sup class="enc">encore${p.rebuys > 1 ? " \u00d7" + p.rebuys : ""}</sup>` : ""}</span>`).join("");
-  let banner = "";
-  if (alive.length > 1 && alive.length === paid + 1) banner = `<div class="banner bubble">Bubble time. Next one out gets nothing.</div>`;
-  else if (alive.length > 1 && alive.length <= paid) banner = `<div class="banner itm">Everyone left is in the money</div>`;
-  const hurry = k.running && k.left < 60000 && k.cur.type === "level";
-  return headHtml(pool, pays) + `<div class="board">
-    <div class="stage">
-      <div class="lvl">${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}
-        ${k.rebuysOpen ? "" : `<span class="tag off">Rebuys closed</span>`}
-        ${k.running ? "" : `<span class="tag off">Paused</span>`}</div>
-      <div class="clk tnum ${k.running ? (hurry ? "hurry" : "") : "paused"}" id="clk">${W.clockText(k.left)}</div>
-      <div class="bl tnum">${k.cur.type === "break" ? "Back at " + W.timeText(now + k.left) : W.num(k.cur.sb) + " / " + W.num(k.cur.bb)}${k.cur.ante ? ` <span class="ante">ante ${W.num(k.cur.ante)}</span>` : ""}</div>
-      ${chipsHtml()}
-      <div class="facts">
-        <div class="fact"><b class="tnum">${W.money(pool.net)}</b><span>Prize pool</span>
-          <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div>
-        <div class="fact up"><b class="tnum">${k.next ? W.blinds(k.next) : "Final level"}</b><span>${k.next ? "Next blinds" : ""}</span>
-          ${k.toBreak != null && k.cur.type !== "break" ? `<div class="brk">Break in <b class="tnum" id="tobreak">${Math.ceil(k.toBreak / 60000)} min</b></div>` : ""}</div>
-      </div>
-    </div>
-    <div class="side poster">
-      <div class="spots" aria-hidden="true"><i></i><i></i></div>
-      <div class="ph">Tonight's Lineup</div>
-      <div class="acts" style="--fs:${actSize(alive.length)}vw">${acts}</div>
-      ${gone.length ? `<div class="lot"><h3>Wooks sent to the lot</h3><div class="lotnames">${gone.map((p) =>
-        `<span><s>${esc(p.name)}</s> <b class="tnum">${W.ord(W.place(S, p.name))}</b></span>`).join("")}</div></div>` : ""}
-      ${banner}
+  const k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), { alive, gone } = W.standings(S), paid = pays.length;
+  const order = W.headline(W.billing(rsvps, S.players.map((p) => p.name))).map((n) => n.toLowerCase());
+  const pos = (n) => { const i = order.indexOf(n.toLowerCase()); return i < 0 ? 999 : i; };
+  const acts = alive.slice().sort((x, y) => pos(x.name) - pos(y.name) || x.name.localeCompare(y.name));
+  const tiers = [acts.slice(0, 2), acts.slice(2, 5)];
+  for (let i = 5; i < acts.length; i += 4) tiers.push(acts.slice(i, i + 4));
+  const small = tiers.length > 4;
+  let s = 0;
+  const bill = tiers.filter((t) => t.length).map((t, i) => `<div class="row r${Math.min(i, 2)}${i > 2 && i % 2 ? " alt" : ""}">` + t.map((p) =>
+    `<span>${esc(p.name)}${p.rebuys ? `<sup class="enc">encore${p.rebuys > 1 ? " \u00d7" + p.rebuys : ""}</sup>` : ""}</span>`).reduce((h, x, j) => h + (j ? W.suit(s++) : "") + x, "") + `</div>`).join("");
+  const brk = k.onBreak, rb = rebuyLeft(k);
+  const hurry = k.running && k.left < 60000;
+  return `<div class="fp${small ? " small" : ""}">
+    <h1 class="wordmark one"><span>Wook Series of Poker</span></h1>
+    <div class="sub">Tonight's Lineup</div>
+    <div class="bill">${bill}
+      ${gone.length ? `<div class="lot">Wooks sent to the lot: ${gone.map((p) => `<s>${esc(p.name)}</s> ${W.ord(W.place(S, p.name))}`).join(" \u00b7 ")}</div>` : ""}</div>
+    <div class="bar">
+      <div class="l"><div class="lbl">${brk ? "Blinds after the break" : "Blinds"}</div>
+        <div class="bl tnum">${brk ? (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</div>
+        ${brk ? "" : `<div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}</div>`}
+        <div class="rb">${rb.all ? "Rebuys open all night" : rb.closed ? "Rebuys closed" : `Rebuys end in <b class="tnum" id="rbx">${W.clockText(rb.ms)}</b>`}</div></div>
+      <div class="c">${k.running ? `<div class="ck tnum${hurry ? " hurry" : ""}" id="clk">${W.clockText(k.left)}</div>` : `<div class="ck brk">On break</div>`}</div>
+      <div class="r"><div class="lbl">Prize pool</div><div class="pp tnum">${W.money(pool.net)}</div>
+        <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div>
     </div></div>`;
 }
 function champHtml() {
@@ -392,8 +423,8 @@ function tick() {
     const k = W.clock(S, now);
     if (lastIdx !== null && k.idx !== lastIdx) { lastIdx = k.idx; render(); onLevel(k); return; }
     lastIdx = k.idx;
-    const el = $("#clk"); if (el) { el.textContent = W.clockText(k.left); el.classList.toggle("hurry", k.running && k.left < 60000 && k.cur.type === "level"); }
-    const tb = $("#tobreak"); if (tb && k.toBreak != null) tb.textContent = Math.ceil(k.toBreak / 60000) + " min";
+    const el = $("#clk"); if (el) { el.textContent = W.clockText(k.left); el.classList.toggle("hurry", k.running && k.left < 60000); }
+    const rx = $("#rbx"); if (rx) { const r = rebuyLeft(k); if (r.ms != null) rx.textContent = W.clockText(r.ms); else render(); }
   } else {
     const cd = $("#cd"); if (cd) { const left = W.localDate(W.EVENT.start).getTime() - now; if (left <= 0) render(); else cd.textContent = W.clockText(left); }
   }

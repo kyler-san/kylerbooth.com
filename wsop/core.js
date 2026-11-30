@@ -125,25 +125,38 @@
   };
 
   // Where the clock is at server time `now`. Levels roll forward on their own while it runs.
+  // Breaks are untimed: when a level ends into a break the clock stops there ("On break") until the host hits Start.
   W.clock = (s, now) => {
     const L = W.levels(s), c = s.clock || {};
     let idx = Math.min(Math.max(0, c.idx | 0), L.length - 1);
-    const dur = (i) => L[i].min * 60000;
-    let left = c.left == null ? dur(idx) : c.left, endsAt = null;
-    if (c.running && c.endsAt) {
+    const dur = (i) => (L[i].type === "break" ? 0 : L[i].min * 60000);
+    let left = c.left == null ? dur(idx) : c.left, endsAt = null, running = !!c.running;
+    if (running && c.endsAt) {
       let e = c.endsAt;
-      while (now >= e && idx < L.length - 1) { idx++; e += dur(idx); }
-      left = Math.max(0, e - now); endsAt = e;
+      while (now >= e && idx < L.length - 1) {
+        idx++;
+        if (L[idx].type === "break") { running = false; break; }
+        e += dur(idx);
+      }
+      left = running ? Math.max(0, e - now) : 0; endsAt = running ? e : null;
     }
     const cur = L[idx];
+    if (cur.type === "break") { running = false; left = 0; endsAt = null; }
     const next = L.slice(idx + 1).find((x) => x.type === "level") || null;
-    const nextBreakIdx = L.findIndex((x, i) => i > idx && x.type === "break");
-    let toBreak = null;
-    if (nextBreakIdx > -1) { toBreak = left; for (let i = idx + 1; i < nextBreakIdx; i++) toBreak += dur(i); }
     const thruIdx = s.rebuyThru > 0 ? L.findIndex((x) => x.type === "level" && x.n === +s.rebuyThru) : -1;
+    // Rebuys close the moment the last rebuy level ends, whatever pauses or added time did to it.
     const rebuysOpen = !(s.rebuyThru > 0) || thruIdx === -1 || idx <= thruIdx;
     const lastLevel = cur.type === "level" ? cur : [...L.slice(0, idx)].reverse().find((x) => x.type === "level") || L[0];
-    return { L, idx, cur, next, left, endsAt, running: !!c.running, toBreak, rebuysOpen, thruIdx, levelNo: lastLevel.n, dur };
+    return { L, idx, cur, next, left, endsAt, running, onBreak: cur.type === "break", rebuysOpen, thruIdx, levelNo: lastLevel.n, dur };
+  };
+  // Play time left until rebuys close: the rest of this level plus every level up to the last rebuy level.
+  // Built from the same clock, so a pause freezes it, added or removed time moves it, and breaks don't count.
+  W.rebuyLeft = (s, k) => {
+    if (!(s.rebuyThru > 0) || k.thruIdx === -1) return { all: true };
+    if (!k.rebuysOpen) return { closed: true };
+    let t = k.onBreak ? 0 : k.left;
+    for (let i = k.idx + 1; i <= k.thruIdx; i++) t += k.dur(i);
+    return { ms: t };
   };
 
   // Projected start time of every level (set times). Starts at the event start until the clock runs.
@@ -251,7 +264,11 @@
     const k = (n) => n.toLowerCase(), top = W.HEADLINERS.map((h) => names.find((n) => k(n) === k(h))).filter(Boolean);
     return [...top, ...names.filter((n) => !top.includes(n))];
   };
+  // Separators between names cycle through the four suits. ︎ keeps TVs from drawing them as emoji.
+  W.SUITS = ["♠", "♥", "♦", "♣"];
+  W.suit = (i) => `<i class="suit${i % 4 === 1 || i % 4 === 2 ? " red" : ""}" aria-hidden="true">${W.SUITS[i % 4]}︎</i>`;
   W.poster = (names) => {
+    let s = 0;
     const rows = [], sizes = [];
     let i = 0, r = 0;
     while (i < names.length) {
@@ -259,6 +276,6 @@
       rows.push(names.slice(i, i + take)); sizes.push(r === 0 ? "xl" : r === 1 ? "l" : "m");
       i += take; r++;
     }
-    return rows.map((row, j) => `<div class="bill ${sizes[j]}">${row.map((n) => `<span>${W.esc(n)}</span>`).join('<i aria-hidden="true">♠</i>')}</div>`).join("");
+    return rows.map((row, j) => `<div class="bill ${sizes[j]}">${row.map((n) => `<span>${W.esc(n)}</span>`).reduce((h, x, k) => h + (k ? W.suit(s++) : "") + x, "")}</div>`).join("");
   };
 })();
