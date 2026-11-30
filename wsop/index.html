@@ -137,7 +137,7 @@ function drawDeal() {
   const pcts = W.payouts(S, field).map((p) => p.pct + "%").join(" / "), lm = W.levelMins(S);
   const rows = [
     ["Buy-in", `<b>${W.money(S.buyin)}</b>`],
-    ["Rebuys", `<b>${W.money(S.rebuyCost)}</b>, ${S.rebuyThru > 0 ? "through level " + S.rebuyThru : "all night"}`],
+    ["Rebuys", `<b>${W.money(S.rebuyCost)}</b>`],
     ["Levels", lm.first === lm.later ? `<b>${lm.first} minutes</b> each, with breaks` : `<b>${lm.first} minutes</b> to start, then ${lm.later}, with breaks`],
     ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Last wook standing takes the pot.</b>`],
   ];

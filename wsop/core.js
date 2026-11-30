@@ -6,6 +6,16 @@
   W.ROSTER = ["Chris C.", "David F.", "David S.", "Jake Dav.", "Jake Dun.", "Jon D.", "KB",
     "Matt W.", "Nick G.", "Ricky A.", "Taylor N.", "Tommy B.", "Tyler V."];
 
+  // Tournament chips: the cash-game colors (red $0.25, white $0.50, black $1, green $5) scaled x100.
+  // Blue's cash value was never set; at the tournament it's the 1,000.
+  W.CHIPS = [
+    { name: "Red", v: 25, c: "#d42a3c", e: "#fff1d6" },
+    { name: "White", v: 50, c: "#f3ede0", e: "#d42a3c" },
+    { name: "Black", v: 100, c: "#17131f", e: "#fff1d6" },
+    { name: "Green", v: 500, c: "#1f9a52", e: "#fff1d6" },
+    { name: "Blue", v: 1000, c: "#2563eb", e: "#fff1d6" },
+  ];
+
   // Slow start: 30-minute levels and small steps until the first break, then 20-minute levels.
   W.DEFAULT_LEVELS = [
     "25/25 30", "25/50 30", "50/100 30", "75/150 30", "break 15",

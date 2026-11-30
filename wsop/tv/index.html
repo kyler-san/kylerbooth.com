@@ -143,11 +143,32 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes sweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
   @keyframes dye{from{background-position:0% 0}to{background-position:100% 0}}
+
+  /* chip denominations */
+  .chips{display:flex;gap:1.6vw;margin-top:3vh}
+  .pre .chips{justify-content:center;margin-top:4vh}
+  .stage .chips{margin-bottom:2.2vh}
+  .chip{display:flex;flex-direction:column;align-items:center;gap:.7vh}
+  .chip i{position:relative;width:4.2vw;height:4.2vw;border-radius:50%;
+    background:repeating-conic-gradient(from 11deg,var(--c) 0 25deg,var(--e) 25deg 45deg);box-shadow:0 .35vw 0 rgba(0,0,0,.4),0 0 1.2vw rgba(0,0,0,.25)}
+  .chip i::after{content:"";position:absolute;inset:17%;border-radius:50%;background:var(--c);border:.18vw dashed var(--e);box-shadow:inset 0 0 .6vw rgba(0,0,0,.35)}
+  .chip b{font-weight:900;font-size:1.9vw;line-height:1}
+
+  /* smoke machine: rolling haze low on the floor, lasers cut through it */
+  .fog{position:absolute;left:0;bottom:-8vh;width:200vw;height:72vh;background-repeat:repeat-x;background-size:100vw 100%;
+    -webkit-mask-image:linear-gradient(to top,#000 0%,#000 25%,transparent 92%);mask-image:linear-gradient(to top,#000 0%,#000 25%,transparent 92%)}
+  .fog.a{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");opacity:.32;animation:roll 70s linear infinite}
+  .fog.b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");opacity:.22;animation:roll 110s linear infinite reverse;bottom:-14vh;height:85vh}
+  .fog.puff{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");background-position:40vw 0;opacity:0;animation:roll 90s linear infinite,puff 38s ease-in-out infinite}
+  @keyframes roll{from{transform:translateX(0)}to{transform:translateX(-100vw)}}
+  @keyframes puff{0%,62%,100%{opacity:0}74%{opacity:.4}86%{opacity:.18}}
+  .lasers b{opacity:.46}
 </style>
 </head>
 <body>
 <div class="trip" aria-hidden="true"><div class="rays"></div><div class="blobs"><i></i><i></i><i></i><i></i></div>
-  <div class="lasers"><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+  <div class="lasers"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="fog a"></div><div class="fog b"></div><div class="fog puff"></div></div>
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-live="polite"></div>
 <button class="start" id="start">Click for sound and full screen</button>
@@ -235,7 +256,7 @@ function onFeed(f) {
 function onLevel(k) {
   const closed = !k.rebuysOpen && k.idx - 1 <= k.thruIdx ? "Rebuys are now closed" : "";
   if (k.cur.type === "break") splash(`<div class="k">Setbreak</div><div class="n">${k.cur.min} min</div><div class="d">${[closed, k.next ? "Next up " + W.blinds(k.next) : ""].filter(Boolean).join(". ")}</div>`, 6000);
-  else splash(`<div class="k">Level ${k.cur.n}</div><div class="n">${W.blinds(k.cur)}</div><div class="d">${closed || (k.rebuysOpen ? "Rebuys still open" : "")}</div>`, 6000);
+  else splash(`<div class="k">Level ${k.cur.n}</div><div class="n">${W.blinds(k.cur)}</div><div class="d">${closed}</div>`, 6000);
   sound("level");
 }
 
@@ -261,7 +282,11 @@ function preHtml(now) {
     <div class="when">${esc(day)}. ${when}</div>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
     <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Last wook standing</b> takes the pot</div><div><b>${W.levelMins(S).first}</b>-minute levels${W.levelMins(S).first === W.levelMins(S).later ? "" : " to start"}</div>
-      <div>${S.rebuyThru > 0 ? `Rebuys through <b>level ${S.rebuyThru}</b>` : `<b>Unlimited</b> rebuys`}</div></div></div>`;
+      <div><b>${W.money(S.rebuyCost)}</b> rebuys</div></div>
+    ${chipsHtml()}</div>`;
+}
+function chipsHtml() {
+  return `<div class="chips">${W.CHIPS.map((c) => `<div class="chip" style="--c:${c.c};--e:${c.e}"><i></i><b class="tnum">${W.num(c.v)}</b></div>`).join("")}</div>`;
 }
 function liveHtml(now) {
   const k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), { alive, gone } = W.standings(S);
@@ -276,11 +301,12 @@ function liveHtml(now) {
   return headHtml(pool, pays) + `<div class="board">
     <div class="stage">
       <div class="lvl">${k.cur.type === "break" ? "Setbreak" : "Level " + k.cur.n}
-        <span class="tag ${k.rebuysOpen ? "" : "off"}">${k.rebuysOpen ? (S.rebuyThru > 0 ? `Rebuys open through level ${S.rebuyThru}` : "Rebuys open") : "Rebuys closed"}</span>
+        ${k.rebuysOpen ? "" : `<span class="tag off">Rebuys closed</span>`}
         ${k.running ? "" : `<span class="tag off">Paused</span>`}</div>
       <div class="clk tnum ${k.running ? (hurry ? "hurry" : "") : "paused"}" id="clk">${W.clockText(k.left)}</div>
       <div class="bl tnum">${k.cur.type === "break" ? "Back at " + W.timeText(now + k.left) : W.num(k.cur.sb) + " / " + W.num(k.cur.bb)}${k.cur.ante ? ` <span class="ante">ante ${W.num(k.cur.ante)}</span>` : ""}</div>
       <div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}${k.toBreak != null && k.cur.type !== "break" ? `<br>Setbreak in <b class="tnum" id="tobreak">${Math.ceil(k.toBreak / 60000)} min</b>` : ""}</div>
+      ${chipsHtml()}
       <div class="facts">
         <div class="fact"><b class="tnum">${W.money(pool.net)}</b><span>Prize pool</span>
           <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div>
@@ -342,20 +368,25 @@ async function pollRsvps() { try { rsvps = await W.getRsvps(W.EVENT.date); lastK
 
 let idleT; document.addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 3000); });
 /* ---------- preview: /wsop/tv/?demo shows the live board with sample data, nothing is saved ---------- */
-function demoState() {
+// Built from whoever has RSVP'd: host first, two busted, a couple of rebuys.
+function demoState(names) {
   const s = W.fresh(), now = W.now();
-  const names = ["KB", "Chris C.", "David F.", "David S.", "Jake Dav.", "Jon D.", "Matt W.", "Ricky A.", "Tommy B.", "Tyler V."];
-  s.started = true; s.out = ["Jon D.", "Tommy B."];
-  s.players = names.map((name) => ({ name, rebuys: name === "David S." ? 2 : name === "Matt W." ? 1 : 0, chips: null, table: null, seat: null }));
+  s.started = true; s.out = names.length > 4 ? [names[names.length - 1], names[names.length - 2]] : [];
+  s.players = names.map((name, i) => ({ name, rebuys: i === 2 ? 2 : i === 5 ? 1 : 0, chips: null, table: null, seat: null }));
   s.clock = { running: true, idx: 2, left: null, endsAt: now + 11 * 60000 + 23000 };
   return s;
 }
-if (new URLSearchParams(location.search).has("demo")) {
-  S = demoState(); lastIdx = W.clock(S, W.now()).idx; render();
+if (new URLSearchParams(location.search).has("demo")) (async () => {
+  const FALLBACK = ["Bot", "Wavey Davey", "Dizer", "Jamie", "Wook Prince", "Nick O", "Nate", "Jake", "Cook"];
+  let names = [];
+  try { names = W.billing(await W.getRsvps(W.EVENT.date)); } catch (e) {}
+  if (names.length < 4) names = FALLBACK;
+  names = ["KB", ...names.filter((n) => n.toLowerCase() !== "kb")];
+  S = demoState(names); lastIdx = W.clock(S, W.now()).idx; render();
   const tag = $("#net"); tag.textContent = "Preview with sample data";
   tag.style.cssText = "top:2vh;bottom:auto;left:auto;right:2.6vw;font-size:1.4vw";
   setInterval(tick, 250);
-} else {
+})(); else {
   pollRsvps().then(poll);
   setInterval(poll, 2500); setInterval(pollRsvps, 30000); setInterval(tick, 250);
 }
