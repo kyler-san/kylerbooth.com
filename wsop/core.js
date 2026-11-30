@@ -245,6 +245,12 @@
     for (const n of extra || []) if (!ins.some((x) => x.toLowerCase() === n.toLowerCase())) ins.push(n);
     return ins;
   };
+  // TV screensaver billing: these headline, in this order, when they're in. Everyone else follows in RSVP order.
+  W.HEADLINERS = ["Wook Prince", "KB", "Wavey Davey", "Lee", "Dizer"];
+  W.headline = (names) => {
+    const k = (n) => n.toLowerCase(), top = W.HEADLINERS.map((h) => names.find((n) => k(n) === k(h))).filter(Boolean);
+    return [...top, ...names.filter((n) => !top.includes(n))];
+  };
   W.poster = (names) => {
     const rows = [], sizes = [];
     let i = 0, r = 0;

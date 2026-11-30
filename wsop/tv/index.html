@@ -301,7 +301,7 @@ function headHtml(pool, pays) {
   return `<div class="head"><h1 class="wordmark one"><span>Wook Series of Poker</span></h1></div>`;
 }
 function preHtml(now) {
-  const names = W.billing(rsvps, S.players.map((p) => p.name));
+  const names = W.headline(W.billing(rsvps, S.players.map((p) => p.name)));
   const seated = S.players.some((p) => p.table), lm = W.levelMins(S);
   return `<div class="pre"><h1 class="wordmark stack" aria-label="Wook Series of Poker"><span class="a">Wook Series</span><span class="b">of</span><span class="c">Poker</span></h1>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
