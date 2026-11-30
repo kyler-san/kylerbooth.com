@@ -7,19 +7,18 @@
 <meta name="description" content="A home poker tournament. Friday, December 18, 6pm. RSVP here.">
 <meta name="theme-color" content="#1c0e3d">
 <meta property="og:title" content="Wook Series of Poker">
-<meta property="og:description" content="Friday, December 18, 6pm. Last wook standing takes the pot. RSVP here.">
+<meta property="og:description" content="Come celebrate Nick @ the Wook Series of Poker. Friday, December 18. Deal at 6pm.">
 <link rel="stylesheet" href="/wsop/wook.css">
 <style>
   body{font-size:19px;line-height:1.4;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .wrap{max-width:640px;margin:0 auto;padding:28px 16px 64px;text-align:center}
   .hero .wordmark{font-size:clamp(54px,16vw,104px)}
   .hero .when{font-weight:900;font-size:26px;margin-top:14px;line-height:1.15}
-  .hero .tag{color:var(--haze);margin:6px auto 0;max-width:34ch}
+  .hero .lead{font-weight:900;font-size:24px;color:var(--pink);margin:0 0 4px}
   h2{font-weight:900;font-size:32px;line-height:1;margin:44px 0 6px}
   .sub{color:var(--haze);margin:0 0 14px}
 
-  .hero .bday{font-weight:900;font-size:21px;color:var(--pink);margin:12px 0 0;text-wrap:balance}
-  .hero .tag,.sub{text-wrap:balance}
+  .sub{text-wrap:balance}
 
   .live{margin-top:26px;background:var(--dusk);border:1px solid var(--line);border-radius:18px;padding:16px}
   .live .row1{display:flex;justify-content:center;align-items:baseline;gap:18px;font-weight:900;font-size:22px}
@@ -65,18 +64,15 @@
 <body>
 <main class="wrap">
   <header class="hero">
+    <p class="lead">Come celebrate Nick @ the</p>
     <h1 class="wordmark">Wook Series of Poker</h1>
     <div class="when" id="when">Friday, December 18. Deal at 6pm.</div>
-    <p class="bday">Nick Gonet's surprise birthday. Don't tell him.</p>
-    <p class="tag">A home tournament for bass heads and degenerates. Last wook standing takes the pot.</p>
   </header>
 
   <section id="live" hidden></section>
 
   <section class="rsvp">
-    <h2>RSVP <button class="plus" id="rv-add" aria-label="Add your name">+</button></h2>
-    <p class="sub">Tap + to add your name. Tap your name to drop out.</p>
-    <div id="rsvp">Loading who's in…</div>
+    <h2>RSVP <button class="plus" id="rv-add" aria-label="Add your name">+</button></h2>    <div id="rsvp">Loading who's in…</div>
   </section>
 
   <section>
@@ -138,12 +134,12 @@ async function loadRsvps() {
 /* ---------- deal + set times ---------- */
 function drawDeal() {
   const pool = W.pool(S), field = pool.entries || W.billing(responses, ALWAYS).length;
-  const pcts = W.payouts(S, field).map((p) => p.pct + "%").join(" / ");
+  const pcts = W.payouts(S, field).map((p) => p.pct + "%").join(" / "), lm = W.levelMins(S);
   const rows = [
     ["Buy-in", `<b>${W.money(S.buyin)}</b>`],
     ["Rebuys", `<b>${W.money(S.rebuyCost)}</b>, ${S.rebuyThru > 0 ? "through level " + S.rebuyThru : "all night"}`],
-    ["Levels", `<b>${S.levelMin} minutes</b> each, with breaks`],
-    ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Winner takes all.</b> Second place gets their money back.`],
+    ["Levels", lm.first === lm.later ? `<b>${lm.first} minutes</b> each, with breaks` : `<b>${lm.first} minutes</b> to start, then ${lm.later}, with breaks`],
+    ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Last wook standing takes the pot.</b>`],
   ];
   if (pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");

@@ -6,7 +6,15 @@
   W.ROSTER = ["Chris C.", "David F.", "David S.", "Jake Dav.", "Jake Dun.", "Jon D.", "KB",
     "Matt W.", "Nick G.", "Ricky A.", "Taylor N.", "Tommy B.", "Tyler V."];
 
+  // Slow start: 30-minute levels and small steps until the first break, then 20-minute levels.
   W.DEFAULT_LEVELS = [
+    "25/25 30", "25/50 30", "50/100 30", "75/150 30", "break 15",
+    "100/200", "150/300", "200/400", "300/600", "break 10",
+    "400/800", "500/1000", "600/1200", "800/1600", "break 10",
+    "1000/2000", "1500/3000", "2000/4000", "3000/6000", "4000/8000", "5000/10000",
+  ].join("\n");
+  // The original structure; a host phone still holding it gets upgraded to the slower one.
+  W.OLD_LEVELS = [
     "25/50", "50/100", "75/150", "100/200", "break 10",
     "150/300", "200/400", "300/600", "400/800", "break 10",
     "500/1000", "600/1200", "800/1600", "1000/2000", "break 10",
@@ -149,7 +157,17 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
-  W.merge = (s) => Object.assign(W.fresh(), s || {});
+  W.merge = (s) => {
+    const m = Object.assign(W.fresh(), s || {});
+    if (!m.started && m.levelsText === W.OLD_LEVELS) m.levelsText = W.DEFAULT_LEVELS;
+    return m;
+  };
+  // Level length before the first break vs. after it, e.g. { first: 30, later: 20 }.
+  W.levelMins = (s) => {
+    const L = W.levels(s), br = L.findIndex((x) => x.type === "break");
+    const first = L.find((x) => x.type === "level"), after = L.slice(br + 1).find((x) => x.type === "level");
+    return { first: first.min, later: (br > -1 && after ? after : first).min };
+  };
 
   /* ---------- lineup poster ---------- */
   // Billing order is RSVP order (earliest RSVP headlines). Names with no RSVP time go last.

@@ -207,7 +207,7 @@ function preHtml(now) {
   return `<div class="pre"><h1 class="wordmark">Wook Series<br>of Poker</h1>
     <div class="when">${esc(day)}. ${when}</div>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
-    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Winner</b> takes all</div><div><b>${S.levelMin}</b>-minute levels</div>
+    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Winner</b> takes all</div><div><b>${W.levelMins(S).first}</b>-minute levels${W.levelMins(S).first === W.levelMins(S).later ? "" : " to start"}</div>
       <div>${S.rebuyThru > 0 ? `Rebuys through <b>level ${S.rebuyThru}</b>` : `<b>Unlimited</b> rebuys`}</div></div></div>`;
 }
 function liveHtml(now) {
