@@ -49,6 +49,57 @@
   .deal b{font-weight:900}
   .deal div span:last-child{text-wrap:balance}
 
+  /* the RSVP list as a concert lineup poster */
+  .lineup{position:relative;margin-top:40px;padding:24px 12px 22px;border-radius:6px;
+    background:radial-gradient(90% 45% at 50% 108%,rgba(255,79,163,.32),transparent 70%),linear-gradient(rgba(28,14,61,.55),rgba(43,23,92,.8));
+    box-shadow:inset 0 0 0 2px rgba(255,154,60,.75),inset 0 0 0 7px rgba(28,14,61,.7),inset 0 0 0 9px rgba(255,79,163,.6)}
+  .lineup .lu{font-family:var(--wordmark);font-size:clamp(30px,9vw,44px);line-height:1.15;margin-bottom:14px;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  .lineup .acts{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .lineup .bill{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 0;font-weight:900;text-transform:uppercase;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .lineup .bill.xl{font-size:clamp(30px,9.4vw,52px);color:var(--cream)}
+  .lineup .bill.l{font-size:clamp(22px,6.6vw,36px);color:var(--sun)}
+  .lineup .bill.m{font-size:clamp(17px,5vw,27px);color:var(--teal)} .lineup .bill.m:nth-child(even){color:#ff8cc6}
+  .lineup .suit{font-style:normal;font-family:system-ui,sans-serif;font-size:.45em;padding:0 .45em;color:var(--cream);text-shadow:none}
+  .lineup .suit.red{color:var(--pink)}
+  .lineup span[role=button]{cursor:pointer}
+  .lineup .count{margin:16px 0 0;font-size:18px;color:var(--haze)}
+  .lineup .plus{margin-top:10px}
+
+  /* light show behind the page: liquid light, lasers from the top corners, spotlights from the bottom corners, smoke */
+  .trip{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .rays{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;opacity:.08;
+    background:repeating-conic-gradient(from 0deg,var(--pink) 0deg,#b86bff 12deg,var(--teal) 24deg,var(--sun) 36deg,var(--pink) 48deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 8vmax,#000 38vmax);mask-image:radial-gradient(circle,transparent 8vmax,#000 38vmax);animation:spin 300s linear infinite}
+  .blobs i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;opacity:.5;background:radial-gradient(circle,var(--c) 0%,transparent 65%);animation:drift var(--t) ease-in-out infinite alternate}
+  .blobs i:nth-child(1){--c:rgba(255,79,163,.7);--t:34s;left:-22vmax;top:-12vmax}
+  .blobs i:nth-child(2){--c:rgba(63,224,197,.55);--t:41s;right:-25vmax;top:-22vmax;animation-delay:-11s}
+  .blobs i:nth-child(3){--c:rgba(184,107,255,.65);--t:47s;left:12vmax;bottom:-38vmax;animation-delay:-23s}
+  .blobs i:nth-child(4){--c:rgba(255,154,60,.5);--t:38s;right:2vmax;bottom:-32vmax;animation-delay:-6s}
+  .lasers{position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000,transparent 72%);mask-image:linear-gradient(#000,transparent 72%)}
+  .lasers b{position:absolute;top:-1vh;width:2px;height:210vh;transform-origin:50% 0;opacity:.45;background:linear-gradient(var(--c),transparent 80%);box-shadow:0 0 8px var(--c);animation:sweep var(--t) ease-in-out infinite alternate}
+  .lasers b:nth-child(-n+3){left:4px} .lasers b:nth-child(n+4){right:4px}
+  .lasers b:nth-child(1){--c:var(--teal);--a:-12deg;--b:-38deg;--t:9s}
+  .lasers b:nth-child(2){--c:var(--pink);--a:-24deg;--b:-52deg;--t:11s;animation-delay:-4s}
+  .lasers b:nth-child(3){--c:#b86bff;--a:-40deg;--b:-18deg;--t:10s;animation-delay:-2s}
+  .lasers b:nth-child(4){--c:var(--teal);--a:12deg;--b:38deg;--t:13s;animation-delay:-7s}
+  .lasers b:nth-child(5){--c:var(--pink);--a:24deg;--b:52deg;--t:12s;animation-delay:-9s}
+  .lasers b:nth-child(6){--c:var(--sun);--a:40deg;--b:18deg;--t:8s;animation-delay:-3s}
+  .spots i{position:absolute;bottom:-2vh;width:80vw;height:110vh;transform-origin:50% 100%;clip-path:polygon(46% 100%,54% 100%,100% 0,0 0);
+    background:linear-gradient(to top,rgba(255,241,214,.26),rgba(255,241,214,.05) 70%,transparent);animation:spot 8s ease-in-out infinite alternate}
+  .spots i:nth-child(1){left:-38vw;--f:6deg;--g:26deg}
+  .spots i:nth-child(2){right:-38vw;--f:-6deg;--g:-26deg;animation-duration:9.5s;animation-delay:-3s;background:linear-gradient(to top,rgba(255,140,198,.28),rgba(255,140,198,.05) 70%,transparent)}
+  .fog{position:absolute;left:0;bottom:-6vh;width:200vw;height:55vh;background-repeat:repeat-x;background-size:100vw 100%;
+    -webkit-mask-image:linear-gradient(to top,#000 0%,#000 25%,transparent 92%);mask-image:linear-gradient(to top,#000 0%,#000 25%,transparent 92%)}
+  .fog.a{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");opacity:.28;animation:roll 70s linear infinite}
+  .fog.b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");opacity:.2;animation:roll 110s linear infinite reverse;bottom:-10vh;height:65vh}
+  .fog.puff{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");background-position:40vw 0;opacity:0;animation:roll 90s linear infinite,puff 38s ease-in-out infinite}
+  @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(14vmax,9vmax) scale(1.2)}100%{transform:translate(-8vmax,14vmax) scale(.9)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes sweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+  @keyframes spot{from{transform:rotate(var(--f))}to{transform:rotate(var(--g))}}
+  @keyframes roll{from{transform:translateX(0)}to{transform:translateX(-100vw)}}
+  @keyframes puff{0%,62%,100%{opacity:0}74%{opacity:.4}86%{opacity:.18}}
+
   .closer{margin:52px 0 0;font-size:clamp(34px,10.5vw,60px);display:flex;flex-direction:column;align-items:center;line-height:.92;overflow:hidden;padding-bottom:6px}
   .closer span{white-space:nowrap}
   .closer span + span{font-size:1.3em}
@@ -56,6 +107,10 @@
 </style>
 </head>
 <body>
+<div class="trip" aria-hidden="true"><div class="rays"></div><div class="blobs"><i></i><i></i><i></i><i></i></div>
+  <div class="lasers"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="spots"><i></i><i></i></div>
+  <div class="fog a"></div><div class="fog b"></div><div class="fog puff"></div></div>
 <main class="wrap">
   <header class="hero">
     <p class="lead">Come celebrate Nick @ the</p>
@@ -66,7 +121,6 @@
   <section id="live" hidden></section>
 
   <section class="rsvp">
-    <h2>RSVP</h2>
     <div id="rsvp">Loading who's in…</div>
   </section>
 
@@ -92,17 +146,20 @@ const clean = (t) => String(t || "").replace(/[<>"&]/g, "").replace(/\s+/g, " ")
 function drawRsvp(msg) {
   drawDeal();
   const ins = [...ALWAYS, ...W.billing(responses).filter((n) => !ALWAYS.some((a) => key(a) === key(n)))];
-  const chip = (n) => ALWAYS.some((a) => key(a) === key(n))
-    ? `<span class="rv on host" title="Hosting">${esc(n)}</span>`
-    : `<button class="rv on" data-n="${esc(n)}" title="Tap to drop out">${esc(n)}</button>`;
-  $("#rsvp").innerHTML = `<div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players in") : "Loading who's in…"}</div>
-    <div class="in">${ins.map(chip).join("")}</div>
-    <button class="plus" id="rv-add" aria-label="Add your name">+</button>
+  // Billed like a festival poster: headliners up top, then everyone else in RSVP order, suits between names.
+  $("#rsvp").innerHTML = `<div class="lineup"><div class="lu">The Lineup</div>
+      <div class="acts">${loaded ? W.poster(W.headline(ins)) : `<div class="bill m">Loading who's in…</div>`}</div>
+      <div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players in") : ""}</div>
+      <button class="plus" id="rv-add" aria-label="Add your name">+</button></div>
     <div class="msg" role="status">${msg || ""}</div>`;
   $("#rv-add").onclick = addName;
-  document.querySelectorAll("#rsvp [data-n]").forEach((b) => (b.onclick = () => {
-    const n = b.dataset.n; if (confirm(`Take ${n} off the list?`)) setRsvp(n, "out");
-  }));
+  // Tapping your own name takes you off the list (the host can't be).
+  document.querySelectorAll("#rsvp .acts span").forEach((s) => {
+    const n = s.textContent; if (ALWAYS.some((a) => key(a) === key(n))) return;
+    s.setAttribute("role", "button"); s.tabIndex = 0; s.title = "Tap to drop out";
+    const go = () => { if (confirm(`Take ${n} off the list?`)) setRsvp(n, "out"); };
+    s.onclick = go; s.onkeydown = (e) => { if (e.key === "Enter") go(); };
+  });
 }
 function addName() {
   const n = clean(prompt("Your name (first name and last initial):")); if (!n) return;

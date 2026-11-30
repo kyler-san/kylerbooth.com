@@ -302,7 +302,7 @@ function draw() {
   lastIdx = k.idx;
   const plan = chipPlan(), adj = adjMs ? (adjMs > 0 ? "+" : "−") + Math.abs(adjMs / 60000) + " min" : "";
 
-  let h = `<div class="top"><h1 class="wordmark one"><span>WSOP host</span></h1><nav><a href="/wsop/tv/" target="_blank">TV board</a><a href="/wsop/">Public page</a></nav></div>
+  let h = `<div class="top"><h1 class="wordmark one"><span>WSOP host</span></h1><nav><a href="/wsop/tv/" target="_blank">TV board</a></nav></div>
 
   <div class="box ctl">
     <div class="now"><div class="lv">${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}<span class="tnum">${k.cur.type === "break" ? "Next " + (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</span></div>
