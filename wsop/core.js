@@ -16,14 +16,20 @@
     { name: "Blue", v: 1000, c: "#2563eb", e: "#fff1d6" },
   ];
 
-  // Slow start: 30-minute levels and small steps until the first break, then 20-minute levels.
+  // Blinds up every 30 minutes (levelMin), a break every 4 levels (every 2 hours), small steps early.
   W.DEFAULT_LEVELS = [
+    "25/25", "25/50", "50/100", "75/150", "break 15",
+    "100/200", "150/300", "200/400", "300/600", "break 10",
+    "400/800", "500/1000", "600/1200", "800/1600", "break 10",
+    "1000/2000", "1500/3000", "2000/4000", "3000/6000", "4000/8000", "5000/10000",
+  ].join("\n");
+  // Earlier structures; a host phone still holding one of them gets upgraded before the game starts.
+  W.PREV_LEVELS = [
     "25/25 30", "25/50 30", "50/100 30", "75/150 30", "break 15",
     "100/200", "150/300", "200/400", "300/600", "break 10",
     "400/800", "500/1000", "600/1200", "800/1600", "break 10",
     "1000/2000", "1500/3000", "2000/4000", "3000/6000", "4000/8000", "5000/10000",
   ].join("\n");
-  // The original structure; a host phone still holding it gets upgraded to the slower one.
   W.OLD_LEVELS = [
     "25/50", "50/100", "75/150", "100/200", "break 10",
     "150/300", "200/400", "300/600", "400/800", "break 10",
@@ -34,7 +40,7 @@
   W.fresh = () => ({
     v: 1, rev: 0, date: W.EVENT.date, started: false,
     buyin: 25, rebuyCost: 25, stack: 10000, rebuyStack: 10000,
-    levelMin: 20, rebuyThru: 4, houseCut: 0, payoutPct: "", tables: 2,
+    levelMin: 30, rebuyThru: 4, houseCut: 0, payoutPct: "", tables: 2,
     levelsText: W.DEFAULT_LEVELS,
     clock: { running: false, idx: 0, left: null, endsAt: null },
     players: [], out: [], ko: [], feed: null, seq: 0,
@@ -169,7 +175,7 @@
   };
   W.merge = (s) => {
     const m = Object.assign(W.fresh(), s || {});
-    if (!m.started && m.levelsText === W.OLD_LEVELS) m.levelsText = W.DEFAULT_LEVELS;
+    if (!m.started && (m.levelsText === W.OLD_LEVELS || m.levelsText === W.PREV_LEVELS)) { m.levelsText = W.DEFAULT_LEVELS; m.levelMin = 30; }
     return m;
   };
   // Level length before the first break vs. after it, e.g. { first: 30, later: 20 }.
