@@ -97,7 +97,8 @@
   .seat i{position:absolute;top:100%;left:50%;transform:translate(-50%,-.4vw);font:900 1vw/1 var(--sans);font-style:normal;padding:.25vw .6vw;border-radius:999px;background:var(--teal);color:var(--night);letter-spacing:.03em}
   .seat.bb i{background:var(--pink)}
   .seat.sb{box-shadow:0 0 0 .3vw var(--teal),0 .3vh 0 rgba(0,0,0,.35)} .seat.bb{box-shadow:0 0 0 .3vw var(--pink),0 .3vh 0 rgba(0,0,0,.35)}
-  .tbls.n3 .tbl,.tbls.n4 .tbl{width:21vw} .tbls.n3 .seat,.tbls.n4 .seat{width:3vw;height:3vw;margin:-1.5vw 0 0 -1.5vw;font-size:1.2vw}
+  .tbls.named .seat{width:auto;min-width:4.4vw;margin:0;padding:0 1.1vw;transform:translate(-50%,-50%);border-radius:999px;font-size:1.9vw;letter-spacing:0;white-space:nowrap}
+  .tbls.n3 .tbl,.tbls.n4 .tbl{width:21vw} .tbls.named.n3 .seat,.tbls.named.n4 .seat{width:auto;margin:0;min-width:3vw;height:3vw;padding:0 .7vw;font-size:1.2vw} .tbls.n3 .seat,.tbls.n4 .seat{width:3vw;height:3vw;margin:-1.5vw 0 0 -1.5vw;font-size:1.2vw}
   .tables em{font-style:normal;font-size:.5em;font-weight:900;margin-left:.7em;padding:.2em .6em;border-radius:999px;background:var(--teal);color:var(--night);vertical-align:.35em;letter-spacing:.04em}
   .tables em.bb{background:var(--pink)}
   .tables div div.dl{color:var(--sun)} .tables div div.dl span{color:var(--sun);font-weight:900}
@@ -346,7 +347,7 @@ function onLevel(k) {
 }
 
 /* ---------- views ---------- */
-const tablesHtml = () => W.seatMap(S);
+const tablesHtml = () => W.seatMap(S, { first: true }); // first names on the TV
 // After a Shuffle the seats stay on the TV until the host hits Deal. Busted players drop off as they bust.
 function seatScreenHtml() {
   const T = new Set(W.alive(S).filter((p) => p.table).map((p) => p.table)).size;

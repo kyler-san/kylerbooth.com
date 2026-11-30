@@ -192,11 +192,15 @@
   // The seat chart, shared by the TV and the host phone so both draw the same picture: each table a wide felt oval
   // with a chip per seat. A designated dealer sits top center; seat 1 is on the dealer's left and seats run clockwise.
   // Starting blinds get a ring and an SB / BB tag. Busted players drop off.
-  W.seatMap = (s) => {
+  // opts.first: chips show first names (the TV) instead of initials (the phone). Shared first names use the full name.
+  W.seatMap = (s, opts) => {
     const a = W.alive(s).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
     if (!T.length) return "";
-    const lab = W.seatLabels(s), d = s.dealers ? 1 : 0;
-    return `<div class="tbls n${T.length}">${T.map((t) => {
+    const first = (n) => n.trim().split(/\s+/)[0], d = s.dealers ? 1 : 0;
+    const lab = opts && opts.first
+      ? Object.fromEntries(a.map((p) => [p.name, a.some((q) => q !== p && first(q.name).toLowerCase() === first(p.name).toLowerCase()) ? p.name : first(p.name)]))
+      : W.seatLabels(s);
+    return `<div class="tbls n${T.length}${opts && opts.first ? " named" : ""}">${T.map((t) => {
       const at = a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat), n = Math.max(at.length + d, 2);
       const pos = (i) => { const r = ((-90 + (i * 360) / n) * Math.PI) / 180; return `left:${(50 + 47 * Math.cos(r)).toFixed(1)}%;top:${(50 + 44 * Math.sin(r)).toFixed(1)}%`; };
       return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${d ? `<span class="seat dealer" style="${pos(0)}" title="Dealer">D</span>` : ""}${at.map((p, i) => {
