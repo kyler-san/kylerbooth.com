@@ -254,8 +254,11 @@
   .bill i.suit{color:var(--cream)} .bill i.suit.red{color:var(--pink)}
   .fp .suit{font-size:.45em}
   .fp .enc{font-size:.3em;text-shadow:none}
-  .fp .lot{font-size:1.9vw;color:var(--haze);font-weight:700;margin-top:1vh}
-  .fp .lot s{text-decoration-color:var(--pink);text-decoration-thickness:.18vw}
+  .fp .lot{width:100%;margin:1vh 0 1.8vh;padding-top:1.2vh;border-top:.12vw dashed rgba(255,79,163,.45)}
+  .fp .lot .lh{font-family:var(--wordmark);font-size:1.6vw;color:var(--pink);margin-bottom:.8vh}
+  .fp .lot .lg{display:grid;justify-content:center;gap:.6vh 3.2vw;text-align:left}
+  .fp .lot .lg div{display:flex;align-items:baseline;gap:.7vw;white-space:nowrap;font-size:1.9vw;font-weight:700;text-transform:uppercase;color:var(--haze);line-height:1.1}
+  .fp .lot .lg b{font-weight:900;font-size:.8em;color:var(--pink);min-width:2.4em;text-align:right}
   .fp .banner{margin-top:1vh;font-size:2vw}
   .fp .bar{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:3vw;border-top:.2vw solid rgba(255,79,163,.5);padding-top:1.6vh}
   .fp .bar .c{align-self:center} /* blind label lines up with "Prize pool"; the clock sits in the middle */
@@ -410,6 +413,14 @@ function chipsHtml() {
 }
 // Live board: the festival poster. Headliners on top, blinds / clock / prize pool along the bottom.
 const rebuyLeft = (k) => W.rebuyLeft(S, k);
+// Busted players drop to the bottom of the board as a ranking grid, best finish first.
+function lotHtml(gone) {
+  if (!gone.length) return "";
+  const out = gone.map((p) => ({ name: p.name, place: W.place(S, p.name) })).sort((x, y) => x.place - y.place);
+  const cols = Math.min(5, out.length);
+  return `<div class="lot"><div class="lh">Wooks sent to the lot</div>
+    <div class="lg" style="grid-template-columns:repeat(${cols},auto)">${out.map((p) => `<div><b class="tnum">${W.ord(p.place)}</b><span>${esc(p.name)}</span></div>`).join("")}</div></div>`;
+}
 function liveHtml(now) {
   const k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), { alive, gone } = W.standings(S), paid = pays.length;
   const order = W.headline(W.billing(rsvps, S.players.map((p) => p.name))).map((n) => n.toLowerCase());
@@ -426,8 +437,8 @@ function liveHtml(now) {
   return `<div class="fp${small ? " small" : ""}">
     <h1 class="wordmark one"><span>Wook Series of Poker</span></h1>
     <div class="sub">Tonight's Lineup</div>
-    <div class="bill">${bill}
-      ${gone.length ? `<div class="lot">Wooks sent to the lot: ${gone.map((p) => `<s>${esc(p.name)}</s> ${W.ord(W.place(S, p.name))}`).join(" \u00b7 ")}</div>` : ""}</div>
+    <div class="bill">${bill}</div>
+    ${lotHtml(gone)}
     <div class="bar">
       <div class="l"><div class="lbl">${brk ? "Blinds after the break" : "Blind " + k.levelNo}</div>
         <div class="bl tnum">${brk ? (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</div>
