@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wook Series of Poker</title>
+<meta name="description" content="A home poker tournament. Friday, December 18, 6pm. RSVP here.">
+<meta name="theme-color" content="#1c0e3d">
+<meta property="og:title" content="Wook Series of Poker">
+<meta property="og:description" content="Friday, December 18, 6pm. Last wook standing takes the pot. RSVP here.">
+<link rel="stylesheet" href="/wsop/wook.css">
+<style>
+  body{font-size:19px;line-height:1.4;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 16px 64px}
+  .hero .wordmark{font-size:clamp(54px,16vw,104px)}
+  .hero .when{font-weight:900;font-size:26px;margin-top:14px;line-height:1.15}
+  .hero .tag{color:var(--haze);margin-top:6px;max-width:34ch}
+  h2{font-weight:900;font-size:32px;line-height:1;margin:44px 0 6px}
+  .sub{color:var(--haze);margin:0 0 14px}
+
+  .poster{margin:30px 0 4px;padding:22px 12px;border-top:2px solid var(--pink);border-bottom:2px solid var(--pink);text-align:center;display:flex;flex-direction:column;gap:8px}
+  .bill{font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2em .4em}
+  .bill i{font-style:normal;color:var(--pink);font-size:.5em}
+  .bill.xl{font-size:clamp(38px,10.5vw,64px)}.bill.l{font-size:clamp(22px,6.2vw,42px);color:var(--sun)}.bill.m{font-size:clamp(17px,4.5vw,28px);color:var(--haze)}
+  .poster .empty{font-weight:900;font-size:30px;text-transform:uppercase;color:var(--haze)}
+  .billnote{text-align:center;color:var(--haze);font-size:16px}
+
+  .live{margin-top:26px;background:var(--dusk);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .live .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:900;font-size:22px}
+  .live .row1 .on{color:var(--pink)}
+  .live .clk{font-weight:900;font-size:76px;line-height:.95;color:var(--sun)}
+  .live .clk.paused{color:var(--haze)}
+  .live .bl{font-weight:900;font-size:30px}
+  .live .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .live .facts b{display:block;font-weight:900;font-size:26px}
+  .live .facts span{color:var(--haze);font-size:15px}
+  .stand{margin-top:14px;border-top:1px solid var(--line)}
+  .stand div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .stand .nm{font-weight:900;text-transform:uppercase}
+  .stand .out{color:var(--haze)}
+  .stand .out .nm{font-weight:700}
+
+  .rsvp .in{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .rsvp .names{display:flex;flex-wrap:wrap;gap:8px}
+  .rv{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);border-radius:999px;padding:10px 15px;font:700 18px var(--sans);cursor:pointer}
+  .rv.on{background:var(--sun);border-color:var(--sun);color:var(--night)}
+  .rv.host{cursor:default}
+  .rv.add{border-style:dashed;color:var(--haze)}
+  .count{font-weight:900;font-size:22px;margin:0 0 10px}
+  .msg{min-height:1.4em;color:var(--teal);margin-top:10px}
+
+  .deal{border-top:1px solid var(--line)}
+  .deal div{display:grid;grid-template-columns:9.5em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .deal dt,.deal .k{color:var(--haze)}
+  .deal b{font-weight:900}
+
+  .sets{border-top:1px solid var(--line)}
+  .sets div{display:grid;grid-template-columns:5.2em 4.6em 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .sets .tm{color:var(--haze)}
+  .sets .lv{color:var(--haze);font-size:16px}
+  .sets .bb{font-weight:900;font-size:21px}
+  .sets .brk .bb{color:var(--teal);font-weight:700}
+  .sets .now{background:linear-gradient(90deg,rgba(255,154,60,.18),transparent)}
+  .sets .now .bb{color:var(--sun)}
+  .sets .past{opacity:.45}
+  .foot{margin-top:44px;color:var(--haze);font-size:16px;display:flex;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <h1 class="wordmark">Wook Series of Poker</h1>
+    <div class="when" id="when">Friday, December 18. Cards in the air at 6pm.</div>
+    <p class="tag">A home tournament for bass heads and degenerates. Last wook standing takes the pot.</p>
+  </header>
+
+  <section id="live" hidden></section>
+
+  <section aria-label="The lineup">
+    <div class="poster" id="poster"><div class="empty">The lineup drops soon</div></div>
+    <div class="billnote">Billing order is RSVP order.</div>
+  </section>
+
+  <section class="rsvp">
+    <h2>Get your wristband</h2>
+    <p class="sub">Tap your name to RSVP. You can tap in a friend too. Tap again to drop out.</p>
+    <div id="rsvp">Loading who's in…</div>
+  </section>
+
+  <section>
+    <h2>The deal</h2>
+    <div class="deal" id="deal"></div>
+  </section>
+
+  <section>
+    <h2>Set times</h2>
+    <p class="sub" id="setsub">Blind levels and when they're projected to start.</p>
+    <div class="sets" id="sets"></div>
+  </section>
+
+  <footer class="foot"><a href="/poker/">Poker leaderboard</a><a href="/wsop/tv/">TV board</a></footer>
+</main>
+<script src="/wsop/core.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), esc = W.esc, GAME = W.EVENT.date;
+let S = W.fresh(), responses = [], loaded = false;
+const ALWAYS = ["Kyler B."];
+
+/* ---------- RSVP ---------- */
+const extra = (W.store.get("poker-extra-names") || "").split("|").filter(Boolean);
+const roster = [...new Set([...W.ROSTER, ...extra])];
+const key = (n) => n.toLowerCase();
+const isIn = (n) => ALWAYS.some((a) => key(a) === key(n)) || responses.some((r) => key(r.name) === key(n) && r.status === "in");
+const clean = (t) => String(t || "").replace(/[<>"&]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
+
+function drawRsvp(msg) {
+  responses.forEach((r) => { if (r.status === "in" && !roster.some((n) => key(n) === key(r.name))) roster.push(r.name); });
+  drawDeal();
+  roster.sort((a, b) => a.localeCompare(b));
+  const ins = W.billing(responses, ALWAYS), rest = roster.filter((n) => !isIn(n));
+  const chip = (n, on) => ALWAYS.some((a) => key(a) === key(n))
+    ? `<span class="rv on host" title="Hosting">${esc(n)}</span>`
+    : `<button class="rv ${on ? "on" : ""}" data-n="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`;
+  $("#rsvp").innerHTML = `<div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " wristbands out") : "Loading who's in…"}</div>
+    <div class="in">${ins.map((n) => chip(n, true)).join("")}</div>
+    <div class="names">${rest.map((n) => chip(n, false)).join("")}<button class="rv add" id="rv-add">+ Not listed</button></div>
+    <div class="msg" role="status">${msg || ""}</div>`;
+  document.querySelectorAll("#rsvp [data-n]").forEach((b) => (b.onclick = () => setRsvp(b.dataset.n, isIn(b.dataset.n) ? "out" : "in")));
+  $("#rv-add").onclick = () => {
+    const n = clean(prompt("Your name (first name and last initial):")); if (!n) return;
+    const hit = roster.find((r) => key(r) === key(n));
+    if (!hit) { roster.push(n); extra.push(n); W.store.set("poker-extra-names", extra.join("|")); }
+    setRsvp(hit || n, "in");
+  };
+  $("#poster").innerHTML = W.poster(ins) || `<div class="empty">The lineup drops soon</div>`;
+}
+async function setRsvp(n, status) {
+  drawRsvp("Saving…");
+  try {
+    const r = await fetch("/api/rsvp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game: GAME, name: n, status }) });
+    if (!r.ok) throw 0;
+    responses = (await r.json()).responses || []; loaded = true;
+    drawRsvp(status === "in" ? `${n} has a wristband.` : `${n} is off the list.`);
+  } catch (e) { drawRsvp("That didn't save. Try again, or text Kyler."); }
+}
+async function loadRsvps() {
+  try { responses = await W.getRsvps(GAME); } catch (e) {}
+  loaded = true; drawRsvp();
+}
+
+/* ---------- deal + set times ---------- */
+function drawDeal() {
+  const pool = W.pool(S), field = pool.entries || W.billing(responses, ALWAYS).length;
+  const pays = W.payouts(S, field), pcts = pays.map((p) => p.pct + "%").join(" / ");
+  const rows = [
+    ["Buy-in", `<b>${W.money(S.buyin)}</b> for ${W.num(S.stack)} chips`],
+    ["Rebuys", `<b>${W.money(S.rebuyCost)}</b> for ${W.num(S.rebuyStack)} chips, ${S.rebuyThru > 0 ? "through level " + S.rebuyThru : "all night"}`],
+    ["Levels", `<b>${S.levelMin} minutes</b> each, with breaks`],
+    ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Top ${pays.length}</b> (${pcts}) for a field of ${field}.${field <= 5 ? " Third place pays once 6 play." : field <= 15 ? " Fourth place pays once 16 play." : ""}`],
+  ];
+  if (pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} players and ${pool.rebuys} rebuys`]);
+  $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
+}
+function drawSets() {
+  const now = W.now(), { k, times } = W.setTimes(S, now), end = W.localDate("2026-12-19T02:00").getTime();
+  $("#setsub").textContent = S.started ? "Blind levels. Times shift if the clock pauses." : "Blind levels and when they're projected to start.";
+  $("#sets").innerHTML = k.L.map((L, i) => {
+    if (!S.started && times[i] > end) return "";
+    const cls = [L.type === "break" ? "brk" : "", S.started && i === k.idx ? "now" : "", S.started && i < k.idx ? "past" : ""].join(" ");
+    return `<div class="${cls}"><span class="tm tnum">${W.timeText(times[i])}</span><span class="lv">${L.type === "break" ? "" : "Level " + L.n}</span>
+      <span class="bb tnum">${L.type === "break" ? L.min + "-minute break" : W.blinds(L)}</span></div>`;
+  }).join("");
+}
+
+/* ---------- live ---------- */
+function drawLive() {
+  const el = $("#live");
+  if (!S.started) { el.hidden = true; return; }
+  const now = W.now(), k = W.clock(S, now), pool = W.pool(S), { alive, gone } = W.standings(S);
+  const done = S.players.length > 1 && alive.length === 1;
+  el.hidden = false;
+  if (done) {
+    el.innerHTML = `<div class="live"><div class="row1"><span class="on">Final</span><span>${W.money(pool.net)} prize pool</span></div>
+      <div class="clk" style="color:var(--sun);font-size:54px">${esc(alive[0].name)}</div><div class="bl">Last wook standing</div>
+      <div class="stand">${[alive[0].name, ...S.out.slice().reverse()].map((n, i) => `<div><span class="nm">${W.ord(i + 1)} ${esc(n)}</span><span>${W.payouts(S)[i] ? W.money(W.payouts(S)[i].amt) : ""}</span></div>`).join("")}</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="live">
+    <div class="row1"><span class="on">Live now</span><span>${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}</span></div>
+    <div class="clk tnum ${k.running ? "" : "paused"}" id="clk">${W.clockText(k.left)}</div>
+    <div class="bl tnum">${W.blinds(k.cur)}</div>
+    <div class="facts"><div><b>${W.money(pool.net)}</b><span>Prize pool</span></div><div><b>${alive.length}/${pool.entries}</b><span>Still in</span></div><div><b>${pool.rebuys}</b><span>Rebuys</span></div></div>
+    <div class="stand">${alive.map((p) => `<div><span class="nm">${esc(p.name)}</span><span class="tnum">${p.chips > 0 ? W.num(p.chips) : ""}</span></div>`).join("")}
+      ${gone.map((p) => `<div class="out"><span class="nm">${esc(p.name)}</span><span>${W.ord(W.place(S, p.name))}</span></div>`).join("")}</div></div>`;
+}
+
+async function loadState() {
+  try { S = W.merge(await W.getState()); } catch (e) {}
+  drawLive(); drawDeal(); drawSets();
+}
+setInterval(() => {
+  if (!S.started) return;
+  const el = $("#clk"); if (el) el.textContent = W.clockText(W.clock(S, W.now()).left);
+}, 500);
+setInterval(() => (S.started ? loadState() : null), 8000);
+setInterval(loadState, 60000);
+setInterval(loadRsvps, 45000);
+drawRsvp(); drawDeal(); drawSets(); loadRsvps(); loadState();
+</script>
+</body>
+</html>

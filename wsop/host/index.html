@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>WSOP Host</title>
+<meta name="theme-color" content="#1c0e3d">
+<link rel="stylesheet" href="/wsop/wook.css">
+<style>
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:17px}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 14px}
+  .top .wordmark{font-size:30px}
+  .top nav{display:flex;gap:12px;font-weight:700;font-size:16px}
+  h2{font-weight:900;font-size:24px;margin:22px 0 8px;letter-spacing:.01em}
+  .box{background:var(--dusk);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+  .muted{color:var(--haze);font-size:15px}
+  .clock .lvl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .clock .lvl b{font-weight:900;font-size:22px}
+  .clock .t{font-weight:900;font-size:64px;line-height:1;margin:6px 0 2px;color:var(--sun)}
+  .clock .t.paused{color:var(--haze)}
+  .clock .bl{font-weight:900;font-size:30px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .sum div{background:var(--dusk);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+  .sum b{display:block;font-size:22px;font-weight:900}
+  .sum span{font-size:13px;color:var(--haze)}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--dusk-2);color:var(--cream);border-radius:12px;padding:12px 12px;
+    font:700 17px var(--sans);cursor:pointer;min-height:46px}
+  .btn.go{background:var(--sun);color:var(--night);border-color:var(--sun)}
+  .btn.hot{background:transparent;color:var(--pink);border-color:rgba(255,79,163,.5)}
+  .btn.cool{background:transparent;color:var(--teal);border-color:rgba(63,224,197,.5)}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.4}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--cream);border-radius:999px;padding:9px 13px;font:700 16px var(--sans);cursor:pointer}
+  .chip.rsvp{border-color:var(--sun);color:var(--sun)}
+  .row{display:flex;gap:8px;margin-top:10px;align-items:center}
+  input.t,textarea.t{flex:1;min-width:0;background:rgba(0,0,0,.25);color:var(--cream);border:1px solid var(--line);border-radius:12px;padding:11px;font:500 17px var(--sans)}
+  textarea.t{width:100%;min-height:220px;line-height:1.4}
+  .pl{display:grid;grid-template-columns:1fr 112px;gap:8px 10px;align-items:center}
+  .pl .nm{font-weight:900;font-size:21px}
+  .pl .meta{font-size:15px;color:var(--haze)}
+  .pl .acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 44px;gap:8px}
+  .pl input.t{text-align:right;padding:9px}
+  .pick{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+  .pick .q{font-weight:700;margin-bottom:8px}
+  .gone{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+  .gone:first-child{border-top:0}
+  .gone b{font-weight:900}
+  .set{display:grid;grid-template-columns:1fr 120px;gap:8px 10px;align-items:center}
+  .set label{color:var(--haze)}
+  details summary{cursor:pointer;font-weight:900;font-size:22px;padding:6px 0}
+  .pays{display:flex;gap:14px;flex-wrap:wrap;font-weight:700}
+  .pays span{color:var(--haze);font-weight:500}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(28,14,61,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .bar .in{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center}
+  .bar .st{flex:1;font-size:15px;color:var(--haze)}
+  .ok{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="bar"><div class="in"><span class="st" id="st"></span><button class="btn" id="undo">Undo</button></div></div>
+<script src="/wsop/core.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), esc = W.esc;
+
+// Host key: same one Game Night uses on this phone (or #k=… once).
+let KEY = W.store.get("poker-host-key") || "";
+const hk = location.hash.match(/k=([0-9a-f]{32})/);
+if (hk) { KEY = hk[1]; W.store.set("poker-host-key", KEY); history.replaceState(null, "", location.pathname); }
+
+let S = W.merge(JSON.parse(W.store.get("wsop-host") || "null"));
+let hist = [], ui = { open: null, step: null, by: null }, rsvps = [], saveT = null, dirty = false, lastIdx = -1;
+
+function status(t) { $("#st").textContent = t; }
+function act(fn, feed, quiet) {
+  hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift();
+  fn();
+  if (feed) { S.seq = (S.seq || 0) + 1; S.feed = Object.assign({ id: S.seq, at: W.now() }, feed); }
+  S.rev = (S.rev || 0) + 1;
+  persist();
+  if (quiet) return; // e.g. chip counts: keep focus in the next input
+  ui = { open: null, step: null, by: null };
+  draw();
+}
+function persist() {
+  W.store.set("wsop-host", JSON.stringify(S));
+  dirty = true; clearTimeout(saveT);
+  if (!KEY) return status("Saved on this phone. Add the host key to put it on the TV.");
+  status("Syncing…"); saveT = setTimeout(push, 250);
+}
+async function push() {
+  try {
+    const r = await fetch("/api/wsop", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: KEY, state: S }) });
+    if (r.status === 403) { W.store.del("poker-host-key"); KEY = ""; draw(); return status("Host key didn't work. Paste it again."); }
+    if (!r.ok) throw 0;
+    dirty = false; status("On the TV ✓");
+  } catch (e) { status("Offline. Saved here, retrying…"); saveT = setTimeout(push, 4000); }
+}
+$("#undo").onclick = () => { if (!hist.length) return status("Nothing to undo"); S = JSON.parse(hist.pop()); S.rev = (S.rev || 0) + 1; ui = { open: null }; persist(); draw(); };
+
+/* ---------- actions ---------- */
+const find = (n) => S.players.find((p) => p.name.toLowerCase() === n.toLowerCase());
+function addPlayer(name) {
+  name = String(name || "").replace(/[<>"&]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
+  if (!name) return; if (find(name)) return status(name + " is already registered");
+  act(() => S.players.push({ name, rebuys: 0, chips: null, table: null, seat: null }));
+}
+function addAllRsvps() {
+  const names = rsvps.filter((n) => !find(n)); if (!names.length) return status("Everyone who RSVP'd is in");
+  act(() => names.forEach((name) => S.players.push({ name, rebuys: 0, chips: null, table: null, seat: null })));
+}
+function clockSet(fn) {
+  act(() => {
+    const now = W.now(), k = W.clock(S, now);
+    const c = { running: k.running, idx: k.idx, left: k.left, endsAt: null };
+    fn(c, k);
+    c.left = Math.max(0, c.left);
+    if (c.running) { c.endsAt = now + c.left; c.left = null; } else c.endsAt = null;
+    S.clock = c;
+  });
+}
+const startClock = () => {
+  const first = !S.started;
+  clockSet((c) => { c.running = true; });
+  if (first) { S.started = true; S.seq++; S.feed = { id: S.seq, at: W.now(), type: "start" }; S.rev++; persist(); draw(); }
+};
+const pauseClock = () => clockSet((c) => { c.running = false; });
+const stepLevel = (d) => clockSet((c, k) => { c.idx = Math.min(Math.max(0, k.idx + d), k.L.length - 1); c.left = k.dur(c.idx); });
+const nudge = (ms) => clockSet((c) => { c.left += ms; });
+
+function bust(name, by, rebuy) {
+  const p = find(name); if (!p) return;
+  const alive = W.alive(S).length, place = alive;
+  act(() => {
+    S.ko.push({ victim: name, by: by || null, at: W.now(), rebuy: !!rebuy });
+    if (rebuy) p.rebuys = (p.rebuys || 0) + 1, p.chips = null;
+    else { S.out.push(name); p.chips = 0; }
+  }, rebuy ? { type: "rebuy", victim: name, by: by || null } : { type: "bust", victim: name, by: by || null, place });
+  if (!rebuy && alive - 1 === 1) {
+    const champ = W.alive(S)[0], pay = W.payouts(S)[0];
+    S.seq++; S.feed = { id: S.seq, at: W.now(), type: "champ", name: champ.name, amt: pay ? pay.amt : 0, runnerUp: name };
+    S.rev++; persist(); draw();
+  }
+}
+function revive(name) {
+  act(() => {
+    S.out = S.out.filter((n) => n !== name);
+    for (let i = S.ko.length - 1; i >= 0; i--) if (S.ko[i].victim === name && !S.ko[i].rebuy) { S.ko.splice(i, 1); break; }
+    const p = find(name); if (p) p.chips = null;
+  });
+}
+function drawSeats() {
+  const T = Math.max(1, Math.min(4, +S.tables || 1));
+  act(() => {
+    const a = W.alive(S).slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    a.forEach((p, i) => { p.table = (i % T) + 1; p.seat = Math.floor(i / T) + 1; });
+  }, { type: "seats" });
+}
+const parseChips = (v) => {
+  const m = String(v).trim().toLowerCase().replace(/,/g, "").match(/^([\d.]+)\s*(k|m)?$/);
+  if (!m) return null; return Math.round(+m[1] * (m[2] === "k" ? 1e3 : m[2] === "m" ? 1e6 : 1));
+};
+
+/* ---------- view ---------- */
+function draw() {
+  const app = $("#app");
+  if (!KEY) {
+    app.innerHTML = `<div class="top"><h1 class="wordmark">WSOP host</h1></div>
+      <div class="box">Paste the host key to run the board. It's the same key Game Night uses, so you only do this once per phone.
+        <div class="row"><input class="t" id="key" placeholder="Host key" autocomplete="off"><button class="btn go" id="ksave">Save key</button></div></div>`;
+    $("#ksave").onclick = () => { const v = $("#key").value.trim(); if (/^[0-9a-f]{32}$/.test(v)) { KEY = v; W.store.set("poker-host-key", v); draw(); push(); } else status("That isn't the host key"); };
+    return;
+  }
+  const now = W.now(), k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), alive = W.alive(S);
+  const { gone } = W.standings(S), avg = alive.length ? W.totalChips(S) / alive.length : 0;
+  lastIdx = k.idx;
+  const regNames = [...new Set([...rsvps, ...W.ROSTER])].filter((n) => !find(n)).sort((a, b) => a.localeCompare(b));
+  const rsvpLeft = rsvps.filter((n) => !find(n)).length;
+
+  let h = `<div class="top"><h1 class="wordmark">WSOP host</h1><nav><a href="/wsop/tv/" target="_blank">TV board</a><a href="/wsop/">Public page</a></nav></div>
+
+  <div class="box clock">
+    <div class="lvl"><b>${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}</b>
+      <span class="muted">${k.rebuysOpen ? (S.rebuyThru > 0 ? "Rebuys open through level " + S.rebuyThru : "Rebuys open all night") : "Rebuys closed"}</span></div>
+    <div class="t tnum ${k.running ? "" : "paused"}" id="clk">${W.clockText(k.left)}</div>
+    <div class="bl">${W.blinds(k.cur)}</div>
+    <div class="muted">${k.next ? "Next " + W.blinds(k.next) : "Last level"}${k.toBreak != null && k.cur.type !== "break" ? ", break in " + Math.ceil(k.toBreak / 60000) + " min" : ""}</div>
+    <div class="grid2">
+      ${k.running ? `<button class="btn" id="pause">Pause clock</button>` : `<button class="btn go" id="start">${S.started ? "Resume clock" : "Shuffle up and deal"}</button>`}
+      <div class="grid2" style="margin:0"><button class="btn" id="prev" aria-label="Previous level">◀ Level</button><button class="btn" id="next" aria-label="Next level">Level ▶</button></div>
+      <button class="btn" id="m1">−1 min</button><button class="btn" id="p1">+1 min</button>
+    </div>
+  </div>
+
+  <div class="sum"><div><b>${W.money(pool.net)}</b><span>Prize pool</span></div><div><b>${alive.length}/${pool.entries}</b><span>Left</span></div>
+    <div><b>${pool.rebuys}</b><span>Rebuys</span></div><div><b>${W.short(Math.round(avg))}</b><span>Avg stack</span></div></div>
+  <div class="box pays">${pays.map((p) => `<div>${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div>
+
+  <h2>Register players</h2>
+  <div class="box">
+    ${rsvpLeft ? `<button class="btn go wide" id="addall">Add all ${rsvpLeft} who RSVP'd</button><div style="height:10px"></div>` : ""}
+    <div class="chips">${regNames.map((n) => `<button class="chip ${rsvps.includes(n) ? "rsvp" : ""}" data-add="${esc(n)}">${esc(n)}</button>`).join("") || `<span class="muted">Everyone on the list is registered.</span>`}</div>
+    <div class="row"><input class="t" id="newname" placeholder="New player" maxlength="30"><button class="btn go" id="addnew">Add</button></div>
+    ${rsvps.length ? `<div class="muted" style="margin-top:8px">Orange names RSVP'd.</div>` : ""}
+  </div>
+
+  <h2>Still in (${alive.length})</h2>`;
+
+  if (!alive.length) h += `<div class="box muted">Register players above to start the lineup.</div>`;
+  alive.forEach((p) => {
+    const i = S.players.indexOf(p), kos = W.kos(S, p.name);
+    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", p.rebuys ? p.rebuys + (p.rebuys > 1 ? " rebuys" : " rebuy") : "", kos ? kos + " KO" + (kos > 1 ? "s" : "") : ""].filter(Boolean).join(", ");
+    h += `<div class="box pl"><div><div class="nm">${esc(p.name)}</div><div class="meta">${meta || "&nbsp;"}</div></div>
+      <input class="t tnum" inputmode="decimal" data-chips="${i}" value="${p.chips ? p.chips : ""}" placeholder="Chips" aria-label="${esc(p.name)} chip count">
+      <div class="acts"><button class="btn cool" data-rebuy="${i}" ${k.rebuysOpen ? "" : "disabled"}>Rebuy ${W.money(S.rebuyCost)}</button>
+        <button class="btn hot" data-bust="${i}">Bust</button>
+        <button class="btn" data-rm="${i}" aria-label="Remove ${esc(p.name)}">✕</button></div>`;
+    if (ui.open === i && ui.step === "by") {
+      const others = alive.filter((q) => q !== p);
+      h += `<div class="pick"><div class="q">Who busted ${esc(p.name)}?</div><div class="chips">
+        ${others.map((q) => `<button class="chip" data-by="${esc(q.name)}">${esc(q.name)}</button>`).join("")}
+        <button class="chip" data-by="">Skip</button></div></div>`;
+    }
+    if (ui.open === i && ui.step === "after") {
+      h += `<div class="pick"><div class="q">${esc(p.name)}${ui.by ? " got busted by " + esc(ui.by) : " busted"}. Rebuys are open.</div>
+        <div class="grid2" style="margin:0"><button class="btn cool" id="b-rebuy">Rebuy ${W.money(S.rebuyCost)}</button><button class="btn hot" id="b-out">Out in ${W.ord(alive.length)}</button></div></div>`;
+    }
+    h += `</div>`;
+  });
+
+  if (gone.length) {
+    h += `<h2>Out</h2><div class="box">${gone.map((p) => {
+      const by = W.knockedBy(S, p.name);
+      return `<div class="gone"><div><b>${W.ord(W.place(S, p.name))}</b> ${esc(p.name)}${by ? ` <span class="muted">by ${esc(by)}</span>` : ""}</div>
+        <button class="btn" data-revive="${esc(p.name)}">Bring back</button></div>`;
+    }).join("")}</div>`;
+  }
+
+  h += `<h2>Seats</h2><div class="box">
+    <div class="row" style="margin-top:0"><span class="muted" style="flex:1">Deal everyone still in to ${S.tables} table${S.tables > 1 ? "s" : ""} at random. Shows on the TV.</span>
+      <button class="btn cool" id="seats" ${alive.length ? "" : "disabled"}>Draw seats</button></div></div>
+
+  <details ${S.started ? "" : "open"}><summary>Settings</summary><div class="box set">
+    <label for="s-buyin">Buy-in $</label><input class="t tnum" id="s-buyin" data-set="buyin" inputmode="decimal" value="${S.buyin}">
+    <label for="s-stack">Starting chips</label><input class="t tnum" id="s-stack" data-set="stack" inputmode="numeric" value="${S.stack}">
+    <label for="s-rc">Rebuy $</label><input class="t tnum" id="s-rc" data-set="rebuyCost" inputmode="decimal" value="${S.rebuyCost}">
+    <label for="s-rs">Rebuy chips</label><input class="t tnum" id="s-rs" data-set="rebuyStack" inputmode="numeric" value="${S.rebuyStack}">
+    <label for="s-thru">Rebuys through level (0 = all night)</label><input class="t tnum" id="s-thru" data-set="rebuyThru" inputmode="numeric" value="${S.rebuyThru}">
+    <label for="s-min">Minutes per level</label><input class="t tnum" id="s-min" data-set="levelMin" inputmode="numeric" value="${S.levelMin}">
+    <label for="s-cut">Food or house cut $</label><input class="t tnum" id="s-cut" data-set="houseCut" inputmode="decimal" value="${S.houseCut || 0}">
+    <label for="s-tables">Tables</label><input class="t tnum" id="s-tables" data-set="tables" inputmode="numeric" value="${S.tables}">
+    <label for="s-pay">Payout % (blank = auto)</label><input class="t tnum" id="s-pay" data-setstr="payoutPct" placeholder="50/30/20" value="${esc(S.payoutPct || "")}">
+  </div>
+  <div class="box"><label class="muted" for="s-levels">Blind levels, one per line: small/big, optional /ante, optional minutes. "break 10" adds a break.</label>
+    <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
+    <div class="row"><button class="btn" id="lv-reset">Use default levels</button><button class="btn go" id="lv-save">Save levels</button></div></div>
+  <button class="btn hot wide" id="reset">Reset the tournament</button></details>`;
+
+  app.innerHTML = h;
+  bind(k, alive);
+}
+
+function bind(k, alive) {
+  const on = (id, fn) => { const el = $("#" + id); if (el) el.onclick = fn; };
+  on("start", startClock); on("pause", pauseClock);
+  on("prev", () => stepLevel(-1)); on("next", () => stepLevel(1));
+  on("m1", () => nudge(-60000)); on("p1", () => nudge(60000));
+  on("addall", addAllRsvps); on("addnew", () => addPlayer($("#newname").value)); on("seats", drawSeats);
+  const nn = $("#newname"); if (nn) nn.onkeydown = (e) => { if (e.key === "Enter") addPlayer(e.target.value); };
+  document.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => addPlayer(b.dataset.add)));
+  document.querySelectorAll("[data-rebuy]").forEach((b) => (b.onclick = () => {
+    const p = S.players[+b.dataset.rebuy]; act(() => { p.rebuys = (p.rebuys || 0) + 1; }, { type: "rebuy", victim: p.name });
+  }));
+  document.querySelectorAll("[data-bust]").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.bust; ui = ui.open === i ? { open: null } : { open: i, step: "by" }; draw();
+  }));
+  document.querySelectorAll("[data-by]").forEach((b) => (b.onclick = () => {
+    const p = S.players[ui.open], by = b.dataset.by || null;
+    if (W.clock(S, W.now()).rebuysOpen) { ui = { open: ui.open, step: "after", by }; draw(); }
+    else bust(p.name, by, false);
+  }));
+  on("b-rebuy", () => bust(S.players[ui.open].name, ui.by, true));
+  on("b-out", () => bust(S.players[ui.open].name, ui.by, false));
+  document.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => {
+    const p = S.players[+b.dataset.rm];
+    if (confirm(`Remove ${p.name} from the tournament? Use this for a mistaken sign-up, not a bust.`))
+      act(() => { S.players.splice(+b.dataset.rm, 1); S.ko = S.ko.filter((x) => x.victim !== p.name && x.by !== p.name); });
+  }));
+  document.querySelectorAll("[data-chips]").forEach((el) => (el.onchange = () => {
+    const p = S.players[+el.dataset.chips], v = el.value.trim() === "" ? null : parseChips(el.value);
+    if (el.value.trim() !== "" && v == null) return status("Chip count should be a number like 42000 or 42k");
+    act(() => { p.chips = v; }, null, true);
+    status(p.name + ": " + (v == null ? "chips cleared" : W.num(v) + " chips"));
+  }));
+  document.querySelectorAll("[data-revive]").forEach((b) => (b.onclick = () => revive(b.dataset.revive)));
+  document.querySelectorAll("[data-set]").forEach((el) => (el.onchange = () => {
+    const v = Number(el.value); if (!(v >= 0)) return status("That needs to be a number");
+    act(() => { S[el.dataset.set] = v; });
+  }));
+  document.querySelectorAll("[data-setstr]").forEach((el) => (el.onchange = () => act(() => { S[el.dataset.setstr] = el.value.trim(); })));
+  on("lv-save", () => {
+    const text = $("#s-levels").value;
+    act(() => { S.levelsText = text; const n = W.levels(S).length; if (S.clock.idx >= n) S.clock.idx = n - 1; });
+    status(W.levels(S).length + " levels saved");
+  });
+  on("lv-reset", () => { $("#s-levels").value = W.DEFAULT_LEVELS; });
+  on("reset", () => {
+    if (!confirm("Reset the tournament? Players, busts and the clock clear. Settings stay. Undo can bring it back.")) return;
+    act(() => {
+      const keep = ["buyin", "rebuyCost", "stack", "rebuyStack", "levelMin", "rebuyThru", "houseCut", "payoutPct", "tables", "levelsText", "seq", "rev"];
+      const f = W.fresh(); keep.forEach((x) => (f[x] = S[x])); Object.keys(S).forEach((x) => delete S[x]); Object.assign(S, f);
+    });
+  });
+}
+
+// Clock tick; redraw when a level rolls over.
+setInterval(() => {
+  const el = $("#clk"); if (!el) return;
+  const k = W.clock(S, W.now());
+  if (k.idx !== lastIdx) return draw();
+  el.textContent = W.clockText(k.left);
+}, 250);
+
+async function sync(first) {
+  try {
+    const srv = await W.getState();
+    if (srv && (srv.rev || 0) > (S.rev || 0) && !dirty) { S = W.merge(srv); W.store.set("wsop-host", JSON.stringify(S)); if (first) status("Picked up the live board"); draw(); }
+    else if (first && KEY && (!srv || (S.rev || 0) > (srv.rev || 0))) push();
+    else if (first) status("Ready");
+  } catch (e) { if (first) status("Can't reach the site. Working on this phone."); }
+}
+async function loadRsvps() {
+  try { rsvps = (await W.getRsvps(S.date)).filter((r) => r.status === "in").map((r) => r.name); draw(); } catch (e) {}
+}
+draw(); sync(true); loadRsvps();
+setInterval(() => sync(false), 15000);
+setInterval(loadRsvps, 60000);
+</script>
+</body>
+</html>

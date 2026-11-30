@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>WSOP Board</title>
+<meta name="theme-color" content="#1c0e3d">
+<link rel="stylesheet" href="/wsop/wook.css">
+<style>
+  html,body{height:100%;overflow:hidden}
+  body{font-size:1.6vw}
+  body.idle{cursor:none}
+  #app{height:100vh;display:flex;flex-direction:column;padding:2.2vh 2.6vw 2vh}
+  .muted{color:var(--haze)}
+
+  /* header */
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:2vw}
+  .head .wordmark{font-size:4.6vw}
+  .pot{text-align:right}
+  .pot .amt{font-weight:900;font-size:5.4vw;line-height:.9;color:var(--cream)}
+  .pot .lbl{font-size:1.5vw;color:var(--haze)}
+  .pays{display:flex;gap:1.6vw;justify-content:flex-end;font-weight:900;font-size:2vw;margin-top:.5vh}
+  .pays span{color:var(--haze);font-weight:500}
+  .pays .p1{color:var(--sun)}
+
+  /* live board */
+  .board{flex:1;min-height:0;display:grid;grid-template-columns:1.05fr 1fr;gap:2.4vw;margin-top:2.4vh}
+  .stage{display:flex;flex-direction:column;min-height:0}
+  .lvl{font-weight:900;font-size:2.6vw;display:flex;gap:1.4vw;align-items:baseline}
+  .lvl .tag{font-size:1.5vw;font-weight:700;color:var(--night);background:var(--teal);border-radius:999px;padding:.2vw 1vw}
+  .lvl .tag.off{background:var(--haze)}
+  .clk{font-weight:900;font-size:15.5vw;line-height:.86;letter-spacing:-.01em;margin:.6vh 0 .4vh;color:var(--sun)}
+  .clk.paused{color:var(--haze)}
+  .clk.hurry{color:var(--pink)}
+  .bl{font-weight:900;font-size:6.4vw;line-height:1}
+  .bl .ante{font-size:2.2vw;color:var(--haze);font-weight:700}
+  .nx{font-size:2.1vw;color:var(--haze);margin-top:1vh}
+  .nx b{color:var(--cream)}
+  .facts{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
+  .fact{border-top:.25vw solid var(--dusk-2);padding-top:1vh}
+  .fact b{display:block;font-weight:900;font-size:3.4vw;line-height:1}
+  .fact span{font-size:1.45vw;color:var(--haze)}
+  .fact b small{font-size:1.6vw;color:var(--haze);font-weight:700}
+
+  .side{display:flex;flex-direction:column;min-height:0;background:rgba(43,23,92,.62);border:1px solid var(--line);border-radius:1.4vw;padding:1.6vh 1.6vw}
+  .side h2{margin:0 0 .8vh;font-weight:900;font-size:2.2vw;display:flex;justify-content:space-between;align-items:baseline}
+  .side h2 span{font-size:1.6vw;color:var(--haze);font-weight:700}
+  .lineup{flex:1;min-height:0;display:flex;flex-direction:column;--fs:min(2.7vw, calc(46vh / var(--rows, 10)))}
+  .lr{display:grid;grid-template-columns:1.3em 1fr auto;align-items:baseline;gap:.6em;font-size:var(--fs);line-height:1.18;border-bottom:1px solid var(--line)}
+  .lr .rk{color:var(--haze);font-weight:700}
+  .lr .nm{font-weight:900;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lr .nm small{font-weight:700;color:var(--haze);font-size:.6em;text-transform:none;letter-spacing:0;margin-left:.5em}
+  .lr .ch{font-weight:900}
+  .lr.lead .nm,.lr.lead .ch{color:var(--sun)}
+  .gone{margin-top:1.4vh}
+  .gone h3{margin:0 0 .4vh;font-weight:900;font-size:1.9vw;color:var(--pink)}
+  .gr{display:flex;gap:.8vw;font-size:1.6vw;line-height:1.35;white-space:nowrap;overflow:hidden}
+  .gr b{width:3.2vw;color:var(--haze)}
+  .gr .nm{font-weight:700;text-transform:uppercase}
+  .gr .by{color:var(--haze)}
+  .banner{margin-top:1.6vh;border-radius:1vw;padding:1vh 1.4vw;font-weight:900;font-size:2.2vw;text-align:center;white-space:nowrap}
+  .banner.bubble{background:var(--pink);color:var(--night)}
+  .banner.itm{background:var(--teal);color:var(--night)}
+
+  /* pre-game */
+  .pre{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .pre .wordmark{font-size:9.6vw}
+  .pre .when{font-weight:900;font-size:3vw;margin-top:2vh}
+  .pre .when b{color:var(--sun)}
+  .poster{margin:3.4vh 0 2.4vh;display:flex;flex-direction:column;gap:.6vh;align-items:center}
+  .bill{font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25em .45em}
+  .bill i{font-style:normal;color:var(--pink);font-size:.5em}
+  .bill.xl{font-size:6vw}.bill.l{font-size:4vw;color:var(--sun)}.bill.m{font-size:2.8vw;color:var(--haze)}
+  .deal{display:flex;gap:3vw;font-size:1.9vw;color:var(--haze)}
+  .deal b{color:var(--cream);font-weight:900}
+  .tables{display:grid;grid-auto-flow:column;gap:4vw;margin:3vh 0;text-align:left}
+  .tables h3{margin:0 0 1vh;font-weight:900;font-size:2.6vw;color:var(--sun)}
+  .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
+  .tables div div span{color:var(--haze);display:inline-block;width:2.2em;font-weight:500}
+
+  /* champion */
+  .champ{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .champ .k{font-family:var(--wordmark);font-size:4vw;color:var(--pink)}
+  .champ .n{font-weight:900;font-size:13vw;line-height:.9;text-transform:uppercase;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .champ .a{font-weight:900;font-size:4.4vw;margin-top:1vh}
+  .results{margin-top:3vh;columns:2;column-gap:4vw;font-size:2vw;text-align:left}
+  .results div{break-inside:avoid;line-height:1.4}
+  .results b{display:inline-block;width:3em;color:var(--haze)}
+
+  /* splash */
+  .splash{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:5;
+    background:radial-gradient(70% 70% at 50% 50%,var(--dusk),transparent),var(--night)}
+  .splash.on{display:flex}
+  .splash .k{font-family:var(--wordmark);font-size:5vw;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .splash .n{font-weight:900;font-size:14vw;line-height:.9;text-transform:uppercase;margin:1.4vh 0}
+  .splash .d{font-weight:700;font-size:3.2vw;color:var(--haze)}
+  .splash .d b{color:var(--cream)}
+  .splash.drop .n{animation:drop .9s cubic-bezier(.2,1.6,.4,1) both}
+  .splash.drop{animation:wobble .5s .25s 3 linear}
+  @keyframes drop{0%{transform:translateY(-40vh) scale(1.4);opacity:0}100%{transform:none;opacity:1}}
+  @keyframes wobble{0%,100%{transform:none}25%{transform:translateX(-.6vw) skewX(-1deg)}75%{transform:translateX(.6vw) skewX(1deg)}}
+
+  .start{position:fixed;right:1.6vw;bottom:1.6vh;z-index:6;appearance:none;border:1px solid var(--line);background:var(--dusk);color:var(--cream);
+    font:700 1.3vw var(--sans);border-radius:999px;padding:.7vw 1.4vw;cursor:pointer}
+  .net{position:fixed;left:1.6vw;bottom:1.2vh;font-size:1.1vw;color:var(--pink);z-index:6}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="splash" id="splash" role="status" aria-live="polite"></div>
+<button class="start" id="start">Click for sound and full screen</button>
+<div class="net" id="net"></div>
+<script src="/wsop/core.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), esc = W.esc;
+let S = null, rsvps = [], lastFeed = null, lastIdx = null, lastKey = "", splashT = null, failures = 0;
+
+/* ---------- sound (unlocked by the first click) ---------- */
+let AC = null;
+function unlock() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
+  try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {}
+  wake(); $("#start").remove();
+}
+let lock = null;
+async function wake() { try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (lock && document.visibilityState === "visible") wake(); });
+$("#start").onclick = unlock;
+setTimeout(() => { const b = $("#start"); if (b) b.remove(); }, 90000); // don't sit on the board all night
+
+function tone(f, t0, dur, type, vol) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol || .25, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+  o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + dur + .05);
+}
+function sound(kind) {
+  if (!AC || AC.state !== "running") return;
+  const t = AC.currentTime;
+  if (kind === "bust") { // the drop: sub sweep under a wobbling saw
+    const sub = AC.createOscillator(), sg = AC.createGain();
+    sub.frequency.setValueAtTime(140, t); sub.frequency.exponentialRampToValueAtTime(38, t + 1.4);
+    sg.gain.setValueAtTime(.5, t); sg.gain.exponentialRampToValueAtTime(.001, t + 1.8);
+    sub.connect(sg).connect(AC.destination); sub.start(t); sub.stop(t + 1.9);
+    const saw = AC.createOscillator(), f = AC.createBiquadFilter(), lfo = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain();
+    saw.type = "sawtooth"; saw.frequency.value = 55; f.type = "lowpass"; f.frequency.value = 500; f.Q.value = 12;
+    lfo.frequency.setValueAtTime(3, t); lfo.frequency.linearRampToValueAtTime(8, t + 2.2); lg.gain.value = 420;
+    lfo.connect(lg).connect(f.frequency);
+    g.gain.setValueAtTime(0, t + .25); g.gain.linearRampToValueAtTime(.22, t + .35); g.gain.setValueAtTime(.22, t + 2.2); g.gain.exponentialRampToValueAtTime(.001, t + 2.8);
+    saw.connect(f).connect(g).connect(AC.destination); saw.start(t + .25); lfo.start(t); saw.stop(t + 2.9); lfo.stop(t + 2.9);
+  } else if (kind === "level") { tone(660, t, .5); tone(990, t + .18, .7); }
+  else if (kind === "rebuy") { tone(523, t, .25, "triangle"); tone(784, t + .1, .35, "triangle"); }
+  else if (kind === "champ") { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .14, .9, "triangle", .2)); }
+}
+
+/* ---------- splash ---------- */
+function splash(html, ms, drop) {
+  const el = $("#splash"); el.innerHTML = html; el.className = "splash on" + (drop ? " drop" : "");
+  clearTimeout(splashT); splashT = setTimeout(() => (el.className = "splash"), ms);
+}
+function onFeed(f) {
+  if (!f) return;
+  if (f.type === "bust") {
+    splash(`<div class="k">Sent to the lot</div><div class="n">${esc(f.victim)}</div>
+      <div class="d">Out in <b>${W.ord(f.place)}</b>${f.by ? `, busted by <b>${esc(f.by)}</b>` : ""}</div>`, 7000, true);
+    sound("bust");
+  } else if (f.type === "rebuy") {
+    const p = S.players.find((x) => x.name === f.victim), n = p ? p.rebuys : 1;
+    splash(`<div class="k">Back from the lot</div><div class="n">${esc(f.victim)}</div>
+      <div class="d">Rebuy number ${n}${f.by ? `, after ${esc(f.by)} busted them` : ""}. Prize pool is now <b>${W.money(W.pool(S).net)}</b></div>`, 5000, !!f.by);
+    sound(f.by ? "bust" : "rebuy");
+  } else if (f.type === "champ") {
+    splash(`<div class="k">Last wook standing</div><div class="n">${esc(f.name)}</div><div class="d">Takes home <b>${W.money(f.amt)}</b></div>`, 12000, true);
+    sound("champ");
+  } else if (f.type === "start") {
+    splash(`<div class="k">Shuffle up and deal</div><div class="n">${esc(W.blinds(W.clock(S, W.now()).cur))}</div><div class="d">Level 1 is on the clock</div>`, 5000, false);
+    sound("level");
+  } else if (f.type === "seats") {
+    splash(`<div class="k">Find your seat</div>${tablesHtml()}`, 20000, false);
+    sound("level");
+  }
+}
+function onLevel(k) {
+  const closed = !k.rebuysOpen && k.idx - 1 <= k.thruIdx ? "Rebuys are now closed" : "";
+  if (k.cur.type === "break") splash(`<div class="k">Break time</div><div class="n">${k.cur.min} min</div><div class="d">${[closed, k.next ? "Next up " + W.blinds(k.next) : ""].filter(Boolean).join(". ")}</div>`, 6000);
+  else splash(`<div class="k">Level ${k.cur.n}</div><div class="n">${W.blinds(k.cur)}</div><div class="d">${closed || (k.rebuysOpen ? "Rebuys still open" : "")}</div>`, 6000);
+  sound("level");
+}
+
+/* ---------- views ---------- */
+function tablesHtml() {
+  const a = W.alive(S).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
+  if (!T.length) return "";
+  return `<div class="tables">${T.map((t) => `<div><h3>Table ${t}</h3>${a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat)
+    .map((p) => `<div><span>${p.seat}</span>${esc(p.name)}</div>`).join("")}</div>`).join("")}</div>`;
+}
+function headHtml(pool, pays) {
+  return `<div class="head"><h1 class="wordmark">Wook Series of Poker</h1>
+    <div class="pot"><div class="lbl">Prize pool</div><div class="amt tnum">${W.money(pool.net)}</div>
+    <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div></div>`;
+}
+function preHtml(now) {
+  const start = W.localDate(W.EVENT.start).getTime();
+  const names = W.billing(rsvps, S.players.map((p) => p.name));
+  const seated = S.players.some((p) => p.table);
+  const day = new Date(start).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const left = start - now, days = Math.ceil(left / 864e5);
+  const when = left > 864e5 ? `Shuffle up in <b>${days} days</b>` : left > 0 ? `Shuffle up in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Cards in the air any minute</b>`;
+  return `<div class="pre"><h1 class="wordmark">Wook Series<br>of Poker</h1>
+    <div class="when">${esc(day)}. ${when}</div>
+    ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
+    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>${W.num(S.stack)}</b> chips</div><div><b>${S.levelMin}</b>-minute levels</div>
+      <div>${S.rebuyThru > 0 ? `Rebuys through <b>level ${S.rebuyThru}</b>` : `<b>Unlimited</b> rebuys`}</div></div></div>`;
+}
+function liveHtml(now) {
+  const k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), { alive, gone } = W.standings(S);
+  const avg = alive.length ? W.totalChips(S) / alive.length : 0, lead = W.chipLeader(S), ko = W.koLeader(S);
+  const counted = alive.some((p) => p.chips > 0), paid = pays.length;
+  const bb = k.cur.type === "level" ? k.cur.bb : (k.next ? k.next.bb : 0);
+  const rows = alive.map((p, i) => {
+    const tags = [p.rebuys ? (p.rebuys > 1 ? p.rebuys + " rebuys" : "1 rebuy") : "", W.kos(S, p.name) ? W.kos(S, p.name) + " KO" : ""].filter(Boolean).join(", ");
+    return `<div class="lr ${lead && lead === p ? "lead" : ""}"><span class="rk tnum">${counted && p.chips > 0 ? i + 1 : ""}</span>
+      <span class="nm">${esc(p.name)}${tags ? `<small>${tags}</small>` : ""}</span><span class="ch tnum">${p.chips > 0 ? W.num(p.chips) : ""}</span></div>`;
+  }).join("");
+  const goneShown = gone.slice(0, 5);
+  let banner = "";
+  if (alive.length > 1 && alive.length === paid + 1) banner = `<div class="banner bubble">Bubble time. Next one out gets nothing.</div>`;
+  else if (alive.length > 1 && alive.length <= paid) banner = `<div class="banner itm">Everyone left is in the money</div>`;
+  const hurry = k.running && k.left < 60000 && k.cur.type === "level";
+  return headHtml(pool, pays) + `<div class="board">
+    <div class="stage">
+      <div class="lvl">${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}
+        <span class="tag ${k.rebuysOpen ? "" : "off"}">${k.rebuysOpen ? (S.rebuyThru > 0 ? `Rebuys open through level ${S.rebuyThru}` : "Rebuys open") : "Rebuys closed"}</span>
+        ${k.running ? "" : `<span class="tag off">Paused</span>`}</div>
+      <div class="clk tnum ${k.running ? (hurry ? "hurry" : "") : "paused"}" id="clk">${W.clockText(k.left)}</div>
+      <div class="bl tnum">${k.cur.type === "break" ? "On break" : W.num(k.cur.sb) + " / " + W.num(k.cur.bb)}${k.cur.ante ? ` <span class="ante">ante ${W.num(k.cur.ante)}</span>` : ""}</div>
+      <div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}${k.toBreak != null && k.cur.type !== "break" ? `<br>Break in <b class="tnum" id="tobreak">${Math.ceil(k.toBreak / 60000)} min</b>` : ""}</div>
+      <div class="facts">
+        <div class="fact"><b class="tnum">${alive.length}<small> of ${pool.entries}</small></b><span>Players left</span></div>
+        <div class="fact"><b class="tnum">${W.short(Math.round(avg))}${bb ? `<small> ${Math.round(avg / bb)} BB</small>` : ""}</b><span>Average stack</span></div>
+        <div class="fact"><b class="tnum">${pool.rebuys}</b><span>Rebuys</span></div>
+        ${lead ? `<div class="fact"><b>${esc(lead.name)}</b><span>Chip leader</span></div>` : ""}
+        ${ko ? `<div class="fact"><b>${esc(ko.name)}<small> ${ko.k}</small></b><span>Most knockouts</span></div>` : ""}
+        <div class="fact"><b class="tnum">${W.short(W.totalChips(S))}</b><span>Chips in play</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <h2>Still in <span>${counted ? "Ranked by chips" : alive.length + " players"}</span></h2>
+      <div class="lineup" style="--rows:${Math.max(8, alive.length)}">${rows}</div>
+      ${goneShown.length ? `<div class="gone"><h3>Gone to the lot</h3>${goneShown.map((p) => {
+        const by = W.knockedBy(S, p.name);
+        return `<div class="gr"><b class="tnum">${W.ord(W.place(S, p.name))}</b><span class="nm">${esc(p.name)}</span>${by ? `<span class="by">by ${esc(by)}</span>` : ""}</div>`;
+      }).join("")}${gone.length > 5 ? `<div class="gr by">and ${gone.length - 5} more</div>` : ""}</div>` : ""}
+      ${banner}
+    </div></div>`;
+}
+function champHtml() {
+  const pool = W.pool(S), pays = W.payouts(S), champ = W.alive(S)[0];
+  const order = [champ.name, ...S.out.slice().reverse()];
+  return `<div class="champ"><div class="k">Last wook standing</div><div class="n">${esc(champ.name)}</div>
+    <div class="a">${W.money(pays[0].amt)}</div>
+    <div class="results tnum">${order.map((n, i) => `<div><b>${W.ord(i + 1)}</b>${esc(n)}${pays[i] ? ` <span class="muted">${W.money(pays[i].amt)}</span>` : ""}</div>`).join("")}</div>
+    <div class="muted" style="margin-top:2vh">${pool.entries} players, ${pool.rebuys} rebuys, ${W.money(pool.net)} prize pool</div></div>`;
+}
+
+function render() {
+  if (!S) return;
+  const now = W.now();
+  const done = S.started && S.players.length > 1 && W.alive(S).length === 1;
+  $("#app").innerHTML = done ? champHtml() : S.started ? liveHtml(now) : preHtml(now);
+}
+function tick() {
+  if (!S) return;
+  const now = W.now();
+  if (S.started) {
+    const k = W.clock(S, now);
+    if (lastIdx !== null && k.idx !== lastIdx) { lastIdx = k.idx; render(); onLevel(k); return; }
+    lastIdx = k.idx;
+    const el = $("#clk"); if (el) { el.textContent = W.clockText(k.left); el.classList.toggle("hurry", k.running && k.left < 60000 && k.cur.type === "level"); }
+    const tb = $("#tobreak"); if (tb && k.toBreak != null) tb.textContent = Math.ceil(k.toBreak / 60000) + " min";
+  } else {
+    const cd = $("#cd"); if (cd) { const left = W.localDate(W.EVENT.start).getTime() - now; if (left <= 0) render(); else cd.textContent = W.clockText(left); }
+  }
+}
+
+async function poll() {
+  try {
+    const st = W.merge(await W.getState());
+    failures = 0; $("#net").textContent = "";
+    const key = JSON.stringify(st) + "|" + rsvps.length;
+    const first = S === null;
+    S = st;
+    if (key !== lastKey) { lastKey = key; render(); }
+    const fid = S.feed ? S.feed.id : 0;
+    if (first) { lastFeed = fid; lastIdx = S.started ? W.clock(S, W.now()).idx : null; }
+    else if (fid > (lastFeed || 0)) { lastFeed = fid; onFeed(S.feed); if (S.started) lastIdx = W.clock(S, W.now()).idx; }
+  } catch (e) { if (++failures > 2) $("#net").textContent = "Reconnecting to the board…"; }
+}
+async function pollRsvps() { try { rsvps = await W.getRsvps(W.EVENT.date); lastKey = ""; } catch (e) {} }
+
+let idleT; document.addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 3000); });
+pollRsvps().then(poll);
+setInterval(poll, 2500); setInterval(pollRsvps, 30000); setInterval(tick, 250);
+</script>
+</body>
+</html>
