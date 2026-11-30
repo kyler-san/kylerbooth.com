@@ -225,9 +225,15 @@
   .spots i:nth-child(2){right:-6%;--f:6deg;--g:-22deg;animation-duration:9.5s;animation-delay:-3s;background:linear-gradient(to top,rgba(255,140,198,.32),rgba(255,140,198,.06) 70%,transparent)}
   @keyframes spot{from{transform:rotate(var(--f))}to{transform:rotate(var(--g))}}
   /* stage spotlights from the two bottom corners of the screen, sweeping up through the smoke */
-  .spots.floor i{bottom:-2vh;width:42vw;height:120vh}
-  .spots.floor i:nth-child(1){left:-19vw;--f:8deg;--g:34deg}
-  .spots.floor i:nth-child(2){right:-19vw;--f:-8deg;--g:-34deg}
+  /* narrow, soft-edged beams with a hot lamp at each corner */
+  .spots.floor i{bottom:-1vh;width:240vh;height:125vh;clip-path:none;transform-origin:50% 100%;mix-blend-mode:screen;
+    background:radial-gradient(circle at 50% 100%,rgba(255,248,232,.65),rgba(255,248,232,0) 3.5vh),
+      conic-gradient(from -7deg at 50% 100%,transparent 0deg,rgba(255,241,214,.32) 3.5deg,rgba(255,248,232,.46) 7deg,rgba(255,241,214,.32) 10.5deg,transparent 14deg);
+    -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 40%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 40%,transparent 100%)}
+  .spots.floor i:nth-child(1){left:-120vh;--f:14deg;--g:44deg}
+  .spots.floor i:nth-child(2){right:-120vh;left:auto;--f:-14deg;--g:-44deg;animation-duration:9.5s;animation-delay:-3s;
+    background:radial-gradient(circle at 50% 100%,rgba(255,170,215,.65),rgba(255,170,215,0) 3.5vh),
+      conic-gradient(from -7deg at 50% 100%,transparent 0deg,rgba(255,140,198,.32) 3.5deg,rgba(255,170,215,.46) 7deg,rgba(255,140,198,.32) 10.5deg,transparent 14deg)}
   .ph{font-family:var(--wordmark);font-size:2.9vw;line-height:1.1;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 2px 0 rgba(0,0,0,.4));margin-bottom:1vh}
   .acts{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.3vh;

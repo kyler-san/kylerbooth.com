@@ -87,10 +87,14 @@
   .lasers b:nth-child(4){--c:var(--teal);--a:12deg;--b:38deg;--t:13s;animation-delay:-7s}
   .lasers b:nth-child(5){--c:var(--pink);--a:24deg;--b:52deg;--t:12s;animation-delay:-9s}
   .lasers b:nth-child(6){--c:var(--sun);--a:40deg;--b:18deg;--t:8s;animation-delay:-3s}
-  .spots i{position:absolute;bottom:-2vh;width:80vw;height:110vh;transform-origin:50% 100%;clip-path:polygon(46% 100%,54% 100%,100% 0,0 0);
-    background:linear-gradient(to top,rgba(255,241,214,.26),rgba(255,241,214,.05) 70%,transparent);animation:spot 8s ease-in-out infinite alternate}
-  .spots i:nth-child(1){left:-38vw;--f:6deg;--g:26deg}
-  .spots i:nth-child(2){right:-38vw;--f:-6deg;--g:-26deg;animation-duration:9.5s;animation-delay:-3s;background:linear-gradient(to top,rgba(255,140,198,.28),rgba(255,140,198,.05) 70%,transparent)}
+  .spots i{position:absolute;bottom:-1vh;width:220vh;height:112vh;clip-path:none;transform-origin:50% 100%;mix-blend-mode:screen;
+    background:radial-gradient(circle at 50% 100%,rgba(255,248,232,.65),rgba(255,248,232,0) 3vh),
+      conic-gradient(from -5deg at 50% 100%,transparent 0deg,rgba(255,241,214,.26) 2.5deg,rgba(255,248,232,.36) 5deg,rgba(255,241,214,.26) 7.5deg,transparent 10deg);
+    -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 40%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 40%,transparent 100%);animation:spot 8s ease-in-out infinite alternate}
+  .spots i:nth-child(1){left:-110vh;--f:6deg;--g:24deg}
+  .spots i:nth-child(2){right:-110vh;--f:-6deg;--g:-24deg;animation-duration:9.5s;animation-delay:-3s;
+    background:radial-gradient(circle at 50% 100%,rgba(255,170,215,.65),rgba(255,170,215,0) 3vh),
+      conic-gradient(from -5deg at 50% 100%,transparent 0deg,rgba(255,140,198,.26) 2.5deg,rgba(255,170,215,.36) 5deg,rgba(255,140,198,.26) 7.5deg,transparent 10deg)}
   .fog{position:absolute;left:0;bottom:-6vh;width:200vw;height:55vh;background-repeat:repeat-x;background-size:100vw 100%;
     -webkit-mask-image:linear-gradient(to top,#000 0%,#000 25%,transparent 92%);mask-image:linear-gradient(to top,#000 0%,#000 25%,transparent 92%)}
   .fog.a{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");opacity:.28;animation:roll 70s linear infinite}
