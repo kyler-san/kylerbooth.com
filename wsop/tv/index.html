@@ -311,36 +311,23 @@ function tone(f, t0, dur, type, vol) {
   g.gain.linearRampToValueAtTime(vol || .25, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
   o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + dur + .05);
 }
-// Blind change: three air-horn blasts over a noise riser, then the drop hits — kick, crash, sub and a distorted
+// Blind change: a short noise riser, then the drop hits — kick, crash, sub and a distorted
 // wobble bass ("wub wub") that speeds up and powers down. Runs through a compressor so it's loud without clipping.
 // Takes any audio context so it can be rendered offline too.
 function hornDrop(ctx, t, out) {
   const comp = ctx.createDynamicsCompressor(), master = ctx.createGain();
   comp.threshold.value = -16; comp.knee.value = 4; comp.ratio.value = 12; comp.attack.value = .002; comp.release.value = .15;
-  master.gain.value = 1.2; comp.connect(master).connect(out);
+  master.gain.value = 1.3; comp.connect(master).connect(out);
   const noise = (dur) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
   const env = (g, pts) => pts.forEach(([when, val, how], i) => (i === 0 ? g.gain.setValueAtTime(val, when) : how === "exp" ? g.gain.exponentialRampToValueAtTime(val, when) : g.gain.linearRampToValueAtTime(val, when)));
-  // air horn
-  const horn = (t0, dur) => {
-    const pk = ctx.createBiquadFilter(), g = ctx.createGain();
-    pk.type = "peaking"; pk.frequency.value = 1800; pk.gain.value = 8; pk.Q.value = .8;
-    env(g, [[t0, 0], [t0 + .015, .3], [t0 + dur - .04, .3], [t0 + dur, 0]]);
-    [[466, 0], [466, 9], [554, -6], [932, 4]].forEach(([f, cents], i) => {
-      const o = ctx.createOscillator(), og = ctx.createGain();
-      o.type = "sawtooth"; o.detune.value = cents; o.frequency.setValueAtTime(f * .9, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .05);
-      og.gain.value = i === 3 ? .35 : 1; o.connect(og).connect(pk); o.start(t0); o.stop(t0 + dur + .02);
-    });
-    pk.connect(g).connect(comp);
-  };
-  horn(t, .16); horn(t + .22, .16); horn(t + .44, .72);
-  // riser: white noise sweeping up under the long blast
+  // riser: white noise sweeping up into the drop
   const rs = ctx.createBufferSource(), rf = ctx.createBiquadFilter(), rg = ctx.createGain();
-  rs.buffer = noise(1.1); rf.type = "bandpass"; rf.Q.value = 3;
-  rf.frequency.setValueAtTime(400, t + .25); rf.frequency.exponentialRampToValueAtTime(9000, t + 1.28);
-  env(rg, [[t + .25, 0], [t + 1.25, .32], [t + 1.3, 0]]);
-  rs.connect(rf).connect(rg).connect(comp); rs.start(t + .25); rs.stop(t + 1.35);
+  rs.buffer = noise(.9); rf.type = "bandpass"; rf.Q.value = 3;
+  rf.frequency.setValueAtTime(400, t); rf.frequency.exponentialRampToValueAtTime(9000, t + .82);
+  env(rg, [[t, 0], [t + .8, .32], [t + .84, 0]]);
+  rs.connect(rf).connect(rg).connect(comp); rs.start(t); rs.stop(t + .9);
   // the drop
-  const d = t + 1.32;
+  const d = t + .85;
   const kick = ctx.createOscillator(), kg = ctx.createGain();
   kick.frequency.setValueAtTime(170, d); kick.frequency.exponentialRampToValueAtTime(42, d + .14);
   env(kg, [[d, 1], [d + .5, .001, "exp"]]); kick.connect(kg).connect(comp); kick.start(d); kick.stop(d + .55);
