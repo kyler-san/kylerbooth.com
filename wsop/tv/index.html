@@ -115,9 +115,39 @@
   .start{position:fixed;right:1.6vw;bottom:1.6vh;z-index:6;appearance:none;border:1px solid var(--line);background:var(--dusk);color:var(--cream);
     font:700 1.3vw var(--sans);border-radius:999px;padding:.7vw 1.4vw;cursor:pointer}
   .net{position:fixed;left:1.6vw;bottom:1.2vh;font-size:1.1vw;color:var(--pink);z-index:6}
+
+  /* ---------- wook mode: liquid light show, slow sunburst, lasers (all behind the board) ---------- */
+  .trip{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .rays{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;opacity:.1;
+    background:repeating-conic-gradient(from 0deg,var(--pink) 0deg,#b86bff 12deg,var(--teal) 24deg,var(--sun) 36deg,var(--pink) 48deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 8vmax,#000 38vmax);mask-image:radial-gradient(circle,transparent 8vmax,#000 38vmax);
+    animation:spin 300s linear infinite}
+  .blobs i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;opacity:.55;
+    background:radial-gradient(circle,var(--c) 0%,transparent 65%);animation:drift var(--t) ease-in-out infinite alternate}
+  .blobs i:nth-child(1){--c:rgba(255,79,163,.7);--t:34s;left:-22vmax;top:-12vmax}
+  .blobs i:nth-child(2){--c:rgba(63,224,197,.55);--t:41s;right:-25vmax;top:-22vmax;animation-delay:-11s}
+  .blobs i:nth-child(3){--c:rgba(184,107,255,.65);--t:47s;left:12vmax;bottom:-38vmax;animation-delay:-23s}
+  .blobs i:nth-child(4){--c:rgba(255,154,60,.5);--t:38s;right:2vmax;bottom:-32vmax;animation-delay:-6s}
+  .lasers{position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000,transparent 72%);mask-image:linear-gradient(#000,transparent 72%)}
+  .lasers b{position:absolute;left:50%;top:-3vh;width:.16vw;height:135vh;transform-origin:50% 0;opacity:.38;
+    background:linear-gradient(var(--c),transparent 85%);box-shadow:0 0 .9vw var(--c);animation:sweep var(--t) ease-in-out infinite alternate}
+  .lasers b:nth-child(1){--c:var(--teal);--a:-58deg;--b:-12deg;--t:9s}
+  .lasers b:nth-child(2){--c:var(--pink);--a:-32deg;--b:24deg;--t:11s;animation-delay:-4s}
+  .lasers b:nth-child(3){--c:#b86bff;--a:12deg;--b:60deg;--t:10s;animation-delay:-2s}
+  .lasers b:nth-child(4){--c:var(--teal);--a:42deg;--b:-18deg;--t:13s;animation-delay:-7s}
+  .lasers b:nth-child(5){--c:var(--pink);--a:-62deg;--b:6deg;--t:12s;animation-delay:-9s}
+  .lasers b:nth-child(6){--c:var(--sun);--a:56deg;--b:14deg;--t:8s;animation-delay:-3s}
+  .head .wordmark,.pre .wordmark{background-image:linear-gradient(100deg,var(--sun),var(--pink) 12.5%,#b86bff 25%,var(--teal) 37.5%,var(--sun) 50%,var(--pink) 62.5%,#b86bff 75%,var(--teal) 87.5%,var(--sun));
+    background-size:200% 100%;animation:dye 16s linear infinite}
+  @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(14vmax,9vmax) scale(1.2)}100%{transform:translate(-8vmax,14vmax) scale(.9)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes sweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+  @keyframes dye{from{background-position:0% 0}to{background-position:100% 0}}
 </style>
 </head>
 <body>
+<div class="trip" aria-hidden="true"><div class="rays"></div><div class="blobs"><i></i><i></i><i></i><i></i></div>
+  <div class="lasers"><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-live="polite"></div>
 <button class="start" id="start">Click for sound and full screen</button>
@@ -204,7 +234,7 @@ function onFeed(f) {
 }
 function onLevel(k) {
   const closed = !k.rebuysOpen && k.idx - 1 <= k.thruIdx ? "Rebuys are now closed" : "";
-  if (k.cur.type === "break") splash(`<div class="k">Break time</div><div class="n">${k.cur.min} min</div><div class="d">${[closed, k.next ? "Next up " + W.blinds(k.next) : ""].filter(Boolean).join(". ")}</div>`, 6000);
+  if (k.cur.type === "break") splash(`<div class="k">Setbreak</div><div class="n">${k.cur.min} min</div><div class="d">${[closed, k.next ? "Next up " + W.blinds(k.next) : ""].filter(Boolean).join(". ")}</div>`, 6000);
   else splash(`<div class="k">Level ${k.cur.n}</div><div class="n">${W.blinds(k.cur)}</div><div class="d">${closed || (k.rebuysOpen ? "Rebuys still open" : "")}</div>`, 6000);
   sound("level");
 }
@@ -230,7 +260,7 @@ function preHtml(now) {
   return `<div class="pre"><h1 class="wordmark">Wook Series<br>of Poker</h1>
     <div class="when">${esc(day)}. ${when}</div>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
-    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Winner</b> takes all</div><div><b>${W.levelMins(S).first}</b>-minute levels${W.levelMins(S).first === W.levelMins(S).later ? "" : " to start"}</div>
+    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Last wook standing</b> takes the pot</div><div><b>${W.levelMins(S).first}</b>-minute levels${W.levelMins(S).first === W.levelMins(S).later ? "" : " to start"}</div>
       <div>${S.rebuyThru > 0 ? `Rebuys through <b>level ${S.rebuyThru}</b>` : `<b>Unlimited</b> rebuys`}</div></div></div>`;
 }
 function liveHtml(now) {
@@ -245,20 +275,20 @@ function liveHtml(now) {
   const hurry = k.running && k.left < 60000 && k.cur.type === "level";
   return headHtml(pool, pays) + `<div class="board">
     <div class="stage">
-      <div class="lvl">${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}
+      <div class="lvl">${k.cur.type === "break" ? "Setbreak" : "Level " + k.cur.n}
         <span class="tag ${k.rebuysOpen ? "" : "off"}">${k.rebuysOpen ? (S.rebuyThru > 0 ? `Rebuys open through level ${S.rebuyThru}` : "Rebuys open") : "Rebuys closed"}</span>
         ${k.running ? "" : `<span class="tag off">Paused</span>`}</div>
       <div class="clk tnum ${k.running ? (hurry ? "hurry" : "") : "paused"}" id="clk">${W.clockText(k.left)}</div>
-      <div class="bl tnum">${k.cur.type === "break" ? "On break" : W.num(k.cur.sb) + " / " + W.num(k.cur.bb)}${k.cur.ante ? ` <span class="ante">ante ${W.num(k.cur.ante)}</span>` : ""}</div>
-      <div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}${k.toBreak != null && k.cur.type !== "break" ? `<br>Break in <b class="tnum" id="tobreak">${Math.ceil(k.toBreak / 60000)} min</b>` : ""}</div>
+      <div class="bl tnum">${k.cur.type === "break" ? "Back at " + W.timeText(now + k.left) : W.num(k.cur.sb) + " / " + W.num(k.cur.bb)}${k.cur.ante ? ` <span class="ante">ante ${W.num(k.cur.ante)}</span>` : ""}</div>
+      <div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}${k.toBreak != null && k.cur.type !== "break" ? `<br>Setbreak in <b class="tnum" id="tobreak">${Math.ceil(k.toBreak / 60000)} min</b>` : ""}</div>
       <div class="facts">
         <div class="fact"><b class="tnum">${W.money(pool.net)}</b><span>Prize pool</span>
           <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div>
-        <div class="fact"><b class="tnum">${alive.length}<small> of ${pool.entries}</small></b><span>Players left</span></div>
+        <div class="fact"><b class="tnum">${alive.length}<small> of ${pool.entries}</small></b><span>Wooks left</span></div>
       </div>
     </div>
     <div class="side">
-      <h2>Still in</h2>
+      <h2>In the show</h2>
       <div class="lineup" style="--rows:${Math.max(8, alive.length)}">${rows}</div>
       ${goneShown.length ? `<div class="gone"><h3>Gone to the lot</h3>${goneShown.map((p) =>
         `<div class="gr"><b class="tnum">${W.ord(W.place(S, p.name))}</b><span class="nm">${esc(p.name)}</span></div>`
@@ -325,9 +355,6 @@ if (new URLSearchParams(location.search).has("demo")) {
   const tag = $("#net"); tag.textContent = "Preview with sample data";
   tag.style.cssText = "top:2vh;bottom:auto;left:auto;right:2.6vw;font-size:1.4vw";
   setInterval(tick, 250);
-  // Play a sample rebuy, then a sample bust, every 10 seconds.
-  const show = (i) => onFeed(i % 2 ? { type: "bust", victim: "Ricky A.", place: 8 } : { type: "rebuy", victim: "Matt W." });
-  let shown = 0; setTimeout(() => { show(shown++); setInterval(() => show(shown++), 10000); }, 3000);
 } else {
   pollRsvps().then(poll);
   setInterval(poll, 2500); setInterval(pollRsvps, 30000); setInterval(tick, 250);
