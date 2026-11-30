@@ -290,6 +290,7 @@ function draw() {
     <div class="grid2"><button class="btn go big" id="start" ${k.running ? "disabled" : ""}>Start</button><button class="btn big" id="pause" ${k.running ? "" : "disabled"}>Pause</button></div>
     <div class="grid4"><button class="btn" id="m5">−5 min</button><button class="btn" id="m1">−1 min</button><button class="btn" id="p1">+1 min</button><button class="btn" id="p5">+5 min</button></div>
     <div class="grid2"><button class="btn" id="prev">◀ Level</button><button class="btn" id="next">Level ▶</button></div>
+    ${S.started ? `<button class="btn wide" id="screen" style="margin-top:8px">${S.saver ? "Show the live board on the TV" : "Send the TV to the screensaver"}</button>` : ""}
     <div class="adj" id="adj">${adj ? "Clock " + adj : ""}</div>
   </div>
 
@@ -353,6 +354,7 @@ function bind(k, alive) {
   on("prev", () => stepLevel(-1)); on("next", () => stepLevel(1));
   on("m5", () => nudge(-300000)); on("m1", () => nudge(-60000)); on("p1", () => nudge(60000)); on("p5", () => nudge(300000));
   on("addnew", () => addPlayer($("#newname").value)); on("seats", drawSeats);
+  on("screen", () => act(() => { S.saver = !S.saver; }));
   const nn = $("#newname"); if (nn) nn.onkeydown = (e) => { if (e.key === "Enter") addPlayer(e.target.value); };
   document.querySelectorAll("[data-rebuy]").forEach((b) => (b.onclick = () => {
     const p = S.players[+b.dataset.rebuy]; act(() => { p.rebuys = (p.rebuys || 0) + 1; }, { type: "rebuy", victim: p.name });

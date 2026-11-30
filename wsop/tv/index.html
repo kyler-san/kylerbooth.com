@@ -305,9 +305,13 @@ function preHtml(now) {
   const day = new Date(start).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const left = start - now, days = Math.ceil(left / 864e5);
   const at = W.timeText(start).replace(":00", "");
-  const when = left > 864e5 ? `Deal at <b>${at}</b>` : left > 0 ? `Deal in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Deal any minute</b>`;
+  let when = left > 864e5 ? `Deal at <b>${at}</b>` : left > 0 ? `Deal in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Deal any minute</b>`;
+  if (S.started) {
+    const k = W.clock(S, now);
+    when = k.cur.type === "break" ? `On break. Back at <b>${W.timeText(now + k.left)}</b>` : `Level ${k.cur.n}, <b>${W.blinds(k.cur)}</b>`;
+  }
   return `<div class="pre"><h1 class="wordmark stack" aria-label="Wook Series of Poker"><span class="a">Wook Series</span><span class="b">of</span><span class="c">Poker</span></h1>
-    <div class="when">${esc(day)}. ${when}</div>
+    <div class="when">${S.started ? when : esc(day) + ". " + when}</div>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
     <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Last wook standing</b> takes the pot</div><div><b>${W.levelMins(S).first}</b>-minute levels${W.levelMins(S).first === W.levelMins(S).later ? "" : " to start"}</div>
       <div><b>${W.money(S.rebuyCost)}</b> rebuys</div></div>
@@ -381,7 +385,8 @@ function render() {
   if (!S) return;
   const now = W.now();
   const done = S.started && S.players.length > 1 && W.alive(S).length === 1;
-  $("#app").innerHTML = done ? champHtml() : S.started ? liveHtml(now) : preHtml(now);
+  // S.saver: the host sent the TV back to the waiting screen (the game and clock keep going underneath)
+  $("#app").innerHTML = S.saver ? preHtml(now) : done ? champHtml() : S.started ? liveHtml(now) : preHtml(now);
   layoutActs();
 }
 function tick() {
