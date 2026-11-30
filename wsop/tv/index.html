@@ -66,12 +66,14 @@
   .pre .wordmark{font-size:6.4vw}
   .pre .when{font-weight:900;font-size:3vw;margin-top:2vh}
   .pre .when b{color:var(--sun)}
-  .poster{margin:3.4vh 0 2.4vh;display:flex;flex-direction:column;gap:.6vh;align-items:center}
+  .poster{margin:5vh 0 3vh;display:flex;flex-direction:column;gap:.6vh;align-items:center}
   .bill{font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25em .45em}
   .bill i{font-style:normal;color:var(--pink);font-size:.5em}
   .bill.xl{font-size:6vw}.bill.l{font-size:4vw;color:var(--sun)}.bill.m{font-size:2.8vw;color:var(--haze)}
   .deal{display:flex;gap:3vw;font-size:1.9vw;color:var(--haze)}
   .deal b{color:var(--cream);font-weight:900}
+  .pre .pot{margin-top:2.4vh;font-weight:900;font-size:3.1vw;text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
+  .pre .pot b{color:var(--sun)}
   .tables{display:grid;grid-auto-flow:column;gap:4vw;margin:3vh 0;text-align:left}
   .tables h3{margin:0 0 1vh;font-weight:900;font-size:2.6vw;color:var(--sun)}
   .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
@@ -299,23 +301,12 @@ function headHtml(pool, pays) {
   return `<div class="head"><h1 class="wordmark one"><span>Wook Series of Poker</span></h1></div>`;
 }
 function preHtml(now) {
-  const start = W.localDate(W.EVENT.start).getTime();
   const names = W.billing(rsvps, S.players.map((p) => p.name));
-  const seated = S.players.some((p) => p.table);
-  const day = new Date(start).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  const left = start - now, days = Math.ceil(left / 864e5);
-  const at = W.timeText(start).replace(":00", "");
-  let when = left > 864e5 ? `Deal at <b>${at}</b>` : left > 0 ? `Deal in <b class="tnum" id="cd">${W.clockText(left)}</b>` : `<b>Deal any minute</b>`;
-  if (S.started) {
-    const k = W.clock(S, now);
-    when = k.cur.type === "break" ? `On break. Back at <b>${W.timeText(now + k.left)}</b>` : `Level ${k.cur.n}, <b>${W.blinds(k.cur)}</b>`;
-  }
+  const seated = S.players.some((p) => p.table), lm = W.levelMins(S);
   return `<div class="pre"><h1 class="wordmark stack" aria-label="Wook Series of Poker"><span class="a">Wook Series</span><span class="b">of</span><span class="c">Poker</span></h1>
-    <div class="when">${S.started ? when : esc(day) + ". " + when}</div>
     ${seated ? tablesHtml() : `<div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>`}
-    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>Last wook standing</b> takes the pot</div><div><b>${W.levelMins(S).first}</b>-minute levels${W.levelMins(S).first === W.levelMins(S).later ? "" : " to start"}</div>
-      <div><b>${W.money(S.rebuyCost)}</b> rebuys</div></div>
-    ${chipsHtml()}</div>`;
+    <div class="deal"><div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>${W.money(S.rebuyCost)}</b> rebuys</div><div><b>${lm.first}</b>-minute levels${lm.first === lm.later ? "" : " to start"}</div></div>
+    <div class="pot"><b>Last wook standing</b> takes the pot</div></div>`;
 }
 // Name size on the lineup poster: fewer acts, bigger billing.
 const actSize = (n) => (n <= 3 ? 6 : n <= 6 ? 5 : n <= 9 ? 4.4 : n <= 12 ? 3.6 : n <= 16 ? 3 : 2.4);
