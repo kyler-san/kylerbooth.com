@@ -35,8 +35,7 @@
   .stand .out{color:var(--haze)}
   .stand .out .nm{font-weight:700}
 
-  .rsvp h2{display:flex;justify-content:center;align-items:center;gap:12px}
-  .plus{appearance:none;border:0;background:var(--sun);color:var(--night);width:44px;height:44px;border-radius:50%;font:900 30px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px}
+  .plus{appearance:none;border:0;background:var(--sun);color:var(--night);width:44px;height:44px;border-radius:50%;font:900 30px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px;margin-top:14px}
   .rsvp .in{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .rv{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);border-radius:999px;padding:10px 15px;font:700 18px var(--sans);cursor:pointer}
   .rv.on{background:var(--sun);border-color:var(--sun);color:var(--night)}
@@ -48,16 +47,8 @@
   .deal div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}
   .deal .k{color:var(--haze);font-size:15px;text-transform:uppercase;letter-spacing:.06em}
   .deal b{font-weight:900}
+  .deal div span:last-child{text-wrap:balance}
 
-  .sets{border-top:1px solid var(--line)}
-  .sets div{display:grid;grid-template-columns:5.4em 4.6em 8.4em;justify-content:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
-  .sets .tm{color:var(--haze)}
-  .sets .lv{color:var(--haze);font-size:16px}
-  .sets .bb{font-weight:900;font-size:21px}
-  .sets .brk .bb{color:var(--teal);font-weight:700}
-  .sets .now{background:linear-gradient(90deg,transparent,rgba(255,154,60,.18),transparent)}
-  .sets .now .bb{color:var(--sun)}
-  .sets .past{opacity:.45}
   .foot{margin-top:44px;color:var(--haze);font-size:16px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
 </style>
 </head>
@@ -72,18 +63,13 @@
   <section id="live" hidden></section>
 
   <section class="rsvp">
-    <h2>RSVP <button class="plus" id="rv-add" aria-label="Add your name">+</button></h2>    <div id="rsvp">Loading who's in…</div>
+    <h2>RSVP</h2>
+    <div id="rsvp">Loading who's in…</div>
   </section>
 
   <section>
     <h2>Structure</h2>
     <div class="deal" id="deal"></div>
-  </section>
-
-  <section>
-    <h2>Set times</h2>
-    <p class="sub" id="setsub">Blind levels and when they're projected to start.</p>
-    <div class="sets" id="sets"></div>
   </section>
 
   <footer class="foot"><a href="/poker/">Poker leaderboard</a><a href="/wsop/tv/">TV board</a></footer>
@@ -106,17 +92,19 @@ function drawRsvp(msg) {
     : `<button class="rv on" data-n="${esc(n)}" title="Tap to drop out">${esc(n)}</button>`;
   $("#rsvp").innerHTML = `<div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players in") : "Loading who's in…"}</div>
     <div class="in">${ins.map(chip).join("")}</div>
+    <button class="plus" id="rv-add" aria-label="Add your name">+</button>
     <div class="msg" role="status">${msg || ""}</div>`;
+  $("#rv-add").onclick = addName;
   document.querySelectorAll("#rsvp [data-n]").forEach((b) => (b.onclick = () => {
     const n = b.dataset.n; if (confirm(`Take ${n} off the list?`)) setRsvp(n, "out");
   }));
 }
-$("#rv-add").onclick = () => {
+function addName() {
   const n = clean(prompt("Your name (first name and last initial):")); if (!n) return;
   const hit = W.billing(responses, ALWAYS).find((r) => key(r) === key(n));
   if (hit) return drawRsvp(`${hit} is already in.`);
   setRsvp(n, "in");
-};
+}
 async function setRsvp(n, status) {
   drawRsvp("Saving…");
   try {
@@ -131,28 +119,31 @@ async function loadRsvps() {
   loaded = true; drawRsvp();
 }
 
-/* ---------- deal + set times ---------- */
+/* ---------- structure ---------- */
+// Plain-language blinds and breaks instead of the full schedule.
+function blindRows() {
+  const L = W.levels(S), lm = W.levelMins(S);
+  const rows = [["Blinds", lm.first === lm.later ? `Up every <b>${lm.first} minutes</b>` : `Up every <b>${lm.first} minutes</b> to start, then every <b>${lm.later}</b>`]];
+  const br = L.map((x, i) => (x.type === "break" ? i : -1)).filter((i) => i > -1);
+  if (!br.length) return rows;
+  const gaps = br.map((b, j) => L.slice(j ? br[j - 1] + 1 : 0, b).filter((x) => x.type === "level").length);
+  const mins = br.map((b) => L[b].min);
+  const every = gaps.every((g) => g === gaps[0]) ? `Every <b>${gaps[0]} levels</b>, ` : "";
+  const len = mins.every((m) => m === mins[0]) ? `${mins[0]} minutes each` : `${mins[0]} minutes the first time, then ${mins[1]}`;
+  rows.push(["Breaks", every + len]);
+  return rows;
+}
 function drawDeal() {
   const pool = W.pool(S), field = pool.entries || W.billing(responses, ALWAYS).length;
-  const pcts = W.payouts(S, field).map((p) => p.pct + "%").join(" / "), lm = W.levelMins(S);
+  const pcts = W.payouts(S, field).map((p) => p.pct + "%").join(" / ");
   const rows = [
     ["Buy-in", `<b>${W.money(S.buyin)}</b>`],
     ["Rebuys", `<b>${W.money(S.rebuyCost)}</b>`],
-    ["Levels", lm.first === lm.later ? `<b>${lm.first} minutes</b> each, with breaks` : `<b>${lm.first} minutes</b> to start, then ${lm.later}, with breaks`],
+    ...blindRows(),
     ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Last wook standing takes the pot.</b>`],
   ];
   if (pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
-}
-function drawSets() {
-  const now = W.now(), { k, times } = W.setTimes(S, now), end = W.localDate("2026-12-19T02:00").getTime();
-  $("#setsub").textContent = S.started ? "Blind levels. Times shift if the clock pauses." : "Blind levels and when they're projected to start.";
-  $("#sets").innerHTML = k.L.map((L, i) => {
-    if (!S.started && times[i] > end) return "";
-    const cls = [L.type === "break" ? "brk" : "", S.started && i === k.idx ? "now" : "", S.started && i < k.idx ? "past" : ""].join(" ");
-    return `<div class="${cls}"><span class="tm tnum">${W.timeText(times[i])}</span><span class="lv">${L.type === "break" ? "" : "Level " + L.n}</span>
-      <span class="bb tnum">${L.type === "break" ? L.min + "-minute break" : W.blinds(L)}</span></div>`;
-  }).join("");
 }
 
 /* ---------- live ---------- */
@@ -179,7 +170,7 @@ function drawLive() {
 
 async function loadState() {
   try { S = W.merge(await W.getState()); } catch (e) {}
-  drawLive(); drawDeal(); drawSets();
+  drawLive(); drawDeal();
 }
 setInterval(() => {
   if (!S.started) return;
@@ -188,7 +179,7 @@ setInterval(() => {
 setInterval(() => (S.started ? loadState() : null), 8000);
 setInterval(loadState, 60000);
 setInterval(loadRsvps, 45000);
-drawRsvp(); drawDeal(); drawSets(); loadRsvps(); loadState();
+drawRsvp(); drawDeal(); loadRsvps(); loadState();
 </script>
 </body>
 </html>
