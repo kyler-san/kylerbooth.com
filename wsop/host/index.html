@@ -186,6 +186,12 @@ const startClock = () => {
   if (first) { S.started = true; S.seq++; S.feed = { id: S.seq, at: W.now(), type: "start" }; S.rev++; persist(); draw(); }
 };
 const pauseClock = () => clockSet((c) => { c.running = false; });
+// Deal: take the seats off the TV and get play going (starts the game, or restarts a paused clock).
+const deal = () => {
+  if (!S.seating) return startClock();
+  act(() => { S.seating = false; });
+  if (!W.clock(S, W.now()).running) startClock();
+};
 const stepLevel = (d) => clockSet((c, k) => {
   c.idx = Math.min(Math.max(0, k.idx + d), k.L.length - 1); c.left = k.dur(c.idx);
   if (k.L[c.idx].type === "break") c.running = false; // landing on a break stops the clock, same as reaching it
@@ -227,6 +233,7 @@ function drawSeats() {
     a.forEach((p, i) => { p.table = (i % T) + 1; p.seat = Math.floor(i / T) + 1; });
     // Starting blinds at each table: a random seat posts the small blind, the next seat clockwise the big blind.
     // The button is the seat just before the small blind.
+    S.seating = true; // seats stay on the TV until Deal
     S.blindSeats = {};
     for (let t = 1; t <= T; t++) {
       const at = a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat);
@@ -280,7 +287,7 @@ function seatLabels() {
   return out;
 }
 function seatsHtml() {
-  const seated = S.players.filter((p) => p.table);
+  const seated = W.alive(S).filter((p) => p.table); // busted players leave the map
   if (!seated.length) return "";
   const lab = seatLabels(), T = [...new Set(seated.map((p) => p.table))].sort();
   // With designated dealers, each table's top-center seat is the dealer's; seat 1 is on the dealer's left.
@@ -315,7 +322,7 @@ function draw() {
   <div class="box ctl">
     <div class="now"><div class="lv">${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}<span class="tnum">${k.cur.type === "break" ? "Next " + (k.next ? W.blinds(k.next) : "") : W.blinds(k.cur)}</span></div>
       <div class="t tnum ${k.running ? "" : "paused"}" id="clk">${k.onBreak ? "On break" : W.clockText(k.left)}</div></div>
-    <div class="grid2"><button class="btn go big" id="start" ${k.running ? "disabled" : ""}>${k.onBreak ? "Start next level" : "Start"}</button><button class="btn big" id="pause" ${k.running ? "" : "disabled"}>Pause</button></div>
+    <div class="grid2"><button class="btn go big" id="start" ${k.running && !S.seating ? "disabled" : ""}>${S.seating ? "Deal" : k.onBreak ? "Start next level" : "Start"}</button><button class="btn big" id="pause" ${k.running ? "" : "disabled"}>Pause</button></div>
     <div class="grid4">${[["m5", "−5 min"], ["m1", "−1 min"], ["p1", "+1 min"], ["p5", "+5 min"]].map(([id, t]) => `<button class="btn" id="${id}" ${k.onBreak ? "disabled" : ""}>${t}</button>`).join("")}</div>
     <div class="grid2"><button class="btn" id="prev">◀ Level</button><button class="btn" id="next">Level ▶</button></div>
     ${S.started ? `<button class="btn wide" id="screen" style="margin-top:8px">${S.saver ? "Show the live board on the TV" : "Send the TV to the screensaver"}</button>` : ""}
@@ -353,8 +360,8 @@ function draw() {
     <div class="set seatset"><label for="s-tables">Tables</label><input class="t tnum" id="s-tables" data-set="tables" inputmode="numeric" value="${S.tables}">
       <label for="s-dealers">Designated dealers</label><button class="btn tog${S.dealers ? " on" : ""}" id="s-dealers" aria-pressed="${!!S.dealers}">${S.dealers ? "Yes" : "No"}</button></div>
     ${seatsHtml()}
-    <div class="row"><span class="muted" style="flex:1">Randomly seat everyone still in at ${S.tables} table${S.tables > 1 ? "s" : ""}${S.dealers ? ", with a dealer's seat at each" : ""}. Shows on the TV.</span>
-      <button class="btn cool" id="seats" ${alive.length ? "" : "disabled"}>Shuffle</button></div></div>
+    <div class="row"><span class="muted" style="flex:1">${S.seating ? "Seats are up on the TV until you hit Deal." : `Randomly seat everyone still in at ${S.tables} table${S.tables > 1 ? "s" : ""}${S.dealers ? ", with a dealer's seat at each" : ""}. Stays on the TV until you hit Deal.`}</span>
+      <button class="btn cool" id="seats" ${alive.length ? "" : "disabled"}>Shuffle</button>${S.seating ? `<button class="btn go" id="deal2">Deal</button>` : ""}</div></div>
 
   <details class="dd"><summary>Starting stack</summary><div class="box"><div class="muted" style="margin-bottom:10px">How many of each chip you own in total. Stacks are made for ${plan.n} (${S.players.length} players + extra for rebuys).</div>
     <div class="stk">${plan.chips.map((c) => `<span class="pc" style="--c:${c.c};--e:${c.e}"></span><span class="cl"><b>${c.name}</b> ${W.num(c.v)}</span>
@@ -385,7 +392,7 @@ function draw() {
 
 function bind(k, alive) {
   const on = (id, fn) => { const el = $("#" + id); if (el) el.onclick = fn; };
-  on("start", startClock); on("pause", pauseClock);
+  on("start", deal); on("deal2", deal); on("pause", pauseClock);
   on("prev", () => stepLevel(-1)); on("next", () => stepLevel(1));
   on("m5", () => nudge(-300000)); on("m1", () => nudge(-60000)); on("p1", () => nudge(60000)); on("p5", () => nudge(300000));
   on("addnew", () => addPlayer($("#newname").value)); on("seats", drawSeats);
