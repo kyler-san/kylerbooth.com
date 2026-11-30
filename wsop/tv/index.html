@@ -82,6 +82,7 @@
   .tables h3{margin:0 0 1vh;font-weight:900;font-size:2.6vw;color:var(--sun)}
   .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
   .tables div div span{color:var(--haze);display:inline-block;width:2.2em;font-weight:500}
+  .tables div div.dl{color:var(--sun)} .tables div div.dl span{color:var(--sun);font-weight:900}
 
   /* champion */
   .champ{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -331,7 +332,7 @@ function onLevel(k) {
 function tablesHtml() {
   const a = W.alive(S).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
   if (!T.length) return "";
-  return `<div class="tables">${T.map((t) => `<div><h3>Table ${t}</h3>${a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat)
+  return `<div class="tables">${T.map((t) => `<div><h3>Table ${t}</h3>${S.dealers ? `<div class="dl"><span>D</span>Dealer</div>` : ""}${a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat)
     .map((p) => `<div><span>${p.seat}</span>${esc(p.name)}</div>`).join("")}</div>`).join("")}</div>`;
 }
 function headHtml(pool, pays) {

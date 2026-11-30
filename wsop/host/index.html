@@ -35,8 +35,13 @@
   .row{display:flex;gap:8px;margin-top:10px;align-items:center}
   input.t,textarea.t{flex:1;min-width:0;background:rgba(0,0,0,.25);color:var(--cream);border:1px solid var(--line);border-radius:12px;padding:11px;font:500 17px var(--sans)}
   textarea.t{width:100%;min-height:220px;line-height:1.4}
-  .pl{display:grid;grid-template-columns:1fr 82px 74px;gap:8px;align-items:center;padding:10px 12px}
-  .pl.out{background:rgba(43,23,92,.45);grid-template-columns:1fr auto}
+  .pl{display:grid;grid-template-columns:1fr 76px 68px 40px;gap:8px;align-items:center;padding:10px 12px}
+  .pl.out{background:rgba(43,23,92,.45);grid-template-columns:1fr auto 40px}
+  .pl .btn.x{padding:10px 0;background:transparent;border:1px solid var(--line);color:var(--haze);font-size:16px}
+  .seatset{margin-bottom:12px}
+  .tog.on{background:var(--sun);border-color:var(--sun);color:var(--night)}
+  .seat.dealer{background:var(--sun);color:var(--night)}
+  .mini{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--cream);border-radius:999px;padding:3px 10px;margin-left:4px;font:700 14px var(--sans);cursor:pointer;vertical-align:1px}
   .pl.out .nm{color:var(--haze);font-weight:700}
   .pl.out .btn{min-height:38px;padding:6px 10px;font-size:15px;color:var(--haze)}
   .now{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
@@ -138,7 +143,10 @@ const find = (n) => S.players.find((p) => p.name.toLowerCase() === n.toLowerCase
 function addPlayer(name) {
   name = String(name || "").replace(/[<>"&]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
   if (!name) return; if (find(name)) return status(name + " is already registered");
-  act(() => S.players.push({ name, rebuys: 0, chips: null, table: null, seat: null }));
+  act(() => {
+    S.players.push({ name, rebuys: 0, chips: null, table: null, seat: null });
+    S.skip = (S.skip || []).filter((n) => n.toLowerCase() !== name.toLowerCase()); // added back by hand after a ✕
+  });
 }
 // Before the game, the player list follows the RSVPs: new RSVPs are added, dropped RSVPs are removed.
 // Walk-ins added by hand stay, and anyone removed with ✕ isn't re-added.
@@ -239,7 +247,7 @@ function stackHtml(plan) {
   if (top.have && !top.each) why.push(`${top.name}s stay in the bank for color-ups and rebuys`);
   if (plan.colorUp) {
     const t = W.setTimes(S, W.now()).times[plan.colorUp.idx];
-    why.push(`Color up the ${plan.colorUp.small.name.toLowerCase()}s at break ${plan.colorUp.num}${S.started ? "" : " (around " + W.timeText(t).replace(":00", "") + ")"}: after that every blind is a multiple of ${W.num(plan.colorUp.next.v)}`);
+    why.push(`Color up the ${plan.colorUp.small.name.toLowerCase()}s when the blinds hit ${W.blinds(plan.colorUp.at)}${S.started ? "" : " (around " + W.timeText(t).replace(":00", "") + ")"}: from there every blind is a multiple of ${W.num(plan.colorUp.next.v)}`);
   }
   const bank = plan.bank.filter((c) => c.left > 0);
   return `<div class="ss"><span class="muted">Starting stack</span><b class="tnum">${W.num(plan.total)}</b></div>
@@ -262,12 +270,13 @@ function seatsHtml() {
   const seated = S.players.filter((p) => p.table);
   if (!seated.length) return "";
   const lab = seatLabels(), T = [...new Set(seated.map((p) => p.table))].sort();
+  // With designated dealers, each table's top-center seat is the dealer's; seat 1 is on the dealer's left.
+  const d = S.dealers ? 1 : 0;
   return `<div class="tbls">${T.map((t) => {
-    const at = seated.filter((p) => p.table === t).sort((a, b) => a.seat - b.seat), n = Math.max(at.length, 2);
-    return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${at.map((p, i) => {
-      const a = (-90 + (i * 360) / n) * Math.PI / 180, x = 50 + 47 * Math.cos(a), y = 50 + 44 * Math.sin(a);
-      return `<span class="seat ${S.out.includes(p.name) ? "gone" : ""}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" title="Seat ${p.seat}: ${esc(p.name)}">${esc(lab[p.name])}</span>`;
-    }).join("")}</div></div>`;
+    const at = seated.filter((p) => p.table === t).sort((a, b) => a.seat - b.seat), n = Math.max(at.length + d, 2);
+    const pos = (i) => { const a = (-90 + (i * 360) / n) * Math.PI / 180; return `left:${(50 + 47 * Math.cos(a)).toFixed(1)}%;top:${(50 + 44 * Math.sin(a)).toFixed(1)}%`; };
+    return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${d ? `<span class="seat dealer" style="${pos(0)}" title="Dealer">D</span>` : ""}${at.map((p, i) =>
+      `<span class="seat ${S.out.includes(p.name) ? "gone" : ""}" style="${pos(i + d)}" title="Seat ${p.seat}: ${esc(p.name)}">${esc(lab[p.name])}</span>`).join("")}</div></div>`;
   }).join("")}</div>`;
 }
 
@@ -302,12 +311,15 @@ function draw() {
   <div class="box"><div class="row" style="margin-top:0"><input class="t" id="newname" placeholder="Add a walk-in" maxlength="30"><button class="btn go" id="addnew">Add</button></div>
     <div class="muted" style="margin-top:8px">Everyone who RSVPs is added automatically.</div></div>`;
 
+  // Rebuy count with a small "−1" to take one back.
+  const rbMeta = (p, i) => (p.rebuys ? `${p.rebuys} rebuy${p.rebuys > 1 ? "s" : ""} <button class="mini" data-unrebuy="${i}" aria-label="Take back one of ${esc(p.name)}'s rebuys">−1</button>` : "");
+  const rm = (p, i) => `<button class="btn x" data-rm="${i}" aria-label="Remove ${esc(p.name)} from the tournament">✕</button>`;
   alive.slice().sort((x, y) => x.name.localeCompare(y.name)).forEach((p) => {
     const i = S.players.indexOf(p);
-    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", p.rebuys ? p.rebuys + (p.rebuys > 1 ? " rebuys" : " rebuy") : ""].filter(Boolean).join(", ");
+    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", rbMeta(p, i)].filter(Boolean).join(", ");
     h += `<div class="box pl"><div><div class="nm">${esc(p.name)}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>
-      <button class="btn cool" data-rebuy="${i}" ${S.started && k.rebuysOpen ? "" : "disabled"}>Rebuy</button>
-      <button class="btn hot" data-bust="${i}" ${S.started ? "" : "disabled"}>Bust</button>`;
+      <button class="btn cool" data-rebuy="${i}" ${S.started ? "" : "disabled"}>Rebuy</button>
+      <button class="btn hot" data-bust="${i}" ${S.started ? "" : "disabled"}>Bust</button>${rm(p, i)}`;
     if (ui.open === i) {
       h += `<div class="pick"><div class="q">${esc(p.name)} busted.${k.rebuysOpen ? " Rebuys are open." : ""}</div>
         <div class="grid2" style="margin:0">${k.rebuysOpen ? `<button class="btn cool" id="b-rebuy">Rebuy ${W.money(S.rebuyCost)}</button>` : `<button class="btn" id="b-cancel">Cancel</button>`}
@@ -316,12 +328,16 @@ function draw() {
     h += `</div>`;
   });
   gone.forEach((p) => {
-    h += `<div class="box pl out"><div><div class="nm">${esc(p.name)}</div><div class="meta">Out in ${W.ord(W.place(S, p.name))}${p.rebuys ? `, ${p.rebuys} rebuy${p.rebuys > 1 ? "s" : ""}` : ""}</div></div>
-      <button class="btn" data-revive="${esc(p.name)}">Bring back</button></div>`;
+    const i = S.players.indexOf(p);
+    h += `<div class="box pl out"><div><div class="nm">${esc(p.name)}</div><div class="meta">Out in ${W.ord(W.place(S, p.name))}${p.rebuys ? ", " + rbMeta(p, i) : ""}</div></div>
+      <button class="btn" data-revive="${esc(p.name)}">Bring back</button>${rm(p, i)}</div>`;
   });
 
-  h += `<h2>Seats</h2><div class="box">${seatsHtml()}
-    <div class="row" style="margin-top:0"><span class="muted" style="flex:1">Randomly seat everyone still in at ${S.tables} table${S.tables > 1 ? "s" : ""}. Shows on the TV.</span>
+  h += `<h2>Seats</h2><div class="box">
+    <div class="set seatset"><label for="s-tables">Tables</label><input class="t tnum" id="s-tables" data-set="tables" inputmode="numeric" value="${S.tables}">
+      <label for="s-dealers">Designated dealers</label><button class="btn tog${S.dealers ? " on" : ""}" id="s-dealers" aria-pressed="${!!S.dealers}">${S.dealers ? "Yes" : "No"}</button></div>
+    ${seatsHtml()}
+    <div class="row"><span class="muted" style="flex:1">Randomly seat everyone still in at ${S.tables} table${S.tables > 1 ? "s" : ""}${S.dealers ? ", with a dealer's seat at each" : ""}. Shows on the TV.</span>
       <button class="btn cool" id="seats" ${alive.length ? "" : "disabled"}>Shuffle</button></div></div>
 
   <details class="dd"><summary>Starting stack</summary><div class="box"><div class="muted" style="margin-bottom:10px">How many of each chip you own in total. Stacks are made for ${plan.n} (${S.players.length} players + extra for rebuys).</div>
@@ -336,13 +352,12 @@ function draw() {
     <label for="s-thru">Rebuys through level (0 = all night)</label><input class="t tnum" id="s-thru" data-set="rebuyThru" inputmode="numeric" value="${S.rebuyThru}">
     <label for="s-min">Minutes per level</label><input class="t tnum" id="s-min" data-set="levelMin" inputmode="numeric" value="${S.levelMin}">
     <label for="s-cut">Rake $</label><input class="t tnum" id="s-cut" data-set="houseCut" inputmode="decimal" value="${S.houseCut || 0}">
-    <label for="s-tables">Tables</label><input class="t tnum" id="s-tables" data-set="tables" inputmode="numeric" value="${S.tables}">
     <label for="s-pay">Payout % (blank = winner take all, 2nd gets money back)</label><input class="t tnum" id="s-pay" data-setstr="payoutPct" placeholder="50/30/20" value="${esc(S.payoutPct || "")}">
   </div>
   <button class="btn hot wide" id="reset">Reset the tournament</button></details>
 
   <details class="dd"><summary>Blinds</summary>
-  <div class="box"><label class="muted" for="s-levels">One level per line: small/big, optional /ante, optional minutes. "break" adds a break: the clock stops there until you hit Start.</label>
+  <div class="box"><label class="muted" for="s-levels">One level per line: small/big, optional /ante, optional minutes. No breaks in here: pause the clock when you take one.</label>
     <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
     <div class="row"><button class="btn" id="lv-reset">Use default levels</button><button class="btn go" id="lv-save">Save levels</button></div></div></details>`;
 
@@ -359,17 +374,37 @@ function bind(k, alive) {
   on("m5", () => nudge(-300000)); on("m1", () => nudge(-60000)); on("p1", () => nudge(60000)); on("p5", () => nudge(300000));
   on("addnew", () => addPlayer($("#newname").value)); on("seats", drawSeats);
   on("screen", () => act(() => { S.saver = !S.saver; }));
+  on("s-dealers", () => act(() => { S.dealers = !S.dealers; }));
   const nn = $("#newname"); if (nn) nn.onkeydown = (e) => { if (e.key === "Enter") addPlayer(e.target.value); };
-  // Rebuys are checked against the clock at the moment of the tap, so a stale screen can't sneak one in after they close.
-  const rebuyOk = () => { if (W.clock(S, W.now()).rebuysOpen) return true; status("Rebuys are closed"); draw(); return false; };
+  // Rebuy always works, even after rebuys close on the TV: the host decides.
   document.querySelectorAll("[data-rebuy]").forEach((b) => (b.onclick = () => {
-    if (!rebuyOk()) return;
     const p = S.players[+b.dataset.rebuy]; act(() => { p.rebuys = (p.rebuys || 0) + 1; }, { type: "rebuy", victim: p.name });
+  }));
+  document.querySelectorAll("[data-unrebuy]").forEach((b) => (b.onclick = () => {
+    const p = S.players[+b.dataset.unrebuy]; if (!p || !p.rebuys) return;
+    act(() => {
+      p.rebuys -= 1;
+      for (let j = S.ko.length - 1; j >= 0; j--) if (S.ko[j].victim === p.name && S.ko[j].rebuy) { S.ko.splice(j, 1); break; }
+    });
+    status(`Took back one of ${p.name}'s rebuys`);
+  }));
+  // ✕ takes someone out of the tournament entirely (asks first). An RSVP removed this way isn't re-added.
+  document.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => {
+    const p = S.players[+b.dataset.rm]; if (!p) return;
+    if (!confirm(`Remove ${p.name} from the tournament? Their buy-in and rebuys come out of the prize pool.`)) return;
+    act(() => {
+      S.players = S.players.filter((x) => x !== p);
+      S.out = S.out.filter((n) => n !== p.name);
+      S.ko = S.ko.filter((x) => x.victim !== p.name && x.by !== p.name);
+      S.auto = (S.auto || []).filter((n) => n !== p.name);
+      S.skip = [...(S.skip || []), p.name];
+    });
+    status(`${p.name} removed`);
   }));
   document.querySelectorAll("[data-bust]").forEach((b) => (b.onclick = () => {
     bust(S.players[+b.dataset.bust].name, null, false); // straight out, no follow-up question (Undo or Bring back fixes a mistake)
   }));
-  on("b-rebuy", () => { if (rebuyOk()) bust(S.players[ui.open].name, null, true); });
+  on("b-rebuy", () => bust(S.players[ui.open].name, null, true));
   on("b-out", () => bust(S.players[ui.open].name, null, false));
   on("b-cancel", () => { ui = { open: null }; draw(); });
   document.querySelectorAll("[data-revive]").forEach((b) => (b.onclick = () => revive(b.dataset.revive)));
@@ -379,7 +414,8 @@ function bind(k, alive) {
   }));
   const rbs = $("#rbs"); if (rbs) rbs.onchange = () => act(() => { S.rebuyStacks = Math.max(0, Math.floor(Number(rbs.value) || 0)); applyChips(); });
   document.querySelectorAll("[data-set]").forEach((el) => (el.onchange = () => {
-    const v = Number(el.value); if (!(v >= 0)) return status("That needs to be a number");
+    let v = Number(el.value); if (!(v >= 0)) return status("That needs to be a number");
+    if (el.dataset.set === "tables") v = Math.min(4, Math.max(1, Math.round(v)));
     act(() => { S[el.dataset.set] = v; });
   }));
   document.querySelectorAll("[data-setstr]").forEach((el) => (el.onchange = () => act(() => { S[el.dataset.setstr] = el.value.trim(); })));
@@ -392,7 +428,7 @@ function bind(k, alive) {
   on("reset", () => {
     if (!confirm("Reset the tournament? Players, busts and the clock clear. Settings stay. Undo can bring it back.")) return;
     act(() => {
-      const keep = ["buyin", "rebuyCost", "stack", "rebuyStack", "levelMin", "rebuyThru", "houseCut", "payoutPct", "tables", "levelsText", "chipInv", "rebuyStacks", "seq", "rev"];
+      const keep = ["buyin", "rebuyCost", "stack", "rebuyStack", "levelMin", "rebuyThru", "houseCut", "payoutPct", "tables", "dealers", "levelsText", "chipInv", "rebuyStacks", "seq", "rev"];
       const f = W.fresh(); keep.forEach((x) => (f[x] = S[x])); Object.keys(S).forEach((x) => delete S[x]); Object.assign(S, f);
     });
     syncRsvps();
