@@ -83,11 +83,29 @@
   .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
   .tables div div span{color:var(--haze);display:inline-block;width:2.2em;font-weight:500}
   .seatscr .wordmark{font-size:4.2vw} .seatscr .wordmark span{transform-origin:50% 50%}
-  .seatscr .fy{font-family:var(--wordmark);font-size:5.4vw;line-height:1.15;margin:1.5vh 0 1vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
-  .seatscr .tables{gap:7vw}
-  .seatscr .tables h3{font-size:3.4vw}
-  .seatscr .tables div div{font-size:3.2vw}
-  .seatscr.many .tables{gap:4vw} .seatscr.many .tables h3{font-size:2.6vw} .seatscr.many .tables div div{font-size:2.3vw}
+  .seatscr .fy{font-family:var(--wordmark);font-size:4.4vw;line-height:1.15;margin:1vh 0 1.5vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  /* seat chart: tall felt ovals, seat chips on the rail, names outside */
+  .tmap{display:flex;justify-content:center;gap:2vw;margin-top:1vh}
+  .tmap .tb{width:42vw;display:flex;flex-direction:column;align-items:center;padding-bottom:7vh}
+  .tmap h3{margin:0 0 5.2vw;font-weight:900;font-size:2.6vw;color:var(--sun);line-height:1}
+  .tmap .ov{position:relative;width:17.5vh;height:42vh;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#1f7a4a,#0f4a2c);
+    border:.45vw solid #5a2f1a;box-shadow:inset 0 0 2vw rgba(0,0,0,.55),0 1vh 3vh rgba(0,0,0,.45)}
+  .tmap .sp{position:absolute;width:0;height:0}
+  .tmap .sp b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:3.2vw;height:3.2vw;border-radius:50%;background:var(--cream);color:var(--night);
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6vw;box-shadow:0 .3vh 0 rgba(0,0,0,.35)}
+  .tmap .sp.dl b{background:var(--sun)} .tmap .sp.sb b{box-shadow:0 0 0 .3vw var(--teal)} .tmap .sp.bb b{box-shadow:0 0 0 .3vw var(--pink)}
+  .tmap .sp span{position:absolute;display:flex;flex-direction:column;gap:.4vh;white-space:nowrap;font-weight:700;font-size:2.2vw;line-height:1;text-transform:uppercase}
+  .tmap .sp span i{font-style:normal}
+  .tmap .sp.rt span{left:2.4vw;top:0;transform:translateY(-50%);align-items:flex-start}
+  .tmap .sp.lt span{right:2.4vw;top:0;transform:translateY(-50%);align-items:flex-end}
+  .tmap .sp.top span{bottom:2.3vw;left:0;transform:translateX(-50%);align-items:center}
+  .tmap .sp.bot span{top:2.3vw;left:0;transform:translateX(-50%);align-items:center}
+  .tmap .sp.dl span{color:var(--sun);font-weight:900}
+  .tmap em{font-style:normal;font-size:1vw;font-weight:900;padding:.25em .7em;border-radius:999px;background:var(--teal);color:var(--night);letter-spacing:.05em}
+  .tmap em.bb{background:var(--pink)}
+  .tmap.n3 .tb,.tmap.n4 .tb{width:23vw} .tmap.n3 .ov,.tmap.n4 .ov{width:15vh;height:36vh}
+  .tmap.n3 .sp span,.tmap.n4 .sp span{font-size:1.4vw} .tmap.n3 .sp b,.tmap.n4 .sp b{width:2.4vw;height:2.4vw;font-size:1.2vw}
+  .tmap.n3 .rt span,.tmap.n4 .rt span{left:1.8vw} .tmap.n3 .lt span,.tmap.n4 .lt span{right:1.8vw}
   .tables em{font-style:normal;font-size:.5em;font-weight:900;margin-left:.7em;padding:.2em .6em;border-radius:999px;background:var(--teal);color:var(--night);vertical-align:.35em;letter-spacing:.04em}
   .tables em.bb{background:var(--pink)}
   .tables div div.dl{color:var(--sun)} .tables div div.dl span{color:var(--sun);font-weight:900}
@@ -336,7 +354,7 @@ function onLevel(k) {
 }
 
 /* ---------- views ---------- */
-const tablesHtml = () => W.seatList(S);
+const tablesHtml = () => W.seatMap(S);
 // After a Shuffle the seats stay on the TV until the host hits Deal. Busted players drop off as they bust.
 function seatScreenHtml() {
   const T = new Set(W.alive(S).filter((p) => p.table).map((p) => p.table)).size;
