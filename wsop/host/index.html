@@ -11,7 +11,7 @@
   body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:17px}
   .wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
   .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 14px}
-  .top .wordmark{font-size:30px}
+  .top .wordmark{font-size:34px}
   .top nav{display:flex;gap:12px;font-weight:700;font-size:16px}
   h2{font-weight:900;font-size:24px;margin:22px 0 8px;letter-spacing:.01em}
   .box{background:var(--dusk);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
@@ -168,7 +168,7 @@ function drawSeats() {
 function draw() {
   const app = $("#app");
   if (!KEY) {
-    app.innerHTML = `<div class="top"><h1 class="wordmark">WSOP host</h1></div>
+    app.innerHTML = `<div class="top"><h1 class="wordmark one"><span>WSOP host</span></h1></div>
       <div class="box">Paste the host key to run the board. It's the same key Game Night uses, so you only do this once per phone.
         <div class="row"><input class="t" id="key" placeholder="Host key" autocomplete="off"><button class="btn go" id="ksave">Save key</button></div></div>`;
     $("#ksave").onclick = () => { const v = $("#key").value.trim(); if (/^[0-9a-f]{32}$/.test(v)) { KEY = v; W.store.set("poker-host-key", v); draw(); push(); } else status("That isn't the host key"); };
@@ -180,7 +180,7 @@ function draw() {
   const regNames = [...new Set([...rsvps, ...W.ROSTER])].filter((n) => !find(n)).sort((a, b) => a.localeCompare(b));
   const rsvpLeft = rsvps.filter((n) => !find(n)).length;
 
-  let h = `<div class="top"><h1 class="wordmark">WSOP host</h1><nav><a href="/wsop/tv/" target="_blank">TV board</a><a href="/wsop/">Public page</a></nav></div>
+  let h = `<div class="top"><h1 class="wordmark one"><span>WSOP host</span></h1><nav><a href="/wsop/tv/" target="_blank">TV board</a><a href="/wsop/">Public page</a></nav></div>
 
   <div class="box clock">
     <div class="lvl"><b>${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}</b>
