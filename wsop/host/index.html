@@ -42,8 +42,10 @@
   .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--cream);font-size:18px;cursor:pointer}
   .chk input{width:24px;height:24px;accent-color:var(--sun);margin:0}
   .seat.dealer{background:var(--sun);color:var(--night)}
-  .seat i{position:absolute;top:100%;left:50%;transform:translate(-50%,-4px);font:900 10px/1 var(--sans);font-style:normal;padding:2px 5px;border-radius:999px;background:var(--teal);color:var(--night);letter-spacing:.02em}
-  .seat.bb i{background:var(--pink)}
+  .seat i{position:absolute;top:100%;left:50%;transform:translate(-50%,-4px);display:flex;gap:2px;font-style:normal}
+  .seat i b{font:900 10px/1 var(--sans);padding:2px 5px;border-radius:999px;background:var(--teal);color:var(--night);letter-spacing:.02em}
+  .seat i b.bb{background:var(--pink)} .seat i b.d{background:var(--sun)}
+  .seat.btn{box-shadow:0 0 0 2px var(--sun),0 2px 0 rgba(0,0,0,.35)}
   .seat.sb{box-shadow:0 0 0 2px var(--teal),0 2px 0 rgba(0,0,0,.35)} .seat.bb{box-shadow:0 0 0 2px var(--pink),0 2px 0 rgba(0,0,0,.35)}
   .mini{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--cream);border-radius:999px;padding:3px 10px;margin-left:4px;font:700 14px var(--sans);cursor:pointer;vertical-align:1px}
   .pl.out .nm{color:var(--haze);font-weight:700}
@@ -243,7 +245,8 @@ function drawSeats() {
       const at = a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat);
       if (at.length < 2) continue;
       const r = Math.floor(Math.random() * at.length);
-      S.blindSeats[t] = { sb: at[r].name, bb: at[(r + 1) % at.length].name };
+      // the button sits just before the small blind (heads-up, the small blind has it)
+      S.blindSeats[t] = { sb: at[r].name, bb: at[(r + 1) % at.length].name, btn: at.length === 2 ? at[r].name : at[(r - 1 + at.length) % at.length].name };
     }
   }, { type: "seats" });
 }
@@ -320,8 +323,8 @@ function draw() {
   const rm = (p, i) => `<button class="btn x" data-rm="${i}" aria-label="Remove ${esc(p.name)} from the tournament">✕</button>`;
   alive.slice().sort((x, y) => x.name.localeCompare(y.name)).forEach((p) => {
     const i = S.players.indexOf(p);
-    const bl = W.blindOf(S, p.name);
-    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", bl ? (bl === "SB" ? "small blind" : "big blind") : "", rbMeta(p, i)].filter(Boolean).join(", ");
+    const bl = W.blindOf(S, p.name), bt = W.buttonOf(S, p.name);
+    const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", bt ? "dealer" : "", bl ? (bl === "SB" ? "small blind" : "big blind") : "", rbMeta(p, i)].filter(Boolean).join(", ");
     h += `<div class="box pl"><div><div class="nm">${esc(p.name)}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>
       <button class="btn cool" data-rebuy="${i}" ${S.started ? "" : "disabled"}>Rebuy</button>
       <button class="btn hot" data-bust="${i}" ${S.started ? "" : "disabled"}>Bust</button>${rm(p, i)}`;

@@ -180,6 +180,20 @@
     for (const b of Object.values(s.blindSeats || {})) { if (b.sb === name) return "SB"; if (b.bb === name) return "BB"; }
     return null;
   };
+  // Who has the dealer button at the start (no designated dealers): the seat just before the small blind.
+  // Heads-up, the button is the small blind. Seat charts drawn before this existed work it out from the small blind.
+  W.buttonOf = (s, name) => {
+    if (s.dealers) return false;
+    for (const [t, b] of Object.entries(s.blindSeats || {})) {
+      let btn = b.btn;
+      if (!btn) {
+        const at = s.players.filter((p) => String(p.table) === String(t)).sort((x, y) => x.seat - y.seat), i = at.findIndex((p) => p.name === b.sb);
+        if (i > -1) btn = at.length === 2 ? b.sb : at[(i - 1 + at.length) % at.length].name;
+      }
+      if (btn === name) return true;
+    }
+    return false;
+  };
 
   // Seat-chip labels: initials for two-word names, first two letters otherwise; three letters if two players would match.
   W.seatLabels = (s) => {
@@ -191,7 +205,7 @@
   };
   // The seat chart, shared by the TV and the host phone so both draw the same picture: each table a wide felt oval
   // with a chip per seat. A designated dealer sits top center; seat 1 is on the dealer's left and seats run clockwise.
-  // Starting blinds get a ring and an SB / BB tag. Busted players drop off.
+  // Starting blinds get a ring and an SB / BB tag; with no designated dealer, the button gets a D tag. Busted players drop off.
   // opts.first: chips show first names (the TV) instead of initials (the phone). Shared first names use the full name.
   W.seatMap = (s, opts) => {
     const a = W.alive(s).filter((p) => p.table), T = [...new Set(a.map((p) => p.table))].sort();
@@ -203,9 +217,10 @@
     return `<div class="tbls n${T.length}${opts && opts.first ? " named" : ""}">${T.map((t) => {
       const at = a.filter((p) => p.table === t).sort((x, y) => x.seat - y.seat), n = Math.max(at.length + d, 2);
       const pos = (i) => { const r = ((-90 + (i * 360) / n) * Math.PI) / 180; return `left:${(50 + 47 * Math.cos(r)).toFixed(1)}%;top:${(50 + 44 * Math.sin(r)).toFixed(1)}%`; };
-      return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${d ? `<span class="seat dealer" style="${pos(0)}" title="Dealer">D</span>` : ""}${at.map((p, i) => {
-        const bl = W.blindOf(s, p.name);
-        return `<span class="seat ${bl ? bl.toLowerCase() : ""}" style="${pos(i + d)}" title="Seat ${p.seat}: ${W.esc(p.name)}${bl ? ", " + bl : ""}">${W.esc(lab[p.name])}${bl ? `<i>${bl}</i>` : ""}</span>`;
+      return `<div class="tbl"><div class="lbl">Table ${t}</div><div class="felt">${d ? `<span class="seat dealer" style="${pos(0)}" title="Dealer">Dealer</span>` : ""}${at.map((p, i) => {
+        const bl = W.blindOf(s, p.name), bt = W.buttonOf(s, p.name);
+        const tags = (bt ? `<b class="d">D</b>` : "") + (bl ? `<b class="${bl.toLowerCase()}">${bl}</b>` : "");
+        return `<span class="seat ${bl ? bl.toLowerCase() : bt ? "btn" : ""}" style="${pos(i + d)}" title="Seat ${p.seat}: ${W.esc(p.name)}${bt ? ", dealer" : ""}${bl ? ", " + bl : ""}">${W.esc(lab[p.name])}${tags ? `<i>${tags}</i>` : ""}</span>`;
       }).join("")}</div></div>`;
     }).join("")}</div>`;
   };
