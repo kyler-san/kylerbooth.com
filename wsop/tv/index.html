@@ -37,11 +37,12 @@
   .bl .ante{font-size:2.2vw;color:var(--haze);font-weight:700}
   .nx{font-size:2.1vw;color:var(--haze);margin-top:1vh}
   .nx b{color:var(--cream)}
-  .facts{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
+  .facts{margin-top:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:2vw}
   .fact{border-top:.25vw solid var(--dusk-2);padding-top:1vh}
-  .fact b{display:block;font-weight:900;font-size:3.4vw;line-height:1}
-  .fact span{font-size:1.45vw;color:var(--haze)}
-  .fact b small{font-size:1.6vw;color:var(--haze);font-weight:700}
+  .fact b{display:block;font-weight:900;font-size:5.6vw;line-height:1}
+  .fact span{font-size:1.7vw;color:var(--haze)}
+  .fact b small{font-size:2.2vw;color:var(--haze);font-weight:700}
+  .fact .pays{justify-content:flex-start;font-size:1.8vw;margin-top:.6vh}
 
   .side{display:flex;flex-direction:column;min-height:0;background:rgba(43,23,92,.62);border:1px solid var(--line);border-radius:1.4vw;padding:1.6vh 1.6vw}
   .side h2{margin:0 0 .8vh;font-weight:900;font-size:2.2vw;display:flex;justify-content:space-between;align-items:baseline}
@@ -171,7 +172,7 @@ function onFeed(f) {
     splash(`<div class="k">Last wook standing</div><div class="n">${esc(f.name)}</div><div class="d">Takes home <b>${W.money(f.amt)}</b></div>`, 12000, true);
     sound("champ");
   } else if (f.type === "start") {
-    splash(`<div class="k">Shuffle up and deal</div><div class="n">${esc(W.blinds(W.clock(S, W.now()).cur))}</div><div class="d">Level 1 is on the clock</div>`, 5000, false);
+    splash(`<div class="k">Shuffle up and deal</div><div class="n">${esc(W.blinds(W.clock(S, W.now()).cur))}</div><div class="d">Level 1</div>`, 5000, false);
     sound("level");
   } else if (f.type === "seats") {
     splash(`<div class="k">Find your seat</div>${tablesHtml()}`, 20000, false);
@@ -193,9 +194,7 @@ function tablesHtml() {
     .map((p) => `<div><span>${p.seat}</span>${esc(p.name)}</div>`).join("")}</div>`).join("")}</div>`;
 }
 function headHtml(pool, pays) {
-  return `<div class="head"><h1 class="wordmark">Wook Series of Poker</h1>
-    <div class="pot"><div class="lbl">Prize pool</div><div class="amt tnum">${W.money(pool.net)}</div>
-    <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div></div>`;
+  return `<div class="head"><h1 class="wordmark">Wook Series of Poker</h1></div>`;
 }
 function preHtml(now) {
   const start = W.localDate(W.EVENT.start).getTime();
@@ -213,8 +212,7 @@ function preHtml(now) {
 }
 function liveHtml(now) {
   const k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), { alive, gone } = W.standings(S);
-  const avg = alive.length ? W.totalChips(S) / alive.length : 0, paid = pays.length;
-  const bb = k.cur.type === "level" ? k.cur.bb : (k.next ? k.next.bb : 0);
+  const paid = pays.length;
   const rows = alive.map((p) => `<div class="lr"><span class="nm">${esc(p.name)}</span>
       <span class="rb">${p.rebuys ? (p.rebuys > 1 ? p.rebuys + " rebuys" : "1 rebuy") : ""}</span></div>`).join("");
   const goneShown = gone.slice(0, 5);
@@ -231,13 +229,13 @@ function liveHtml(now) {
       <div class="bl tnum">${k.cur.type === "break" ? "On break" : W.num(k.cur.sb) + " / " + W.num(k.cur.bb)}${k.cur.ante ? ` <span class="ante">ante ${W.num(k.cur.ante)}</span>` : ""}</div>
       <div class="nx">${k.next ? `Next <b class="tnum">${W.blinds(k.next)}</b>` : "Final level"}${k.toBreak != null && k.cur.type !== "break" ? `<br>Break in <b class="tnum" id="tobreak">${Math.ceil(k.toBreak / 60000)} min</b>` : ""}</div>
       <div class="facts">
+        <div class="fact"><b class="tnum">${W.money(pool.net)}</b><span>Prize pool</span>
+          <div class="pays tnum">${pays.map((p) => `<div class="${p.place === 1 ? "p1" : ""}">${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div></div>
         <div class="fact"><b class="tnum">${alive.length}<small> of ${pool.entries}</small></b><span>Players left</span></div>
-        <div class="fact"><b class="tnum">${W.short(Math.round(avg))}${bb ? `<small> ${Math.round(avg / bb)} BB</small>` : ""}</b><span>Average stack</span></div>
-        <div class="fact"><b class="tnum">${pool.rebuys}</b><span>Rebuys</span></div>
       </div>
     </div>
     <div class="side">
-      <h2>Still in <span>${alive.length} players</span></h2>
+      <h2>Still in</h2>
       <div class="lineup" style="--rows:${Math.max(8, alive.length)}">${rows}</div>
       ${goneShown.length ? `<div class="gone"><h3>Gone to the lot</h3>${goneShown.map((p) =>
         `<div class="gr"><b class="tnum">${W.ord(W.place(S, p.name))}</b><span class="nm">${esc(p.name)}</span></div>`
@@ -251,7 +249,7 @@ function champHtml() {
   return `<div class="champ"><div class="k">Last wook standing</div><div class="n">${esc(champ.name)}</div>
     <div class="a">${W.money(pays[0].amt)}</div>
     <div class="results tnum">${order.map((n, i) => `<div><b>${W.ord(i + 1)}</b>${esc(n)}${pays[i] ? ` <span class="muted">${W.money(pays[i].amt)}</span>` : ""}</div>`).join("")}</div>
-    <div class="muted" style="margin-top:2vh">${pool.entries} players, ${pool.rebuys} rebuys, ${W.money(pool.net)} prize pool</div></div>`;
+    <div class="muted" style="margin-top:2vh">${pool.entries} entries, ${pool.rebuys} rebuys, ${W.money(pool.net)} prize pool</div></div>`;
 }
 
 function render() {
@@ -302,7 +300,7 @@ function demoState() {
 if (new URLSearchParams(location.search).has("demo")) {
   S = demoState(); lastIdx = W.clock(S, W.now()).idx; render();
   const tag = $("#net"); tag.textContent = "Preview with sample data";
-  tag.style.cssText = "top:1vh;bottom:auto;left:50%;transform:translateX(-50%)";
+  tag.style.cssText = "top:2vh;bottom:auto;left:auto;right:2.6vw;font-size:1.4vw";
   setInterval(tick, 250);
 } else {
   pollRsvps().then(poll);

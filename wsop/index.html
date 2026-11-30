@@ -26,7 +26,7 @@
   .live .clk{font-weight:900;font-size:76px;line-height:.95;color:var(--sun)}
   .live .clk.paused{color:var(--haze)}
   .live .bl{font-weight:900;font-size:30px}
-  .live .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .live .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
   .live .facts b{display:block;font-weight:900;font-size:26px}
   .live .facts span{color:var(--haze);font-size:15px}
   .stand{margin-top:14px;border-top:1px solid var(--line)}
@@ -79,7 +79,7 @@
   </section>
 
   <section>
-    <h2>The deal</h2>
+    <h2>Structure</h2>
     <div class="deal" id="deal"></div>
   </section>
 
@@ -148,7 +148,7 @@ function drawDeal() {
     ["Levels", `<b>${S.levelMin} minutes</b> each, with breaks`],
     ["Payouts", S.payoutPct ? `<b>${pcts}</b>` : `<b>Winner takes all.</b> Second place gets their money back.`],
   ];
-  if (pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} players and ${pool.rebuys} rebuys`]);
+  if (pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
 }
 function drawSets() {
@@ -179,7 +179,7 @@ function drawLive() {
     <div class="row1"><span class="on">Live now</span><span>${k.cur.type === "break" ? "Break" : "Level " + k.cur.n}</span></div>
     <div class="clk tnum ${k.running ? "" : "paused"}" id="clk">${W.clockText(k.left)}</div>
     <div class="bl tnum">${W.blinds(k.cur)}</div>
-    <div class="facts"><div><b>${W.money(pool.net)}</b><span>Prize pool</span></div><div><b>${alive.length}/${pool.entries}</b><span>Still in</span></div><div><b>${pool.rebuys}</b><span>Rebuys</span></div></div>
+    <div class="facts"><div><b>${W.money(pool.net)}</b><span>Prize pool</span></div><div><b>${alive.length} of ${pool.entries}</b><span>Players left</span></div></div>
     <div class="stand">${alive.map((p) => `<div><span class="nm">${esc(p.name)}</span>${p.rebuys ? `<span class="out">${p.rebuys > 1 ? p.rebuys + " rebuys" : "1 rebuy"}</span>` : ""}</div>`).join("")}
       ${gone.map((p) => `<div class="out"><span class="nm">${esc(p.name)}</span><span>${W.ord(W.place(S, p.name))}</span></div>`).join("")}</div></div>`;
 }

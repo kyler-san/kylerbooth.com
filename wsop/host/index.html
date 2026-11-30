@@ -23,7 +23,7 @@
   .clock .bl{font-weight:900;font-size:30px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
   .sum div{background:var(--dusk);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
   .sum b{display:block;font-size:22px;font-weight:900}
   .sum span{font-size:13px;color:var(--haze)}
@@ -175,7 +175,7 @@ function draw() {
     return;
   }
   const now = W.now(), k = W.clock(S, now), pool = W.pool(S), pays = W.payouts(S), alive = W.alive(S);
-  const { gone } = W.standings(S), avg = alive.length ? W.totalChips(S) / alive.length : 0;
+  const { gone } = W.standings(S);
   lastIdx = k.idx;
   const regNames = [...new Set([...rsvps, ...W.ROSTER])].filter((n) => !find(n)).sort((a, b) => a.localeCompare(b));
   const rsvpLeft = rsvps.filter((n) => !find(n)).length;
@@ -195,8 +195,8 @@ function draw() {
     </div>
   </div>
 
-  <div class="sum"><div><b>${W.money(pool.net)}</b><span>Prize pool</span></div><div><b>${alive.length}/${pool.entries}</b><span>Left</span></div>
-    <div><b>${pool.rebuys}</b><span>Rebuys</span></div><div><b>${W.short(Math.round(avg))}</b><span>Avg stack</span></div></div>
+  <div class="sum"><div><b>${W.money(pool.net)}</b><span>Prize pool</span></div><div><b>${alive.length}/${pool.entries}</b><span>Players left</span></div>
+    <div><b>${pool.rebuys}</b><span>Rebuys</span></div></div>
   <div class="box pays">${pays.map((p) => `<div>${W.ord(p.place)} <span>${W.money(p.amt)}</span></div>`).join("")}</div>
 
   <h2>Register players</h2>
@@ -238,14 +238,14 @@ function draw() {
 
   <details ${S.started ? "" : "open"}><summary>Settings</summary><div class="box set">
     <label for="s-buyin">Buy-in $</label><input class="t tnum" id="s-buyin" data-set="buyin" inputmode="decimal" value="${S.buyin}">
-    <label for="s-stack">Starting chips</label><input class="t tnum" id="s-stack" data-set="stack" inputmode="numeric" value="${S.stack}">
+    <label for="s-stack">Starting stack</label><input class="t tnum" id="s-stack" data-set="stack" inputmode="numeric" value="${S.stack}">
     <label for="s-rc">Rebuy $</label><input class="t tnum" id="s-rc" data-set="rebuyCost" inputmode="decimal" value="${S.rebuyCost}">
-    <label for="s-rs">Rebuy chips</label><input class="t tnum" id="s-rs" data-set="rebuyStack" inputmode="numeric" value="${S.rebuyStack}">
+    <label for="s-rs">Rebuy stack</label><input class="t tnum" id="s-rs" data-set="rebuyStack" inputmode="numeric" value="${S.rebuyStack}">
     <label for="s-thru">Rebuys through level (0 = all night)</label><input class="t tnum" id="s-thru" data-set="rebuyThru" inputmode="numeric" value="${S.rebuyThru}">
     <label for="s-min">Minutes per level</label><input class="t tnum" id="s-min" data-set="levelMin" inputmode="numeric" value="${S.levelMin}">
-    <label for="s-cut">Food or house cut $</label><input class="t tnum" id="s-cut" data-set="houseCut" inputmode="decimal" value="${S.houseCut || 0}">
+    <label for="s-cut">Rake $</label><input class="t tnum" id="s-cut" data-set="houseCut" inputmode="decimal" value="${S.houseCut || 0}">
     <label for="s-tables">Tables</label><input class="t tnum" id="s-tables" data-set="tables" inputmode="numeric" value="${S.tables}">
-    <label for="s-pay">Payout % (blank = auto)</label><input class="t tnum" id="s-pay" data-setstr="payoutPct" placeholder="50/30/20" value="${esc(S.payoutPct || "")}">
+    <label for="s-pay">Payout % (blank = winner take all, 2nd gets money back)</label><input class="t tnum" id="s-pay" data-setstr="payoutPct" placeholder="50/30/20" value="${esc(S.payoutPct || "")}">
   </div>
   <div class="box"><label class="muted" for="s-levels">Blind levels, one per line: small/big, optional /ante, optional minutes. "break 10" adds a break.</label>
     <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
