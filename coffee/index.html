@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brew Bar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f0ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131211" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c8402a'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E%E7%8F%88%3C/text%3E%3C/svg%3E">
+<title>Brew Bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm
+   IDEA a kissaten counter card: washi paper, sumi ink, a red hanko seal
+   PICTURE the step card with an ensō ring that empties as each wait counts down
+   COLOUR washi ground, sumi ink, shu vermilion accent, ai indigo for water
+   TYPE Shippori Mincho (title, numbers) + Zen Kaku Gothic New
+   LAYOUT one centered column on every screen: title, method, size, numbers, step card */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0ea,#131211);--paper:light-dark(#fbfaf7,#1c1a18);--ink:light-dark(#1d1b19,#ece7df);--mute:light-dark(#77716a,#a39b91);--line:light-dark(#dcd6cc,#34302b);--shu:#c8402a;--ai:light-dark(#2f5277,#86a9cf);--soft:light-dark(#ebe6dd,#26231f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding-block:22px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:18px}
+h1{font:800 34px/1 "Shippori Mincho",serif;letter-spacing:.04em;margin:0}
+.seal{width:34px;height:34px;background:var(--shu);color:#fff;border-radius:6px;display:grid;place-items:center;font:800 19px/1 "Shippori Mincho",serif;transform:rotate(-4deg)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--line);margin-bottom:12px}
+.seg button{font:500 15px "Zen Kaku Gothic New",sans-serif;background:none;border:0;color:var(--mute);padding:10px 2px 9px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--shu);font-weight:700}
+.seg.sz{border:0;gap:6px;margin-bottom:16px}
+.seg.sz button{border:1px solid var(--line);border-radius:10px;background:var(--paper);margin:0;padding:6px 4px;line-height:1.25}
+.seg.sz button small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.seg.sz button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg.sz button[aria-pressed=true] small{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+button:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.nums div+div{border-left:1px solid var(--line)}
+.nums b{display:block;font:800 30px/1.1 "Shippori Mincho",serif;white-space:nowrap}
+.nums span{font-size:13px;color:var(--mute)}
+.meta{text-align:center;font-size:14px;color:var(--mute);margin:8px 0 2px}
+.loc{text-align:center;font-size:13px;color:var(--mute);margin:0 0 16px}
+#locbtn{background:none;border:0;color:var(--ai);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;text-align:center}
+.count{font-size:13px;color:var(--mute);letter-spacing:.06em}
+.dots{display:flex;justify-content:center;gap:5px;margin:8px 0 4px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--ink)}.dots i.c{background:var(--shu)}
+.ring{position:relative;width:180px;height:180px;margin:10px auto 4px}
+.ring svg{position:absolute;inset:0}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font:800 46px/1 "Shippori Mincho",serif;font-variant-numeric:tabular-nums}
+.ring .n small{display:block;font:400 13px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-top:4px}
+.big{font:800 26px/1.25 "Shippori Mincho",serif;margin:14px 0 6px;text-wrap:balance}
+.big em{font-style:normal;color:var(--ai)}
+.hint{color:var(--mute);margin:0 auto;max-width:34ch;min-height:1.6em}
+.hint em{font-style:normal;color:var(--ai);font-weight:700}
+.ctl{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:20px}
+.ctl button{font:700 17px "Zen Kaku Gothic New",sans-serif;min-height:54px;border-radius:12px;cursor:pointer}
+#next{background:var(--ink);color:var(--bg);border:0}
+#back{background:none;color:var(--ink);border:1px solid var(--line)}
+#back:disabled{opacity:.35}
+.ctl.one{grid-template-columns:1fr}
+.more{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin-top:16px}
+details{font-size:15px;color:var(--mute);text-align:center}
+details[open]{flex-basis:100%;order:2}
+#list{text-align:left;color:var(--ink);margin:8px auto 0;padding-left:26px;max-width:34em}
+#list li{padding:6px 0;border-bottom:1px solid var(--line)}
+#list li span{display:block;color:var(--mute);font-size:14px}
+#list em{font-style:normal;color:var(--ai);font-weight:700}
+#list .w{color:var(--shu);font-weight:700}
+summary{cursor:pointer;min-height:32px}
+.over{background:none;border:0;color:var(--mute);font:14px "Zen Kaku Gothic New",sans-serif;margin-top:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+@media(max-width:520px){.ring{width:150px;height:150px}.big{font-size:23px}.card{padding:16px}.loc{margin-bottom:12px}}
+@media(max-width:380px){.seg button{font-size:14px}.nums b{font-size:26px}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header><div class="seal" aria-hidden="true">珈</div><h1>Brew Bar</h1></header>
+  <div class="seg" id="tabs" role="group" aria-label="Method"></div>
+  <div class="seg sz" id="sizes" role="group" aria-label="Size"></div>
+  <div class="nums" id="nums"></div>
+  <p class="meta" id="meta"></p>
+  <p class="loc"><span id="bpline"></span> <button id="locbtn">Use my location</button></p>
+  <div class="card">
+    <div class="count" id="count"></div>
+    <div class="dots" id="dots"></div>
+    <div class="ring" id="ring" hidden><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="80" fill="none" stroke="var(--soft)" stroke-width="8"/><circle id="arc" cx="90" cy="90" r="80" fill="none" stroke="var(--shu)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 90 90)" stroke-dasharray="502.65" stroke-dashoffset="0"/></svg><div class="n"><div><span id="sec">0</span><small id="unit">sec</small></div></div></div>
+    <p class="big" id="big"></p>
+    <p class="hint" id="hint"></p>
+    <div class="ctl" id="ctl"><button id="back">Back</button><button id="next">Start</button></div>
+    <button class="over" id="over" hidden>Start over</button>
+  </div>
+  <div class="more">
+    <details id="stepsBox"><summary>Steps</summary><ol id="list"></ol></details>
+    <details><summary>Taste off?</summary><p id="fix" style="margin:6px 0 0"></p></details>
+  </div>
+</div>
+
+<script>
+{
+const HEAT={t:'Boil your water',h:'It boils at <em>{BP}</em> here. Use it right off the boil.'};
+const FIX_POUR='Sour or weak: grind finer next time (about −0.3). Bitter: grind coarser (about +0.3).';
+const FIX_IMM='Weak: steep a minute longer. Bitter or muddy: grind coarser.';
+const pour=(dose,water,grind,targets,waits,pre)=>{
+  const s=[HEAT,...(pre||[]),{t:`Grind <em>${dose} g</em> at ${grind}`,h:'About the size of table salt.'},{t:'Rinse the filter',h:'Pour hot water through the empty paper filter, then dump that water.'},{t:'Add the coffee, then zero the scale',h:'Shake it flat.'}];
+  targets.forEach((g,i)=>{
+    const last=i===targets.length-1;
+    s.push({t:`Pour to <em>${g} g</em>`,h:i?'Slow small circles in the middle.':'Wet all the coffee, then give it a swirl.'});
+    s.push(last?{t:'Swirl once, let it drain',w:waits[i],h:'Then it\'s ready.'}:{t:i?'Wait':'Let it bloom',w:waits[i],h:'The next step starts on its own.'});
+  });
+  return s;
+};
+const ESP_FIX='Shot too fast or sour: grind finer. Too slow or bitter: grind coarser.';
+const M={
+ espresso:{name:'Espresso',def:'double',sizes:{
+  single:{l:'Single',sub:'9 → 18 g',n:[['9 g','Coffee'],['18 g','Shot'],['2.3','Grind']],meta:'25–30 sec shot',fix:ESP_FIX,
+   steps:[{t:'Grind <em>9 g</em> at 2.3'},{t:'Single basket. Level it, tamp flat.'},{t:'Lock it in. Cup on the scale, zero it.'},{t:'Start the shot',up:1,h:'Stop at <em>18 g</em>, around 25–30 sec. Then tap Finish.'}]},
+  double:{l:'Double',sub:'18 → 36 g',n:[['18 g','Coffee'],['36 g','Shot'],['2.5','Grind']],meta:'25–30 sec shot',fix:ESP_FIX,
+   steps:[{t:'Grind <em>18 g</em> at 2.5'},{t:'Double basket. Level it, tamp flat.'},{t:'Lock it in. Cup on the scale, zero it.'},{t:'Start the shot',up:1,h:'Stop at <em>36 g</em>, around 25–30 sec. Then tap Finish.'}]}}},
+ pour:{name:'Pour over',def:'mug',sizes:{
+  mug:{l:'Mug',sub:'12 oz',n:[['21 g','Coffee'],['350 g','Water'],['7.0','Grind']],meta:'About 3 min · makes ~10 oz',fix:FIX_POUR,steps:pour(21,350,'7.0',[45,210,350],[35,15,90])},
+  rambler:{l:'Rambler',sub:'20 oz',n:[['36 g','Coffee'],['600 g','Water'],['7.5','Grind']],meta:'About 4 min · makes ~19 oz',fix:FIX_POUR,steps:pour(36,600,'7.5',[80,300,450,600],[35,15,15,110])},
+  bottle:{l:'Bottle',sub:'36 oz',n:[['2×32 g','Coffee'],['2×530 g','Water'],['7.4','Grind']],meta:'Two brews back to back · makes ~33 oz',fix:FIX_POUR,steps:[...pour(32,530,'7.4',[70,270,400,530],[35,15,15,100],[{t:'Warm the bottle',h:'Fill it with hot tap water. Dump it right before the coffee goes in.'}]),{t:'Pour it in the bottle, then brew again',h:'Tap Brew again for the second half.'}]}}},
+ aero:{name:'AeroPress',def:'cup',sizes:{
+  cup:{l:'One cup',sub:'~7 oz',n:[['15 g','Coffee'],['220 g','Water'],['5.0','Grind']],meta:'About 2½ min',fix:'Sour: grind finer. Bitter: grind coarser. Too strong: add hot water.',
+   steps:[HEAT,{t:'Grind <em>15 g</em> at 5.0'},{t:'Filter in the cap, rinse it, screw it on',h:'Set it on your mug.'},{t:'Add the coffee, then zero the scale'},{t:'Pour to <em>220 g</em>'},{t:'Stir 3 times, set the plunger on top',h:'Just set it in so it stops dripping.'},{t:'Let it steep',w:90},{t:'Swirl gently, then press slowly',w:30,h:'Stop when it hisses.'}]}}},
+ press:{name:'French press',def:'liter',sizes:{
+  liter:{l:'1 L press',sub:'~29 oz',n:[['60 g','Coffee'],['950 g','Water'],['9.0','Grind']],meta:'About 9 min · makes ~29 oz',fix:FIX_IMM,
+   steps:[HEAT,{t:'Grind <em>60 g</em> at 9.0',h:'Coarse, like kosher salt.'},{t:'Warm the press, dump the water'},{t:'Add the coffee, then zero the scale'},{t:'Pour to <em>950 g</em>',h:'Fast enough to wet all of it.'},{t:'Let it steep',w:240,h:'No lid yet.'},{t:'Stir the top, scoop off the foam',h:'Lid on, plunger just touching the coffee. Don\'t push.'},{t:'Let it settle',w:300},{t:'Press gently to the surface and pour',h:'Leave the last bit in the press.'}]},
+  gallon:{l:'1 gal jug',sub:'Big batch',n:[['225 g','Coffee'],['4 L','Water'],['9.5','Grind']],meta:'About 15 min · makes ~1 gallon',fix:FIX_IMM,
+   steps:[{t:'Boil <em>4 L</em> in your biggest pot',h:'It boils at <em>{BP}</em> here. Turn off the heat when it boils.'},{t:'Warm the Yeti jug',h:'Fill it with hot tap water while the pot heats.'},{t:'Grind <em>225 g</em> at 9.5',h:'About 6 loads. Coarse goes fast.'},{t:'Dump the jug. Stir the coffee into the pot.',h:'Stir until it\'s all wet.'},{t:'Let it steep',w:240,h:'Lid on.'},{t:'Stir the top, scoop off the foam',h:'Lid back on.'},{t:'Let it settle',w:300,h:'The grounds sink.'},{t:'Pour slowly through a fine strainer into the jug',h:'Use a funnel. Leave the last cup of sludge in the pot.'}]}}}
+};
+const $=id=>document.getElementById(id);
+let st={m:'espresso',s:'double'};
+try{const v=JSON.parse(localStorage.getItem('brewbar2')||'null');if(v&&M[v.m]&&M[v.m].sizes[v.s])st=v}catch(e){}
+let i=-1,t0=0,raf=0,ac=null,lock=null;
+let place={name:'Denver',m:1609.3};
+try{const v=JSON.parse(localStorage.getItem('brewbar-place')||'null');if(v&&isFinite(v.m))place=v}catch(e){}
+function bpF(m){const P=Math.pow(1-2.25577e-5*Math.max(m,-400),5.25588);const T=1/(1/373.15-8.314*Math.log(P)/40660);return Math.round((T-273.15)*9/5+32)}
+const bpFill=h=>h.replace('{BP}',bpF(place.m)+'°F');
+function showBP(){$('bpline').textContent=`Water boils at ${bpF(place.m)}°F in ${place.name} (${Math.round(place.m*3.281).toLocaleString()} ft).`;render(1);if(i>=0)go(i,1,1)}
+async function locate(){
+  const b=$('locbtn');b.textContent='Finding you…';
+  try{
+    const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:10000,maximumAge:600000}));
+    const {latitude:la,longitude:lo,altitude:al}=pos.coords;let m=null,name='your spot';
+    try{const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la}&longitude=${lo}`);const j=await r.json();if(j.elevation&&isFinite(j.elevation[0]))m=j.elevation[0]}catch(e){}
+    if(m==null&&al!=null)m=al;
+    try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);const j=await r.json();name=j.city||j.locality||name}catch(e){}
+    if(m==null)throw 0;
+    place={name:String(name),m};try{localStorage.setItem('brewbar-place',JSON.stringify(place))}catch(e){}
+    b.textContent='Update location';showBP();
+  }catch(e){b.textContent="Couldn't get location. Try again"}
+}
+const R=()=>M[st.m].sizes[st.s];
+const C=502.65;
+function save(){try{localStorage.setItem('brewbar2',JSON.stringify(st))}catch(e){}}
+function beep(n){try{if(!ac)return;for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=n>1?660:880;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+k*.25;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22)}}catch(e){}}
+function render(keepStep){
+  const r=R(),m=M[st.m];
+  $('tabs').innerHTML=Object.entries(M).map(([k,x])=>`<button data-m="${k}" aria-pressed="${k===st.m}">${x.name}</button>`).join('');
+  $('sizes').innerHTML=Object.entries(m.sizes).map(([k,x])=>`<button data-s="${k}" aria-pressed="${k===st.s}">${x.l}<small>${x.sub}</small></button>`).join('');
+  $('nums').innerHTML=r.n.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('meta').textContent=r.meta;
+  $('fix').textContent=r.fix;
+  const dur=w=>w>=60?(w%60?Math.floor(w/60)+' min '+w%60+' sec':w/60+' min'):w+' sec';
+  $('list').innerHTML=r.steps.map(s=>`<li>${s.t}${s.w?` <b class="w">· ${dur(s.w)}</b>`:''}${s.h?`<span>${bpFill(s.h)}</span>`:''}</li>`).join('');
+  if(keepStep!==1)go(-1,1);
+}
+function go(n,quiet,keep){
+  if(!keep)cancelAnimationFrame(raf);
+  const S=R().steps;i=n;
+  $('dots').innerHTML=S.map((_,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('');
+  $('over').hidden=i<0;
+  $('ctl').className='ctl'+(i<0||i>=S.length?' one':'');
+  $('back').hidden=i<0||i>=S.length;$('back').disabled=i<=0;
+  $('ring').hidden=true;
+  if(i<0){$('count').textContent=S.length+' steps';$('big').textContent='Ready when you are';$('hint').textContent='Tap Start and follow along.';$('next').textContent='Start';return}
+  if(i>=S.length){$('count').textContent='Done';$('big').textContent='Enjoy it';$('hint').textContent='';$('next').textContent='Brew again';$('over').hidden=true;if(!quiet)beep(3);try{lock&&lock.release();lock=null}catch(e){}return}
+  const s=S[i];
+  $('count').textContent=`Step ${i+1} of ${S.length}`;
+  $('big').innerHTML=s.t;$('hint').innerHTML=bpFill(s.h||'');
+  $('next').textContent=i===S.length-1?'Finish':s.w?'Skip':'Next';
+  if(s.w||s.up){$('ring').hidden=false;if(!keep){t0=performance.now();tick()}}
+}
+function tick(){
+  const s=R().steps[i],e=(performance.now()-t0)/1000;
+  if(s.up){$('sec').textContent=Math.floor(e);$('unit').textContent='sec';$('arc').style.strokeDashoffset=C*(1-Math.min(e/30,1))}
+  else{const left=Math.max(0,s.w-e),c=Math.ceil(left);$('sec').textContent=c>=60?Math.floor(c/60)+':'+String(c%60).padStart(2,'0'):c;$('unit').textContent=c>=60?'min':'sec';$('arc').style.strokeDashoffset=C*(1-left/s.w);if(left<=0){beep(1);go(i+1);return}}
+  raf=requestAnimationFrame(tick);
+}
+$('next').onclick=async()=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(i<0){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+  go(i>=R().steps.length?-1:i+1);
+};
+$('back').onclick=()=>go(Math.max(0,i-1));
+$('over').onclick=()=>go(-1);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st={m:b.dataset.m,s:M[b.dataset.m].def};save();render()};
+$('sizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.s=b.dataset.s;save();render()};
+$('locbtn').onclick=locate;
+render();showBP();
+try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
