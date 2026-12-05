@@ -16,12 +16,51 @@
   p { margin: 0; font-size: clamp(14px, 3.5vw, 20px); letter-spacing: 0.05em; text-align: center; }
   .cursor { animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
+  .typed { color: #33ff66; text-shadow: 0 0 6px rgba(51,255,102,.7); }
+  .typed.ok { color: #6dff8f; text-shadow: 0 0 10px #33ff66; }
+  .typed.no { animation: shake .3s; }
+  @keyframes shake { 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
+  #key { position: fixed; opacity: 0; width: 1px; height: 1px; top: 50%; left: 50%; font-size: 16px; border: 0; padding: 0; }
 </style>
 </head>
 <body>
   <div class="gif">
     <iframe src="https://giphy.com/embed/5ftsmLIqktHQA" title="Ah ah ah" allowfullscreen></iframe>
   </div>
-  <p>YOU DIDN'T SAY THE MAGIC WORD<span class="cursor">_</span></p>
+  <p>YOU DIDN'T SAY THE MAGIC WORD <span class="typed" id="typed"></span><span class="cursor">_</span></p>
+  <input id="key" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Magic word">
+  <script>
+  {
+    const WORD = 'please', out = document.getElementById('typed'), key = document.getElementById('key');
+    let buf = '', done = false;
+    const show = () => { out.textContent = buf.toUpperCase(); };
+    function check() {
+      if (buf.toLowerCase() === WORD) {
+        done = true; out.classList.add('ok'); key.blur();
+        setTimeout(() => { location.href = '/directory/'; }, 900);
+      }
+    }
+    function wrong() {
+      out.classList.remove('no'); void out.offsetWidth; out.classList.add('no');
+      setTimeout(() => { buf = ''; show(); }, 300);
+    }
+    function add(ch) {
+      if (done) return;
+      if (ch === 'Backspace') { buf = buf.slice(0, -1); show(); return; }
+      if (ch === 'Enter') { if (buf) wrong(); return; }
+      if (!/^[a-z]$/i.test(ch) || buf.length >= 12) return;
+      buf += ch; show(); check();
+    }
+    document.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target === key && e.key.length === 1) return;
+      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') { add(e.key); e.preventDefault(); }
+    });
+    // Phones: tapping anywhere opens the keyboard; letters arrive through the hidden input.
+    document.addEventListener('click', () => { if (!done) key.focus(); });
+    key.addEventListener('input', () => { for (const ch of key.value) add(ch); key.value = ''; });
+    key.addEventListener('keydown', e => { if (e.key === 'Backspace' || e.key === 'Enter') { add(e.key); e.preventDefault(); } });
+  }
+  </script>
 </body>
 </html>

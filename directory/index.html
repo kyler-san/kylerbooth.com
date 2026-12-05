@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Directory</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #000; }
+  body {
+    font-family: "Courier New", Courier, monospace; color: #33ff66;
+    padding: 32px max(5vw, 16px) 48px; box-sizing: border-box;
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: clamp(18px, 4vw, 24px); font-weight: 700; letter-spacing: .08em; margin: 0 0 6px; text-shadow: 0 0 8px rgba(51,255,102,.6); }
+  .sub { margin: 0 0 28px; font-size: 14px; color: #1fa846; letter-spacing: .05em; }
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #0f4d22; }
+  li { border-bottom: 1px solid #0f4d22; opacity: 0; animation: on .01s forwards; }
+  a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 4px; color: #33ff66; text-decoration: none; }
+  a:hover, a:focus-visible { background: #33ff66; color: #000; outline: none; }
+  a:hover .d, a:focus-visible .d, a:hover .p, a:focus-visible .p { color: #000; }
+  .n { font-size: 18px; font-weight: 700; letter-spacing: .04em; }
+  .p { font-size: 14px; color: #1fa846; align-self: center; white-space: nowrap; }
+  .d { grid-column: 1 / -1; font-size: 14px; color: #1fa846; }
+  .cursor { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes on { to { opacity: 1; } }
+  footer { margin-top: 24px; font-size: 13px; color: #1fa846; }
+  footer a { display: inline; padding: 0; color: #1fa846; text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ACCESS GRANTED</h1>
+  <p class="sub">KYLERBOOTH.COM // DIRECTORY<span class="cursor">_</span></p>
+  <ul id="list"></ul>
+  <footer><a href="/">&lt; back</a></footer>
+</main>
+<script>
+{
+  // Every page on the site. Add new pages here when they ship.
+  const PAGES = [
+    ['Brew Bar', '/coffee/', 'Step-by-step coffee recipes and timer'],
+    ['Colorado 14ers', '/peaks/', 'Summit log and map'],
+    ['The Ante-Social Invitational', '/poker/', 'Home game standings, schedule and RSVPs'],
+    ['Game Night', '/poker/live/', 'Live poker night mode'],
+    ['Wook Series of Poker', '/wsop/', 'Tournament invite'],
+    ['WSOP Board', '/wsop/tv/', 'Tournament clock for the TV'],
+    ['WSOP Host', '/wsop/host/', 'Tournament host controls'],
+  ];
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('list').innerHTML = PAGES.map(([n, p, d], i) =>
+    `<li style="animation-delay:${0.15 + i * 0.12}s"><a href="${p}"><span class="n">${esc(n)}</span><span class="p">${esc(p)}</span><span class="d">${esc(d)}</span></a></li>`
+  ).join('');
+}
+</script>
+</body>
+</html>
