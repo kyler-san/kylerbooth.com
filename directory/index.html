@@ -43,6 +43,7 @@
     ['Brew Bar', '/coffee/', 'Step-by-step coffee recipes and timer'],
     ['Colorado 14ers', '/peaks/', 'Summit log and map'],
     ['The Ante-Social Invitational', '/poker/', 'Home game standings, schedule and RSVPs'],
+    ['Game Night', '/poker/live/', 'Live poker night mode: buy-ins and chip counts'],
   ];
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   document.getElementById('list').innerHTML = PAGES.map(([n, p, d], i) =>
