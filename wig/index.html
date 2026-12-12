@@ -26,7 +26,7 @@ body:not([data-tab=habits]) .tab[data-tab=habits],body:not([data-tab=wigs]) .tab
 body[data-tab=wigs] .week,body[data-tab=cal] .week{display:none}
 .mon{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 12px 10px;margin:0 0 16px}.mon h3{margin:0 6px 10px;font:700 17px 'Shippori Mincho B1',serif}.mgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}.mgrid .dh{font-size:11px;font-weight:700;color:var(--mute);padding-bottom:4px}.md{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}.md.fut{color:var(--mute);opacity:.5;cursor:default}.md.tod span{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 6px}.md i{width:7px;height:7px;border-radius:50%;background:transparent}.md i.up{background:var(--grn)}.md i.mid{background:var(--amb)}.md i.down{background:var(--red)}
 header{display:flex;align-items:center;gap:8px;padding:14px 0 10px}
-h1{font:800 34px/1.05 'Shippori Mincho B1',serif;margin:0;flex:1 1 auto;display:flex;align-items:center;gap:10px;letter-spacing:.01em}h1 svg{width:1em;height:1em;flex:none;color:var(--ink)}
+h1{font:800 34px/1.05 'Shippori Mincho B1',serif;margin:0;flex:1 1 auto;display:flex;align-items:center;gap:10px;letter-spacing:.01em}.seal{width:34px;height:34px;flex:none;background:#c8402a;color:#fff;border-radius:7px;display:grid;place-items:center;font:800 20px/1 'Shippori Mincho B1',serif;transform:rotate(-4deg);box-shadow:0 2px 6px rgba(200,64,42,.25)}
 button{font:inherit;color:inherit;background:var(--card);border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;cursor:pointer;box-shadow:var(--sh)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--mute);outline-offset:2px}
 button.ghost{background:none;box-shadow:none}
@@ -152,7 +152,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}
 <body>
 <main>
 <header>
-  <h1><svg viewBox="0 0 64 56" aria-hidden="true"><path fill="currentColor" d="M2 6q30 4 60 0v7q-30 3-60 0z"/><rect fill="currentColor" x="6" y="17" width="52" height="5"/><rect fill="currentColor" x="12" y="11" width="6" height="45"/><rect fill="currentColor" x="46" y="11" width="6" height="45"/><rect fill="currentColor" x="29" y="13" width="6" height="9"/></svg>WIG</h1>
+  <h1><span class="seal" aria-hidden="true">改</span>WIG</h1>
   <div class="week"><button class="ghost" id="prev" aria-label="Previous week">‹</button><span id="wk">This week</span><button class="ghost" id="next" aria-label="Next week">›</button></div>
   <button id="editBtn" hidden>Edit</button>
 </header>
