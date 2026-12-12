@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WIG">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f0ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131211" media="(prefers-color-scheme: dark)">
+<title>WIG</title>
+<link rel="apple-touch-icon" href="/wig/icon.png">
+<link rel="icon" href="/wig/icon.png">
+<meta name="claude:search" content="A weekly habit scoreboard built on the 4 Disciplines of Execution. Lead measures sit in a grid with a tap-to-check cell for each day of the week, and every lead, lag measure and wildly important goal shows whether it is ahead of or behind pace for the month, quarter and year. Tapping a habit opens a small card that says what counts as doing it. Japanese-inspired look: sumi ink and warm cream paper, with red only for what is behind pace and green for what is on pace, with a torii gate mark and brush-style serif numerals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f0ea,#131211);--card:light-dark(#fbfaf7,#1d1b19);--ink:light-dark(#2a2724,#ece7df);--mute:light-dark(#8a837a,#9d958b);--line:light-dark(#e4dfd6,#2e2a26);--soft:light-dark(#ece8e0,#262320);--red:light-dark(#c4472f,#ee7358);--redbg:light-dark(#f6e3dc,#3a1d15);--amb:light-dark(#b07d12,#e2b549);--grn:light-dark(#5a7a38,#a4c776);--grnbg:light-dark(#e6ecd9,#212b17);--hit:light-dark(#2a2724,#ece7df);--r:18px;--sh:0 1px 2px rgba(60,45,30,.05),0 6px 20px rgba(60,45,30,.06)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Zen Kaku Gothic New',-apple-system,system-ui,sans-serif;overflow-x:clip;overscroll-behavior-y:none}
+button,.cell{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) max(18px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right))}
+body:not([data-tab=habits]) .tab[data-tab=habits],body:not([data-tab=wigs]) .tab[data-tab=wigs],body:not([data-tab=cal]) .tab[data-tab=cal]{display:none}
+body[data-tab=wigs] .week,body[data-tab=cal] .week{display:none}
+.mon{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 12px 10px;margin:0 0 16px}.mon h3{margin:0 6px 10px;font:700 17px 'Shippori Mincho B1',serif}.mgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}.mgrid .dh{font-size:11px;font-weight:700;color:var(--mute);padding-bottom:4px}.md{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}.md.fut{color:var(--mute);opacity:.5;cursor:default}.md.tod span{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 6px}.md i{width:7px;height:7px;border-radius:50%;background:transparent}.md i.up{background:var(--grn)}.md i.mid{background:var(--amb)}.md i.down{background:var(--red)}
+header{display:flex;align-items:center;gap:8px;padding:14px 0 10px}
+h1{font:800 34px/1.05 'Shippori Mincho B1',serif;margin:0;flex:1 1 auto;display:flex;align-items:center;gap:10px;letter-spacing:.01em}h1 svg{width:1em;height:1em;flex:none;color:var(--ink)}
+button{font:inherit;color:inherit;background:var(--card);border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;cursor:pointer;box-shadow:var(--sh)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mute);outline-offset:2px}
+button.ghost{background:none;box-shadow:none}
+.week{display:flex;align-items:center;gap:0;font-weight:700;font-size:15px;background:var(--card);border-radius:999px;box-shadow:var(--sh)}
+.week button{min-width:40px;padding:0;font-size:20px;color:var(--mute)}
+.week span{min-width:6.5em;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:3px;margin:6px 0 12px}.seg button{box-shadow:none;background:none;min-height:36px;border-radius:9px;font-size:14px;color:var(--mute);padding:0}.seg button.sel{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(60,45,30,.12)}
+.pager{display:block}
+.page{margin-bottom:22px}.page>.grp{margin:4px 4px 10px}
+.board{display:grid;grid-template-columns:repeat(var(--n,2),1fr);background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin:0 0 18px;padding:4px}.board:empty{display:none}.board .stat{margin:4px}
+.page>.stat{display:block;width:100%;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin:0 0 14px;padding:18px 10px 16px}
+.page>.stat b{font-size:clamp(44px,14vw,60px)}
+.page .list .none{color:var(--mute);text-align:center;padding:18px 0 6px;font-size:15px}
+.page .addh{margin-top:6px}
+.dots{display:flex;justify-content:center;gap:8px;margin:-2px 0 12px;min-height:8px}.dots button{width:8px;height:8px;min-height:0;padding:0;border-radius:999px;background:var(--line);box-shadow:none;transition:width .2s,background .2s}.dots button.on{width:22px;background:var(--ink)}
+.stat span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.stat{all:unset;box-sizing:border-box;cursor:pointer;padding:16px 6px 14px;text-align:center;position:relative;border-radius:14px;margin:6px;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .15s}.stat:focus-visible{outline:2px solid var(--mute)}.stat.sel span{color:var(--ink)}.hero{gap:0}
+.stat span{font-weight:700;font-size:13px;color:var(--mute);letter-spacing:.04em}
+.stat b{display:block;font:800 clamp(28px,8vw,42px)/1 'Shippori Mincho B1',serif;margin:6px 0 2px;letter-spacing:-.01em}
+.stat.down b{color:var(--red)}.stat.mid b{color:var(--amb)}.stat.up b{color:var(--grn)}
+h2{font:800 22px 'Shippori Mincho B1',serif;margin:28px 4px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pch{display:flex;justify-content:flex-end;gap:4px;padding:10px 0 0;border-top:1px solid var(--line);margin-top:6px;font:700 11px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.04em;color:var(--mute)}.pch span{width:46px;text-align:center}.pch+.hb{border-top:0;padding-top:4px}
+.chip{display:inline-block;font-weight:800;font-size:13px;padding:4px 6px;white-space:nowrap;border-radius:999px;text-align:center}
+.chip.up{background:var(--grnbg);color:var(--grn)}.chip.down{background:var(--redbg);color:var(--red)}.chip.nil{background:var(--soft);color:var(--mute)}
+.pill{display:inline-block;font-weight:800;font-size:13px;padding:4px 12px;white-space:nowrap;border-radius:999px}
+.on{background:var(--grnbg);color:var(--grn)}.hit{background:var(--hit);color:var(--bg)}.behind{background:var(--redbg);color:var(--red)}.unset{background:var(--soft);color:var(--mute)}
+.list{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:4px 14px 8px}
+.dayh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:10px 0 8px;font-size:12px;font-weight:700;color:var(--mute);text-align:center;line-height:1.25}
+.dayh .today{color:var(--ink)}.dayh .today i{display:inline-block;background:var(--ink);color:var(--bg);border-radius:999px;min-width:22px;padding:0 4px;font-style:normal}
+.dayh i{font-style:normal}
+.hb{padding:12px 0 14px;border-top:1px solid var(--line)}.gl+.hb{border-top:0;padding-top:6px}
+.grpb{border:1px solid var(--line);border-radius:14px;padding:0 12px;margin:0 0 10px}.gl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:12px 0 4px}
+.hb .t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hb .pcs{display:flex;flex:none}.hb .pcs .chip{min-width:52px;font-size:14px;padding:5px 10px}
+.hname{background:none;box-shadow:none;border-radius:8px;padding:0;min-height:32px;font:inherit;font-weight:700;text-align:left;display:inline-flex;gap:6px;align-items:center;cursor:pointer;flex-wrap:wrap}
+.hname small{font-weight:500;color:var(--mute);font-size:13px}
+.tw{display:inline-flex;align-items:baseline;gap:1px;font-size:11px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:999px;padding:1px 8px 2px;letter-spacing:.02em}.tw b{font:800 13px 'Shippori Mincho B1',serif;color:var(--ink);opacity:.75}
+.hname .chev{width:14px;height:14px;color:var(--mute);opacity:.6;flex:none;margin-left:-2px}.hname{transition:opacity .12s}.hname:active{opacity:.5}
+.cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cell{aspect-ratio:1;width:100%;max-height:52px;border:0;border-radius:12px;background:var(--soft);box-shadow:none;display:grid;place-items:center;cursor:pointer;padding:0;min-height:0;transition:transform .12s,background .15s}
+.cell:active{transform:scale(.92)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--mute)}
+.cell.x{background:var(--ink);color:var(--bg);box-shadow:none}
+.cell:disabled{opacity:.4;cursor:default}
+.cell svg{width:20px;height:20px}
+.cards{display:grid;gap:12px}
+.card{border-radius:var(--r);padding:16px;background:var(--card);box-shadow:var(--sh)}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card h3{margin:0;font:700 20px/1.25 'Shippori Mincho B1',serif}
+.nums{display:flex;gap:18px;margin:12px 0 10px;flex-wrap:wrap}
+.nums div{font-size:13px;color:var(--mute)}.nums b{display:block;font:800 26px/1.1 'Shippori Mincho B1',serif;color:var(--ink)}
+.bar{position:relative;height:8px;background:var(--soft);border-radius:999px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--mute);border-radius:999px;opacity:.55}
+.bar em{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--ink);transform:translateX(-1px)}
+.pt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.pt span{display:block;font-size:12px;color:var(--mute);font-weight:700;text-align:center;margin-bottom:3px}
+.pt .chip{display:block}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute);gap:8px;flex-wrap:wrap}
+.upd{display:flex;gap:6px}
+input{font:inherit;font-size:16px;color:inherit;background:var(--soft);border:0;border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+.upd input{width:6.5em}.upd button{box-shadow:none;background:var(--soft)}
+.empty{background:var(--card);border-radius:var(--r);padding:18px;color:var(--mute);text-align:center}
+.lbl{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.04em}
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(30,24,18,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.show{opacity:1;pointer-events:auto}
+#pop{position:fixed;z-index:31;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:10px 22px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.12);transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:block;max-height:calc(100dvh - 44px);overflow-y:auto;overscroll-behavior:contain}
+#pop.show{transform:none}
+#pop:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+#pop .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#pop .ph button{box-shadow:none;background:var(--soft);min-width:36px;min-height:36px;padding:0;font-size:14px;color:var(--mute)}
+#pop h3{margin:0;font:700 22px/1.2 'Shippori Mincho B1',serif}
+#pop .lbl{margin-top:10px}
+#pop p{margin:4px 0 0;white-space:pre-wrap;font-size:17px}
+#pop p.none{color:var(--mute);font-style:italic}
+#banner{display:none;background:var(--soft);color:var(--mute);border-radius:12px;font-weight:700;font-size:14px;padding:10px 14px;margin:6px 0 10px;text-align:center}body.demo #banner{display:block}
+.note{font-size:13px;color:var(--mute);margin-top:14px;text-align:center}.note:empty{display:none}
+#demoBtn{display:block;margin:28px auto 0;background:none;box-shadow:none;color:var(--mute);font-size:14px;font-weight:500}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);border-top:1px solid var(--line)}
+nav.tabs button{flex:1;max-width:200px;background:none;box-shadow:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;min-height:50px;font:700 11px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.02em;color:var(--mute)}
+nav.tabs button svg{width:26px;height:26px}
+nav.tabs button[aria-current=page]{color:var(--ink)}
+[hidden]{display:none!important}
+#editor{display:none}
+#pop .pa{display:flex;gap:8px}
+.wigbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px -18px 14px;padding:4px 18px}.wigbar::-webkit-scrollbar{display:none}
+.wtab{flex:none;box-shadow:none;background:var(--card);color:var(--mute);min-height:40px;padding:0 16px;font-size:15px;border:1px solid var(--line)}
+.wtab.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wtab.add{padding:0;width:40px;display:grid;place-items:center}.wtab.add svg{width:18px;height:18px}
+.gc{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:var(--r);padding:16px 18px;background:var(--card);box-shadow:var(--sh);-webkit-user-select:none;user-select:none;transition:transform .12s}.gc:active{transform:scale(.985)}.gc:focus-visible{outline:2px solid var(--mute)}
+.gc .gt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ck{flex:none;width:34px;height:34px;min-height:0;padding:0;border-radius:999px;box-shadow:none;background:none;border:2px solid var(--line);color:transparent;display:grid;place-items:center;margin:-2px -4px 0 0;transition:transform .12s,background .15s}.ck:active{transform:scale(.9)}.ck svg{width:16px;height:16px}
+.ck.on{background:var(--grn);border-color:var(--grn);color:var(--card)}
+.gc.hitd h3,.gc.hitd .dw,.gc.hitd .mv{opacity:.55}.gc.hitd h3{text-decoration:line-through;text-decoration-thickness:1.5px}
+.hitl{color:var(--grn)}.od{color:var(--red);background:var(--redbg);border-radius:999px;padding:2px 10px;font-size:12px}
+.gc .dw{margin:6px 0 0;font-size:16px}.gc .dw.none{color:var(--mute);font-style:italic;font-size:15px}
+.gc .mv{margin:8px 0 0;font-size:14px;color:var(--ink)}.gc .mv span{color:var(--mute);font-weight:700}
+.gm{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute);font-weight:700}
+.sm{display:flex;gap:4px}.sm i{font-style:normal;width:22px;height:22px;border-radius:999px;display:grid;place-items:center;font-size:11px;background:var(--soft);color:var(--mute)}.sm i.y{background:var(--ink);color:var(--bg)}
+.req{font-weight:500;letter-spacing:0;opacity:.8;margin-left:4px}
+.smart{margin:22px 0 -4px;font:800 17px 'Shippori Mincho B1',serif;color:var(--ink)}.smart b{font-size:20px}
+#gvL{margin:0}#gvL dd{margin:2px 0 0;font-size:16px;white-space:pre-wrap}#gvL dd.none{color:var(--mute);font-style:italic}
+.ctr{display:flex;align-items:center;gap:6px;flex:none}
+.ib.gedit{box-shadow:none;background:none;min-width:32px;min-height:32px;padding:0;color:var(--mute);display:grid;place-items:center}.ib.gedit svg{width:17px;height:17px}
+.err{color:var(--red);font-size:14px;font-weight:700;margin-top:6px}
+.wpick{display:grid;gap:10px}.wpick .pg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wpick .lagb{min-height:32px!important;font-size:13px!important;font-weight:500}.wpick .lagb:before{content:'↳ ';opacity:.6}.wpick button{box-shadow:none;background:var(--soft);color:var(--mute);min-height:38px;font-size:14px;padding:0 14px}.wpick button.sel{background:var(--ink);color:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pop input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px}
+#pop .ib{box-shadow:none;background:var(--soft);min-width:36px;min-height:36px;padding:0;font-size:14px;color:var(--mute);display:grid;place-items:center}
+#pop .ib svg{width:18px;height:18px}
+#pop label.lbl,#pop .lbl{display:block;margin:14px 0 6px}
+#pop textarea{font:inherit;font-size:16px;color:inherit;background:var(--soft);border:0;border-radius:12px;padding:10px 12px;width:100%;resize:none}
+.step{display:flex;align-items:center;gap:14px}.step .ib{min-width:44px!important;min-height:44px!important;font-size:22px!important;color:var(--ink)!important}
+.step output{font:800 26px 'Shippori Mincho B1',serif;min-width:1.4em;text-align:center}
+#pop .primary{display:block;width:100%;margin-top:20px;background:var(--ink);color:var(--bg);box-shadow:none;min-height:50px}
+#pop .danger{display:block;width:100%;margin-top:8px;background:none;box-shadow:none;color:var(--red);font-weight:700}
+.addh{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 10px;background:none;box-shadow:none;color:var(--mute);border:1.5px dashed var(--line);border-radius:12px;min-height:48px}
+.addh svg{width:18px;height:18px}
+.grp{display:flex;align-items:center;gap:10px;margin:8px 4px -2px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}.grp:after{content:"";flex:1;height:1px;background:var(--line)}
+.grp:first-child{margin-top:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 64 56" aria-hidden="true"><path fill="currentColor" d="M2 6q30 4 60 0v7q-30 3-60 0z"/><rect fill="currentColor" x="6" y="17" width="52" height="5"/><rect fill="currentColor" x="12" y="11" width="6" height="45"/><rect fill="currentColor" x="46" y="11" width="6" height="45"/><rect fill="currentColor" x="29" y="13" width="6" height="9"/></svg>WIG</h1>
+  <div class="week"><button class="ghost" id="prev" aria-label="Previous week">‹</button><span id="wk">This week</span><button class="ghost" id="next" aria-label="Next week">›</button></div>
+  <button id="editBtn" hidden>Edit</button>
+</header>
+<div id="banner">Sample data: nothing you do here is saved.</div>
+<div id="editor"></div>
+<div class="tab" data-tab="habits">
+<div class="seg" id="seg"></div>
+<div class="board" id="dots"></div>
+<div class="pager" id="pager"></div>
+</div>
+<div class="tab" data-tab="cal"><div id="cal"></div></div>
+<div class="tab" data-tab="wigs">
+<div class="wigbar" id="wigbar"></div>
+<div class="cards" id="wigs"></div>
+<h2>Lag measures</h2>
+<div class="cards" id="lags"></div>
+</div>
+<p class="note" id="note"></p>
+<button id="demoBtn" hidden>Preview with sample data</button>
+</main>
+<nav class="tabs" aria-label="Sections"><button data-go="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.2l2.8 2.8L16.2 9.4"/></svg>Habits</button><button data-go="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button><button data-go="wigs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Goals</button></nav>
+<div id="scrim"></div>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="popT" aria-hidden="true">
+<div id="popView"><div class="ph"><h3 id="popT"></h3><div class="pa"><button class="ghost ib" id="popEdit" aria-label="Edit habit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="ghost ib" id="popClose" aria-label="Close">✕</button></div></div>
+<div class="lbl">What counts</div><p id="popD"></p><div class="lbl">Times a week</div><p id="popN"></p><div class="lbl">Feeds</div><p id="popF"></p></div>
+<form id="popForm" hidden><div class="ph"><h3 id="popFT">Edit habit</h3><button type="button" class="ghost ib" id="popCancel" aria-label="Cancel">✕</button></div>
+<label class="lbl" for="fName">Habit</label><input id="fName" required autocomplete="off" placeholder="e.g. Strength">
+<label class="lbl" for="fDef">What counts</label><textarea id="fDef" rows="2" placeholder="e.g. 45+ minutes of lifting"></textarea>
+<div class="lbl">WIG it feeds <span class="req">required</span></div><div class="wpick" id="fWig"></div><div class="err" id="fWigErr" hidden>Pick the WIG this habit moves.</div>
+<div class="lbl">Times a week</div><div class="step"><button type="button" class="ib" data-step="-1" aria-label="Fewer">−</button><output id="fN">4</output><button type="button" class="ib" data-step="1" aria-label="More">+</button></div>
+<button class="primary" id="fSave">Save</button><button type="button" class="danger" id="fDel">Delete habit</button></form>
+<div id="goalView" hidden><div class="ph"><h3 id="gvT"></h3><div class="pa"><button class="ghost ib" id="gvEdit" aria-label="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="ghost ib" id="gvClose" aria-label="Close">✕</button></div></div><dl id="gvL"></dl></div>
+<form id="goalForm" hidden><div class="ph"><h3 id="gFT">Edit WIG</h3><button type="button" class="ghost ib" id="gCancel" aria-label="Cancel">✕</button></div>
+<label class="lbl" for="gName">Name</label><input id="gName" required autocomplete="off" placeholder="e.g. Grow Sumo MRR">
+<label class="lbl" for="gDone">Done when <span class="req">specific and measurable</span></label><textarea id="gDone" rows="2" required placeholder="e.g. MRR hits $50k in Stripe"></textarea>
+<div id="gRelW"><label class="lbl" for="gRel">How it helps the WIG</label><textarea id="gRel" rows="2" placeholder="e.g. Every 10 calls books about $1k of MRR"></textarea></div>
+<label class="lbl" for="gTo">Due date</label><input id="gTo" type="date" required>
+<button class="primary">Save</button><button type="button" class="danger" id="gDel">Delete</button></form>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>addD(day0(d),-((d.getDay()+6)%7));
+const daysBetween=(a,b)=>Math.round((day0(b)-day0(a))/864e5); // b - a
+const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const fmtY=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+const fmtN=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString();
+const sgn=v=>(v>0?'+':v<0?'−':'±')+fmtN(Math.abs(v));
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+const DEFAULT={goals:[
+  {id:'w1',kind:'WIG',name:'Business WIG',start:null,target:null,current:null,from:'',to:'',log:[]},
+  {id:'w2',kind:'WIG',name:'Health WIG',start:null,target:null,current:null,from:'',to:'',log:[]}],
+ leads:[['Strength',4],['Cardio',4],['Cals',5],['Protein',5],['Task 0 - 3 Star 0',5],['Inbox 0',5],['Vitamins (x2)',5]].map(([name,target],i)=>({id:'l'+i,name,target,since:'',def:name==='Strength'?'45+ minutes of lifting':name==='Protein'?'140 g or more':''}))};
+
+let cfg=structuredClone(DEFAULT), cfgLoaded=false, db=null;
+let week=monday(new Date());
+const weeks={};              // monday ymd -> {checks:{leadId:[7 bools]}}
+const habitWig=l=>{const g=cfg.goals.find(x=>x.kind==='LAG'&&x.id===l.lag);return g?g.wig:l.wig};
+const BUF=90; // 90–99% is the yellow buffer zone
+let pageIdx=0;
+{let sx=0,sy=0,on=false;const tab=document.querySelector('.tab[data-tab=habits]');
+tab.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('.sheet'))return;on=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+tab.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const n=Math.max(0,Math.min(PERIODS.length-1,per+(dx<0?1:-1)));if(n!==per){per=n;render(true);navigator.vibrate?.(8)}},{passive:true});}
+let editing=false, draft=null, per=1, selWig=null;
+
+const LS='wig-scoreboard-v1';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch{return null}};
+const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify({cfg,weeks}))}catch{}};
+
+const isCurrent=()=>+week===+monday(new Date());
+// The day the scoreboard is "as of": today, or the Sunday of a past week.
+const asOf=()=>isCurrent()?day0(new Date()):addD(week,6);
+// Rolling windows ending today (Kyler: ignore the calendar). Month = last 30 days, Quarter = last 90, Year = last 365.
+const PERIODS=[['Month',d=>addD(d,-29)],['Quarter',d=>addD(d,-89)],['Year',d=>addD(d,-364)]];
+
+// ---------- month calendar ----------
+function dayScore(d){ // done ÷ the day's share of weekly targets, across habits active that day
+  const act=cfg.leads.filter(l=>leadSince(l)<=d);if(!act.length)return null;
+  const exp=act.reduce((a,l)=>a+(+l.target||0),0)/7;if(!exp)return null;
+  const m=monday(d),c=weeks[ymd(m)]?.checks||{},i=daysBetween(m,d);
+  return act.reduce((a,l)=>a+(c[l.id]?.[i]?1:0),0)/exp;
+}
+function renderCal(){
+  const t=day0(new Date());let first=t;for(const l of cfg.leads){const s=leadSince(l);if(s<first)first=s}
+  const out=[];for(let m=new Date(t.getFullYear(),t.getMonth(),1);m>=new Date(first.getFullYear(),first.getMonth(),1);m=new Date(m.getFullYear(),m.getMonth()-1,1)){
+    const n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),lead=(m.getDay()+6)%7;let cells='';
+    for(let k=0;k<lead;k++)cells+='<span></span>';
+    for(let k=1;k<=n;k++){const d=new Date(m.getFullYear(),m.getMonth(),k),fut=d>t||d<first,tod=+d===+t;let cl='';
+      if(!fut){const sc=dayScore(d);if(sc!=null)cl=sc>=1?'up':sc>=.6?'mid':'down'}
+      cells+=`<button class="md ${fut?'fut':''} ${tod?'tod':''}" ${fut?'disabled':''} data-day="${ymd(d)}"><span>${k}</span><i class="${cl}"></i></button>`}
+    out.push(`<section class="mon"><h3>${m.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><div class="mgrid">${DAYS.map(x=>`<div class="dh">${x[0]}</div>`).join('')}${cells}</div></section>`)}
+  $('cal').innerHTML=out.join('');
+}
+// ---------- lead pace ----------
+function leadSince(l){
+  if(l.since) return parse(l.since);
+  let first=null;
+  for(const k in weeks){const c=weeks[k].checks?.[l.id];if(!c)continue;const i=c.findIndex(Boolean);if(i<0)continue;const d=addD(parse(k),i);if(!first||d<first)first=d}
+  const t=new Date();t.setHours(0,0,0,0);return first||t;
+}
+function doneBetween(l,a,b){ // inclusive dates
+  let n=0;
+  for(const k in weeks){const c=weeks[k].checks?.[l.id];if(!c)continue;const m=parse(k);
+    for(let i=0;i<7;i++){if(!c[i])continue;const d=addD(m,i);if(d>=a&&d<=b)n++}}
+  return n;
+}
+function leadPeriods(l){
+  const end=asOf(), since=leadSince(l), t=+l.target||0;
+  return PERIODS.map(([name,startOf])=>{
+    const a=new Date(Math.max(startOf(end),since));
+    const days=Math.max(0,daysBetween(a,end)+1);
+    const done=doneBetween(l,a,end), exp=t*days/7; // today counts from the start of the day
+    const diff=done-Math.floor(exp+1e-9);
+    return {name,done,exp,diff,on:diff>=0,days};
+  });
+}
+
+// ---------- goal pace ----------
+function goalInfo(g){
+  const s=num(g.start),t=num(g.target),c=num(g.current);
+  if(s==null||t==null||!g.from||!g.to) return {set:false};
+  const A=parse(g.from),B=parse(g.to),end=asOf();
+  const span=Math.max(1,daysBetween(A,B)), rate=(t-s)/span, dir=Math.sign(t-s)||1;
+  const shouldAt=d=>s+rate*Math.min(span,Math.max(0,daysBetween(A,d)));
+  const valAt=d=>{ // last logged value on or before d
+    let v=null,vd=null;for(const e of (g.log||[])){const ed=parse(e.d);if(ed<=d&&(!vd||ed>=vd)){vd=ed;v=e.v}}
+    return v??s;
+  };
+  const now=isCurrent()?(c??valAt(end)):valAt(end);
+  const should=shouldAt(end), f=Math.min(1,Math.max(0,daysBetween(A,end)/span));
+  const prog=Math.min(1,Math.max(0,(now-s)/((t-s)||1)));
+  const hit=(now-t)*dir>=0;
+  const overall={name:'Overall',diff:(now-should)*dir,on:hit||(now-should)*dir>=0};
+  const periods=PERIODS.map(([name,startOf])=>{
+    const a=new Date(Math.max(startOf(end),A));
+    if(a>end) return {name,diff:0,on:true,empty:true};
+    const base=valAt(addD(a,-1)), baseShould=shouldAt(addD(a,-1));
+    const gained=(now-base)*dir, need=(should-baseShould)*dir;
+    return {name,diff:gained-need,on:gained>=need-1e-9,gained,need};
+  });
+  return {set:true,now,should,f,prog,hit,overall,periods,t};
+}
+
+// ---------- render ----------
+const chip=p=>`<span class="chip ${p.empty?'nil':p.on?'up':'down'}" title="${p.name}${p.exp!=null?`: ${p.done} done, ${fmtN(p.exp)} expected so far`:''}">${p.empty?'–':sgn(Math.round(p.diff*10)/10)}</span>`;
+const AB={Month:'Mo',Quarter:'Qtr',Year:'Yr',Overall:'All'};
+
+function render(skipEditor){
+  const end=asOf(), wd=weeks[ymd(week)]||{checks:{}};
+  $('wk').textContent=isCurrent()?'This week':fmtD(week)+' – '+fmtD(addD(week,6));
+  $('next').disabled=isCurrent();
+  $('editBtn').textContent=editing?'Done':'Edit';
+
+  // leads
+  const rows=cfg.leads.map(l=>({l,ps:leadPeriods(l)}));if(popId&&popId!=='new'&&popId!=='goal'&&!cfg.leads.some(l=>l.id===popId))closePop();
+  // hero: % of pace per period across all leads
+  $('seg').innerHTML=PERIODS.map(([name],i)=>`<button class="${i===per?'sel':''}" data-per="${i}" aria-pressed="${i===per}">${name}</button>`).join('');
+  const wigL=cfg.goals.filter(x=>x.kind==='WIG'),pace=rs=>rs.length?Math.round(rs.reduce((a,r)=>{const k=+r.l.target||1;return a+(r.ps[per].exp?r.ps[per].done/r.ps[per].exp:1)},0)/rs.length*100):null; // one-week on-pace cushion keeps new habits from swinging wildly
+  const today=isCurrent()?(new Date().getDay()+6)%7:7;
+  const byName=(a,b)=>a.l.name.localeCompare(b.l.name,undefined,{sensitivity:'base'});
+  const pages=wigL.map(w=>({w,name:w.name||'Untitled',rs:rows.filter(r=>habitWig(r.l)===w.id).sort(byName)}));
+  const loose=rows.filter(r=>!wigL.some(w=>w.id===habitWig(r.l))).sort(byName);if(loose.length||!pages.length)pages.push({name:pages.length?'No WIG':'All habits',rs:loose});
+  const dayh=`<div class="dayh">${DAYS.map((d,i)=>`<div class="${i===today?'today':''}">${d.slice(0,1)}<br><i>${addD(week,i).getDate()}</i></div>`).join('')}</div>`;
+  const hrow=({l,ps})=>{const ch=wd.checks[l.id]||[];return `<div class="hb"><div class="t"><button class="hname" data-def="${esc(l.id)}" aria-haspopup="dialog">${esc(l.name)}<span class="tw" aria-label="${+l.target||0} times a week"><b>${+l.target||0}</b>/wk</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pcs">${chip(ps[per])}</div></div><div class="cells">${DAYS.map((d,i)=>{const fut=isCurrent()&&i>today;return `<button class="cell ${ch[i]?'x':''} ${i===today?'today':''}" data-l="${esc(l.id)}" data-d="${i}" ${fut?'disabled':''} aria-label="${esc(l.name)} ${d}" aria-pressed="${!!ch[i]}">${ch[i]?CHECK:''}</button>`}).join('')}</div></div>`};
+  const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  pageIdx=Math.min(pageIdx,pages.length-1);
+  const cls=pct=>pct==null?'':pct>=100?'up':pct>=BUF?'mid':'down';
+  $('dots').innerHTML=pages.filter(pg=>pg.w||pg.rs.length).map(pg=>{const pct=pace(pg.rs);return `<button class="stat ${cls(pct)}" ${pg.w?`data-towig="${esc(pg.w.id)}"`:''}><span>${esc(pg.name)}</span><b>${pct==null?'–':pct+'%'}</b></button>`}).join('');
+  $('dots').style.setProperty('--n',Math.min(3,Math.max(1,$('dots').children.length)));
+  $('pager').innerHTML=pages.map(pg=>`<section class="page" aria-label="${esc(pg.name)}"><div class="grp">${esc(pg.name)}</div>
+    <div class="list">${dayh}${pg.rs.map(hrow).join('')||'<div class="none">No habits for this WIG yet.</div>'}</div></section>`).join('')+`<button class="addh" data-addwig="">${PLUS}Add habit</button>`;
+  
+
+  renderCal();
+  // goals
+  const todayS=ymd(new Date());
+  const card=x=>`<div class="card gc ${x.hit?'hitd':''}" data-gview="${esc(x.id)}" role="button" tabindex="0"><div class="gt"><h3>${esc(x.name)||'Untitled'}</h3><button class="ck ${x.hit?'on':''}" data-hit="${esc(x.id)}" aria-pressed="${!!x.hit}" aria-label="${x.hit?'Mark not done':'Mark done'}: ${esc(x.name)}">${CHECK}</button></div>
+    ${x.done?`<p class="dw">${esc(x.done)}</p>`:''}
+    ${x.kind==='LAG'&&x.rel?`<p class="mv"><span>Helps the WIG:</span> ${esc(x.rel)}</p>`:''}
+    <div class="gm">${x.hit?`<span class="hitl">Done ${esc(fmtY(parse(x.hit)))}</span>`:x.to?`<span>Due ${esc(fmtY(parse(x.to)))}</span>${x.to<todayS?'<span class="od">Overdue</span>':''}`:''}</div></div>`;
+  const wigs=cfg.goals.filter(x=>x.kind==='WIG');
+  if(!wigs.some(w=>w.id===selWig))selWig=wigs[0]?.id||null;
+  $('wigbar').innerHTML=wigs.map(w=>`<button class="wtab ${w.id===selWig?'sel':''}" data-wig="${esc(w.id)}" aria-pressed="${w.id===selWig}">${esc(w.name)||'Untitled'}</button>`).join('')+`<button class="wtab add" id="addWig" aria-label="Add WIG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`;
+  const w=wigs.find(x=>x.id===selWig);
+  $('wigs').innerHTML=w?card(w):'<div class="empty">No WIGs yet. Tap + to add one.</div>';
+  const lags=cfg.goals.filter(x=>x.kind==='LAG'&&(x.wig===selWig||(!wigs.some(v=>v.id===x.wig)&&selWig===wigs[0]?.id))).sort((a,b)=>(a.to||'9999').localeCompare(b.to||'9999')); // soonest due first
+  $('lags').innerHTML=(w?lags.map(card).join('')+`<button class="addh" id="addLag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add lag measure</button>`:'');
+  $('note').textContent='';
+  if(!skipEditor)renderEditor();
+}
+
+function renderEditor(){
+  if(!editing){$('editor').innerHTML='';return}
+  const d=draft;
+  const gRow=(x,i)=>`<div class="row" style="--n:5"><input class="full" data-k="goals.${i}.name" value="${esc(x.name)}" placeholder="${x.kind==='WIG'?'WIG, e.g. Revenue to $50k MRR':'Lag, e.g. Weight (lb)'}" aria-label="Name"><input type="number" step="any" data-k="goals.${i}.start" value="${x.start??''}" placeholder="Start" aria-label="Start value"><input type="number" step="any" data-k="goals.${i}.target" value="${x.target??''}" placeholder="Target" aria-label="Target value"><input type="date" data-k="goals.${i}.from" value="${esc(x.from)}" aria-label="Start date"><input type="date" data-k="goals.${i}.to" value="${esc(x.to)}" aria-label="Deadline"><input type="number" step="any" data-k="goals.${i}.current" value="${x.current??''}" placeholder="Now" aria-label="Current value"><button data-del="goals.${i}" aria-label="Remove">✕</button></div>`;
+  const hdr=`<div class="row" style="--n:5"><span class="lbl hd">Name</span><span class="lbl hd">Start</span><span class="lbl hd">Target</span><span class="lbl hd">Start date</span><span class="lbl hd">Deadline</span><span class="lbl hd">Now</span><span></span></div>`;
+  const sect=k=>d.goals.map((x,i)=>[x,i]).filter(([x])=>x.kind===k);
+  $('editor').innerHTML=`<div class="edit"><h3>WIGs</h3>${hdr}${sect('WIG').map(([x,i])=>gRow(x,i)).join('')}<button data-add="WIG">Add WIG</button>
+  <h3>Lag measures</h3>${sect('LAG').map(([x,i])=>gRow(x,i)).join('')}<button data-add="LAG">Add lag measure</button>
+  <h3>Habits</h3><div class="row" style="--n:2"><span class="lbl hd">Habit</span><span class="lbl hd">Times a week</span><span class="lbl hd">Pace counts from</span><span></span></div>${d.leads.map((l,i)=>`<div class="row" style="--n:2"><input data-k="leads.${i}.name" value="${esc(l.name)}" placeholder="Habit" aria-label="Habit name" class="full"><input type="number" min="1" max="7" data-k="leads.${i}.target" value="${l.target}" aria-label="Times per week"><input type="date" data-k="leads.${i}.since" value="${esc(l.since||'')}" aria-label="Pace counts from"><button data-del="leads.${i}" aria-label="Remove">✕</button></div>`).join('')}<button data-add="LEAD">Add habit</button>
+  <p class="note">A WIG or lag's pace is a straight line from Start on the start date to Target on the deadline. Each Log saves a dated value, which is how month, quarter and year pace are worked out. A habit's pace counts from its "pace counts from" date, or from the first week you checked it off.</p></div>`;
+}
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.cell');
+  if(c&&!c.disabled){const k=ymd(week),w=weeks[k]||(weeks[k]={checks:{}});const a=(w.checks[c.dataset.l]||Array(7).fill(false)).slice();a[+c.dataset.d]=!a[+c.dataset.d];w.checks={...w.checks,[c.dataset.l]:a};saveWeek(k);render(true);return}
+  const add=e.target.closest('[data-add]');
+  if(add){const t=add.dataset.add;if(t==='LEAD')draft.leads.push({id:uid(),name:'',target:3,since:ymd(new Date()),def:''});else draft.goals.push({id:uid(),kind:t,name:'',start:null,target:null,current:null,from:ymd(new Date()),to:'',log:[]});commitDraft();return}
+  const ps_=e.target.closest('[data-per]');if(ps_){per=+ps_.dataset.per;render(true);return}
+  const dy=e.target.closest('[data-day]');if(dy&&!dy.disabled){week=monday(parse(dy.dataset.day));render();document.querySelector('nav.tabs [data-go=habits]').click();return}
+  const tw=e.target.closest('[data-towig]');if(tw){selWig=tw.dataset.towig;render(true);document.querySelector('nav.tabs [data-go=wigs]').click();return}
+  const hn=e.target.closest('[data-def]');if(hn){openPop(hn.dataset.def);return}
+  const ah=e.target.closest('[data-addwig]');if(ah){e.stopPropagation();openForm(null,ah.dataset.addwig);return}
+  const dp=e.target.closest('[data-page]');if(dp){pageIdx=+dp.dataset.page;$('pager').scrollTo({left:pageIdx*$('pager').clientWidth,behavior:'smooth'});return}
+  const wt=e.target.closest('[data-wig]');if(wt){selWig=wt.dataset.wig;render(true);return}
+  if(e.target.closest('#addWig')){e.stopPropagation();openGoalForm(null,'WIG');return}
+  if(e.target.closest('#addLag')){e.stopPropagation();openGoalForm(null,'LAG');return}
+  const hb=e.target.closest('[data-hit]');if(hb){e.stopPropagation();const g=cfg.goals.find(x=>x.id===hb.dataset.hit);if(g){if(g.hit)delete g.hit;else g.hit=ymd(new Date());saveCfg();render(true)}return}
+  const gv=e.target.closest('[data-gview]');if(gv){e.stopPropagation();openGoalView(gv.dataset.gview);return}
+  if(e.target.closest('#popClose')){closePop();return}
+  if(popId&&!e.target.closest('#pop'))closePop();
+  const del=e.target.closest('[data-del]');
+  if(del){const [k,i]=del.dataset.del.split('.');draft[k].splice(+i,1);commitDraft();return}
+});
+const logValue=(g,v)=>{g.current=v;if(v==null)return;const t=ymd(new Date());g.log=(g.log||[]).filter(e=>e.d!==t);g.log.push({d:t,v});};
+const setField=e=>{
+  const k=e.target.dataset.k;if(!k||!draft)return false;
+  const [a,i,f]=k.split('.');let v=e.target.value;
+  if(['start','target','current'].includes(f))v=num(v);
+  if(a==='leads'&&f==='target')v=Math.max(1,Math.min(7,+v||1));
+  draft[a][+i][f]=v;return true;
+};
+document.addEventListener('input',setField);
+document.addEventListener('change',e=>{if(!setField(e))return;const k=e.target.dataset.k;if(k.endsWith('.current')){const g=draft.goals[+k.split('.')[1]];logValue(g,g.current)}commitDraft(true)});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('.upd');if(!f)return;e.preventDefault();
+  const g=cfg.goals.find(x=>x.id===f.dataset.g);if(!g)return;
+  logValue(g,num(f.querySelector('input').value));
+  if(draft){const d=draft.goals.find(x=>x.id===g.id);if(d){d.current=g.current;d.log=structuredClone(g.log)}}
+  saveCfg();render();
+});
+$('editBtn').onclick=()=>{editing=!editing;draft=editing?structuredClone(cfg):null;render()};
+$('prev').onclick=()=>{week=addD(week,-7);render()};
+$('next').onclick=()=>{if(isCurrent())return;week=addD(week,7);render()};
+
+function commitDraft(keepFocus){cfg=structuredClone(draft);saveCfg();if(!keepFocus){$('editor').innerHTML=''}render(keepFocus)}
+
+let popId=null;
+function showSheet(){$('pop').classList.add('show');$('pop').setAttribute('aria-hidden','false');$('scrim').classList.add('show')}
+function openPop(id){
+  const l=cfg.leads.find(x=>x.id===id);if(!l)return;popId=id;
+  $('popView').hidden=false;$('popForm').hidden=true;$('goalForm').hidden=true;$('goalView').hidden=true;
+  $('popT').textContent=l.name||'Habit';
+  const d=(l.def||'').trim();$('popD').textContent=d||'Not defined yet.';$('popD').className=d?'':'none';
+  $('popN').textContent=(+l.target||0)+'× a week';
+  const fl=cfg.goals.find(x=>x.id===l.lag),fw=cfg.goals.find(x=>x.id===habitWig(l));$('popF').textContent=[fw?.name,fl?.name].filter(Boolean).join(' › ')||'Not linked yet';
+  showSheet();
+}
+function openForm(id,presetWig){
+  const l=id?cfg.leads.find(x=>x.id===id):null;popId=id||'new';delArmed=false;
+  $('popView').hidden=true;$('popForm').hidden=false;$('goalForm').hidden=true;$('goalView').hidden=true;
+  $('popFT').textContent=l?'Edit habit':'New habit';
+  $('fName').value=l?.name||'';$('fDef').value=l?.def||'';$('fN').value=$('fN').textContent=String(l?(+l.target||1):4);
+  fWig={wig:l?habitWig(l)||'':(presetWig||''),lag:l?.lag||''};fWig.lag0=fWig.lag;fWig.lag0w=fWig.wig;$('fWigErr').hidden=true;drawWig();
+  $('fDel').hidden=!l;$('fDel').textContent='Delete habit';
+  showSheet();if(!l)setTimeout(()=>$('fName').focus(),260);
+}
+let fWig={wig:'',lag:''}; // the WIG (and optionally the lag) a habit feeds
+function drawWig(){const ws=cfg.goals.filter(x=>x.kind==='WIG');$('fWig').innerHTML=ws.map(w=>`<div class="pg"><button type="button" class="${fWig.wig===w.id?'sel':''}" data-fwig="${esc(w.id)}">${esc(w.name)||'Untitled'}</button></div>`).join('')||'<span class="lbl">Add a WIG on the Goals tab first</span>'}
+$('fWig').addEventListener('click',e=>{const b=e.target.closest('[data-fwig]');if(!b)return;e.stopPropagation();$('fWigErr').hidden=true;const w=b.dataset.fwig;fWig=fWig.wig===w?{wig:'',lag:''}:{wig:w,lag:fWig.wig===w?fWig.lag:(fWig.lag0w===w?fWig.lag0:'')};drawWig()});
+let delArmed=false, gEdit=null, gDelArmed=false;
+const GF=[['gDone','done'],['gRel','rel']];
+function openGoalView(id){const g=cfg.goals.find(x=>x.id===id);if(!g)return;gEdit=g.id;popId='goal';
+  $('popView').hidden=true;$('popForm').hidden=true;$('goalForm').hidden=true;$('goalView').hidden=false;$('gvT').textContent=g.name||'Untitled';
+  const rows=[['Done when',g.done],...(g.kind==='LAG'?[['How it helps the WIG',g.rel]]:[]),['Due',g.to&&fmtY(parse(g.to))]];
+  $('gvL').innerHTML=rows.map(([k,v])=>`<dt class="lbl">${k}</dt><dd class="${v?'':'none'}">${esc(v||'Not set')}</dd>`).join('');showSheet()}
+$('gvEdit').onclick=e=>{e.stopPropagation();openGoalForm(gEdit)};
+$('gvClose').onclick=e=>{e.stopPropagation();closePop()};
+function openGoalForm(id,kind){
+  const g=id?cfg.goals.find(x=>x.id===id):null;gEdit=g?g.id:{kind};gDelArmed=false;popId='goal';
+  const k=g?g.kind:kind,label=k==='WIG'?'WIG':'lag measure';
+  $('popView').hidden=true;$('popForm').hidden=true;$('goalView').hidden=true;$('goalForm').hidden=false;
+  $('gFT').textContent=(g?'Edit ':'New ')+label;
+  $('gName').value=g?.name||'';
+  for(const [id,k] of GF)$(id).value=g?.[k]||'';
+  $('gRelW').hidden=k!=='LAG';$('gRel').required=k==='LAG';
+  $('gTo').value=g?.to||'';
+  $('gDel').hidden=!g;$('gDel').textContent='Delete '+label;
+  showSheet();if(!g)setTimeout(()=>$('gName').focus(),260);
+}
+$('gCancel').onclick=e=>{e.stopPropagation();closePop()};
+$('goalForm').onsubmit=e=>{e.preventDefault();const name=$('gName').value.trim();if(!name)return;
+  const f={name,to:$('gTo').value};for(const [id,k] of GF)f[k]=$(id).value.trim();
+  if(typeof gEdit==='string'){const g=cfg.goals.find(x=>x.id===gEdit);if(g)Object.assign(g,f)}
+  else{const g={id:uid(),kind:gEdit.kind,from:ymd(new Date()),...f};if(g.kind==='LAG')g.wig=selWig;else selWig=g.id;cfg.goals.push(g)}
+  saveCfg();render();openGoalView(typeof gEdit==='string'?gEdit:cfg.goals[cfg.goals.length-1].id)};
+$('gDel').onclick=e=>{e.stopPropagation();const g=cfg.goals.find(x=>x.id===gEdit);if(!g)return;
+  if(!gDelArmed){gDelArmed=true;$('gDel').textContent=g.kind==='WIG'?'Tap again (its lags go too)':'Tap again to delete';return}
+  cfg.goals=cfg.goals.filter(x=>x.id!==g.id&&!(g.kind==='WIG'&&x.wig===g.id));saveCfg();closePop();render()};
+$('popEdit').onclick=e=>{e.stopPropagation();openForm(popId)};
+$('popCancel').onclick=e=>{e.stopPropagation();popId&&popId!=='new'?openPop(popId):closePop()};
+$('popForm').addEventListener('click',e=>{const st=e.target.closest('[data-step]');if(!st)return;const n=Math.min(7,Math.max(1,(+$('fN').textContent||1)+ +st.dataset.step));$('fN').textContent=$('fN').value=String(n)});
+$('popForm').onsubmit=e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;
+  if(!fWig.wig&&cfg.goals.some(x=>x.kind==='WIG')){$('fWigErr').hidden=false;$('fWig').scrollIntoView({block:'center',behavior:'smooth'});return}
+  const def=$('fDef').value.trim(),target=+$('fN').textContent||1;
+  if(popId==='new'){const l={id:uid(),name,def,target,wig:fWig.wig,lag:fWig.lag,since:ymd(new Date())};cfg.leads.push(l);saveCfg();render();openPop(l.id)}
+  else{const l=cfg.leads.find(x=>x.id===popId);if(l){Object.assign(l,{name,def,target,wig:fWig.wig,lag:fWig.lag});saveCfg();render();openPop(l.id)}}};
+$('fDel').onclick=e=>{e.stopPropagation();if(!delArmed){delArmed=true;$('fDel').textContent='Tap again to delete';return}
+  cfg.leads=cfg.leads.filter(x=>x.id!==popId);saveCfg();closePop();render()};
+function closePop(){popId=null;$('pop').classList.remove('show');$('pop').setAttribute('aria-hidden','true');$('scrim').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popId)closePop();if(e.key==='Enter'&&e.target.matches?.('[data-gview]'))openGoalView(e.target.dataset.gview)});
+
+
+// ---------- sample data preview ----------
+let stash=null;
+function demoData(){
+  const H=[['Strength',4,1.1,1.05,1.15,'45+ minutes of lifting'],['Cardio',4,.8,1.05,1,'30+ minutes, heart rate in zone 2 or higher'],['Cals',5,1,1,.7,'Within 150 of the calorie target'],['Protein',5,.9,.85,1.1,'140 g or more'],['Task 0 - 3 Star 0',5,.7,.6,.5,'Task inbox empty and no 3-star tasks left'],['Inbox 0',5,1.1,1.15,1.2,'Email inbox at zero before bed'],['Vitamins (x2)',5,1,1.1,.85,'Morning and evening vitamins taken']];
+  const leads=H.map(([name,target,,,,def],i)=>({id:'d'+i,name,target,since:'2026-01-01',def,lag:i===4||i===5?'g3':'g4'}));
+  const wk={},cur=monday(new Date()),prev=addD(cur,-7);
+  for(let m=monday(new Date(2026,0,1)),n=0;m<=cur;m=addD(m,7),n++){
+    const checks={};
+    const now=new Date(),qs=new Date(now.getFullYear(),now.getMonth()-now.getMonth()%3,1),ms=new Date(now.getFullYear(),now.getMonth(),1);
+    H.forEach(([,t,yr,q,mo],i)=>{
+      const isCur=+m===+cur,mid=addD(m,3),mult=mid>=ms||isCur?mo:mid>=qs?q:yr;
+      const days=isCur?(now.getDay()+6)%7+1:7;
+      let c=Math.round(t*mult*days/7+(mid>=qs?0:((n+i)%3-1)*.6));c=Math.max(0,Math.min(days,c));
+      const a=Array(7).fill(false);for(let k=0;k<c;k++)a[Math.floor(k*days/c)]=true;checks['d'+i]=a;
+    });
+    wk[ymd(m)]={checks};
+  }
+  const L=(arr)=>arr.map(([d,v])=>({d,v}));
+  const pq=ymd(addD(new Date(new Date().getFullYear(),new Date().getMonth()-new Date().getMonth()%3,1),-1)),pw=ymd(addD(cur,-1)),pm=ymd(addD(new Date(new Date().getFullYear(),new Date().getMonth(),1),-1));
+  const goals=[
+    {id:'g1',kind:'WIG',name:'Billion dollar valuation',done:'Sumo valued at $1B or more',spec:'Recurring revenue from paying customers',meas:'MRR in Stripe ($k)',ach:'Pipeline covers 2x the gap',rel:'Funds the next hire and the raise',start:10,target:50,from:'2026-01-01',to:'2032-01-01',current:44,log:L([['2026-03-31',18],['2026-06-30',27],[pq,37.5],[pm,41.5]])},
+    {id:'g2',kind:'WIG',name:'Get to 12% body fat',done:'DEXA scan reads 12% or lower',meas:'DEXA body fat (%)',rel:'Energy for everything else',start:22,target:12,from:'2026-01-01',to:'2027-07-18',current:15.3,log:L([['2026-06-30',18.5],[pq,16.6],[pm,16]])},
+    {id:'g3',kind:'LAG',name:'Sales calls booked',wig:'g1',done:'120 qualified calls held',meas:'Calls in the CRM',rel:'Every 10 calls books about $1k of MRR',start:0,target:120,from:'2026-01-01',to:'2026-12-31',current:105,log:L([['2026-06-30',52],[pq,80],[pm,100]])},
+    {id:'g4',kind:'LAG',name:'Get to 15% body fat',wig:'g2',done:'Body fat at 15% or lower',rel:'The halfway step to 12%',start:205,target:185,from:'2026-01-01',to:'2027-03-25',current:186.8,log:L([['2026-06-30',196],[pq,190.5],[pm,187.5]])}];
+  return {cfg:{goals,leads},weeks:wk};
+}
+function setWeeks(src){for(const k of Object.keys(weeks))delete weeks[k];Object.assign(weeks,structuredClone(src))}
+function setDemo(on){
+  if(on===!!stash)return;
+  if(on){stash={cfg,weeks:structuredClone(weeks)};const d=demoData();cfg=d.cfg;setWeeks(d.weeks);editing=false;draft=null}
+  else{cfg=stash.cfg;setWeeks(stash.weeks);stash=null;editing=false;draft=null}
+  closePop();week=monday(new Date());
+  document.body.classList.toggle('demo',on);$('demoBtn').textContent='Back to my data';$('demoBtn').hidden=!on;
+  render();
+}
+$('demoBtn').onclick=()=>{setDemo(!stash);if(stash)history.replaceState(null,'','#sample');else history.replaceState(null,'',location.pathname+location.search)};
+
+// ---------- storage ----------
+let saving=Promise.resolve();
+const fail=err=>{$('note').textContent='Could not save: '+err.message};
+function saveCfg(){if(stash)return;lsSet();if(!db||!cfgLoaded)return;const data=structuredClone(cfg);saving=saving.then(()=>db.doc('app/config').set(data)).catch(fail)}
+function saveWeek(k){if(stash)return;lsSet();if(!db)return;const data={checks:weeks[k].checks};saving=saving.then(()=>db.doc('weeks/'+k).set(data)).catch(fail)}
+
+// one-time private setup: kylerbooth.com/wig#import=<base64url JSON>. Runs once per device storage; the hash never reaches the server.
+if(location.hash.startsWith('#import=')){try{const raw=location.hash.slice(8),id=raw.length+':'+raw.slice(-24);if(localStorage.getItem('wig-imported')!==id){const j=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/')))));localStorage.setItem(LS,JSON.stringify({cfg:j.cfg,weeks:j.weeks||{}}));localStorage.setItem('wig-imported',id)}}catch(e){console.warn('import failed',e)}}
+const local=lsGet();
+if(local){if(local.cfg)cfg=local.cfg;if(local.weeks)Object.assign(weeks,local.weeks)}
+render();
+if(location.hash==='#sample')setDemo(true); // hidden, for testing only
+
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch{db=null}
+  if(!db){cfgLoaded=true;render();return}
+  const t=setTimeout(()=>{$('note').textContent='Still connecting to your saved data…'},10000);
+  db.doc('app/config').onSnapshot(s=>{
+    clearTimeout(t);
+    if(stash){if(s.exists)stash.cfg=structuredClone(s.data());if(!s.metadata?.fromCache)cfgLoaded=true;return}
+    if(s.exists){cfg=structuredClone(s.data());if(editing&&!$('editor').contains(document.activeElement))draft=structuredClone(cfg)}
+    else if(!s.metadata?.fromCache&&!cfgLoaded&&local?.cfg){cfgLoaded=true;saveCfg()}
+    if(!s.metadata?.fromCache)cfgLoaded=true;
+    lsSet();render(true);
+  },err=>{clearTimeout(t);$('note').textContent='Could not load saved data: '+err.message});
+  db.collection('weeks').onSnapshot(q=>{
+    const tgt=stash?stash.weeks:weeks;for(const d of q.docs){tgt[d.id]={checks:{...(d.data().checks||{})}}}if(stash)return;
+    lsSet();render(true);
+  },()=>{});
+})();
+}
+</script>
+<script>
+{const set=t=>{document.body.dataset.tab=t;document.querySelectorAll('nav.tabs button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));try{localStorage.setItem('wig-tab',t)}catch(e){}scrollTo(0,0)};
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>set(b.dataset.go));
+let t='habits';try{t=localStorage.getItem('wig-tab')||t}catch(e){}set(['habits','cal','wigs'].includes(t)?t:'habits');}
+</script>
+</body>
+</html>
