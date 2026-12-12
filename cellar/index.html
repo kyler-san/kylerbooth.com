@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Cellar">
+<meta name="theme-color" content="#EFEFEA">
+<title>Booth Family Cellar</title>
+<link rel="apple-touch-icon" href="/cellar/icon.png">
+<link rel="icon" href="/cellar/icon-512.png">
+<script>
+// Cellar itself lives at a Claude artifact (its wine data is stored there).
+// This page gives it a home screen icon: open /cellar/#add in Safari to save it,
+// and every other visit forwards straight to the app.
+var APP = 'https://claude.ai/artifact/FrZXGfNH2UCHYqa4EEhZZ1';
+if (location.hash === '#add') history.replaceState(null, '', location.pathname);
+else location.replace(APP);
+</script>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#EFEFEA,#121316);color:light-dark(#1C1D21,#E9E7E0);font:16px/1.5 -apple-system,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:120px;height:120px;border-radius:27px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+h1{font:600 26px Georgia,serif;margin:22px 0 6px}
+p{margin:6px 0;color:light-dark(#5D6068,#A4A6AD)}
+a{color:light-dark(#27406B,#93ABDB);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<img src="/cellar/icon.png" alt="">
+<h1>Booth Family Cellar</h1>
+<p>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+<p><a href="https://claude.ai/artifact/FrZXGfNH2UCHYqa4EEhZZ1">Open the cellar</a></p>
+</main>
+</body>
+</html>
