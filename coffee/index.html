@@ -125,7 +125,7 @@ const M={
   double:{l:'Double',sub:'18 → 36 g',n:[['18 g','Coffee'],['36 g','Shot'],['2.5','Grind']],meta:'25–30 sec shot',fix:ESP_FIX,
    steps:[{t:'Grind <em>18 g</em> at 2.5'},{t:'Double basket. Level it, tamp flat.'},{t:'Lock it in. Cup on the scale, zero it.'},{t:'Start the shot',up:1,h:'Stop at <em>36 g</em>, around 25–30 sec. Then tap Finish.'}]}}},
  pour:{name:'Pour over',def:'mug',sizes:{
-  mug:{l:'Mug',sub:'12 oz',n:[['21 g','Coffee'],['350 g','Water'],['7.0','Grind']],meta:'About 3 min · makes ~10 oz',fix:FIX_POUR,steps:pour(21,350,'7.0',[45,210,350],[35,15,90])},
+  mug:{l:'Mug',sub:'16 oz',n:[['30 g','Coffee'],['500 g','Water'],['7.3','Grind']],meta:'About 3½ min · makes ~15 oz',fix:FIX_POUR,steps:pour(30,500,'7.3',[65,250,380,500],[35,15,15,100])},
   rambler:{l:'Rambler',sub:'20 oz',n:[['36 g','Coffee'],['600 g','Water'],['7.5','Grind']],meta:'About 4 min · makes ~19 oz',fix:FIX_POUR,steps:pour(36,600,'7.5',[80,300,450,600],[35,15,15,110])},
   bottle:{l:'Bottle',sub:'36 oz',n:[['2×32 g','Coffee'],['2×530 g','Water'],['7.4','Grind']],meta:'Two brews back to back · makes ~33 oz',fix:FIX_POUR,steps:[...pour(32,530,'7.4',[70,270,400,530],[35,15,15,100],[{t:'Warm the bottle',h:'Fill it with hot tap water. Dump it right before the coffee goes in.'}]),{t:'Pour it in the bottle, then brew again',h:'Tap Brew again for the second half.'}]}}},
  aero:{name:'AeroPress',def:'cup',sizes:{
