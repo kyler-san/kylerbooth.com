@@ -261,8 +261,8 @@ function drawLive() {
 
 async function loadState() {
   try { S = W.merge(await W.getState()); } catch (e) {}
-  // On a TV-sized screen, Deal switches this page to the live board (clock, busts, sounds).
-  if (S.started && BIG.matches) { location.replace("/wsop/tv/"); return; }
+  // On a TV-sized screen, Shuffle or Deal switches this page to the live board (seats, clock, busts, sounds).
+  if ((S.started || S.seating) && BIG.matches) { location.replace("/wsop/tv/"); return; }
   drawLive(); drawRsvp();
 }
 let liveRun = null;

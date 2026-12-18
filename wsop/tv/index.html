@@ -608,6 +608,8 @@ async function poll() {
     const key = JSON.stringify(st) + "|" + rsvps.length;
     const first = S === null;
     S = st;
+    // Before the game (or after Reset the tournament) the intro screen lives on the main page.
+    if (!S.started && !S.seating) { location.replace("/wsop/"); return; }
     if (key !== lastKey) { lastKey = key; render(); }
     const fid = S.feed ? S.feed.id : 0;
     if (first) { lastFeed = fid; lastIdx = S.started ? W.clock(S, W.now()).idx : null; }
