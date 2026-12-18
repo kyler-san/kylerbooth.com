@@ -78,6 +78,16 @@
   .deal b{color:var(--cream);font-weight:900}
   .pre .pot{margin-top:2.4vh;font-weight:900;font-size:3.1vw;text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
   .pre .pot b{color:var(--sun)}
+  .pre .info{display:flex;flex-direction:column;align-items:center}
+  @media (min-aspect-ratio: 3/2) { /* wide TV: wordmark on the left, the lineup on the right, so the screen is filled */
+    .pre:not(.seatscr){display:grid;grid-template-columns:40vw 56vw;align-content:center;justify-content:center;gap:0 1vw}
+    .pre:not(.seatscr) .wordmark{font-size:min(7.6vw,13vh);width:40vw}
+    .pre:not(.seatscr) .wordmark span{white-space:nowrap}
+    .pre:not(.seatscr) .poster{margin:0 0 4vh;gap:1.4vh}
+    .pre .bill{flex-wrap:nowrap;white-space:nowrap}
+    .pre .bill.xl{font-size:min(6.4vw,12vh)} .pre .bill.l{font-size:min(4.4vw,8vh)} .pre .bill.m{font-size:min(3.4vw,6vh)}
+    .pre .deal{font-size:2.3vw} .pre .pot{font-size:3.6vw;margin-top:3vh}
+  }
   .tables{display:grid;grid-auto-flow:column;gap:4vw;margin:3vh 0;text-align:left}
   .tables h3{margin:0 0 1vh;font-weight:900;font-size:2.6vw;color:var(--sun)}
   .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
@@ -161,7 +171,7 @@
   @keyframes glow{to{filter:drop-shadow(0 0 2.2vw rgba(63,224,197,.75))}}
   @keyframes bounce{0%,100%{transform:none}50%{transform:translateY(-1.4vh)}}
 
-  .snd{position:fixed;right:1.6vw;bottom:1.6vh;z-index:7;font:700 1.5vw/1.2 inherit;font-family:inherit;color:#fff;background:rgba(255,60,140,.85);border:0;border-radius:99px;padding:.7vw 1.4vw;cursor:pointer;box-shadow:0 0 2vw rgba(255,60,140,.5)}
+  .snd{position:fixed;right:1.6vw;top:1.6vh;z-index:7;font-family:inherit;font-weight:700;font-size:1.5vw;line-height:1.2;color:#fff;background:rgba(255,60,140,.85);border:0;border-radius:99px;padding:.7vw 1.4vw;cursor:pointer;box-shadow:0 0 2vw rgba(255,60,140,.5)}
   .snd[hidden]{display:none}
   .net{position:fixed;left:1.6vw;bottom:1.2vh;font-size:1.1vw;color:var(--pink);z-index:6}
 
@@ -258,8 +268,8 @@
   .fp .sub{font-family:var(--wordmark);font-size:2vw;margin-top:.4vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent}
   .fp .bill{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.4vh;font-weight:900;text-transform:uppercase;line-height:1}
   .fp .row{display:flex;justify-content:center;align-items:center;gap:.2em .5em;white-space:nowrap;text-shadow:0 .3vw 0 rgba(0,0,0,.35)}
-  .fp .r0{font-size:7vw;color:var(--cream)} .fp .r1{font-size:4.6vw;color:var(--sun)} .fp .r2{font-size:3.4vw;color:var(--teal)} .fp .r2.alt{color:#ff8cc6}
-  .fp.small .r0{font-size:5.6vw} .fp.small .r1{font-size:3.8vw} .fp.small .r2{font-size:2.8vw}
+  .fp .r0{font-size:min(9vw,15vh);color:var(--cream)} .fp .r1{font-size:min(6vw,10vh);color:var(--sun)} .fp .r2{font-size:min(4.4vw,7.6vh);color:var(--teal)} .fp .r2.alt{color:#ff8cc6}
+  .fp.small .r0{font-size:min(7vw,12vh)} .fp.small .r1{font-size:min(4.8vw,8vh)} .fp.small .r2{font-size:min(3.4vw,5.8vh)}
   .suit{font-style:normal;color:var(--cream);text-shadow:none;font-family:system-ui,sans-serif}
   .suit.red{color:var(--pink)}
   .bill i.suit{color:var(--cream)} .bill i.suit.red{color:var(--pink)}
@@ -274,15 +284,15 @@
   .fp .bar{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:3vw;border-top:.2vw solid rgba(255,79,163,.5);padding-top:1.6vh}
   .fp .bar .c{align-self:center} /* blind label lines up with "Prize pool"; the clock sits in the middle */
   .fp .bar .l{text-align:left} .fp .bar .r{text-align:right}
-  .fp .lbl{font-weight:900;font-size:1.9vw;color:var(--haze)}
-  .fp .bl{font-weight:900;font-size:4.6vw;line-height:1}
-  .fp .nx,.fp .rb{font-size:1.7vw;color:var(--haze);margin-top:.5vh} .fp .nx b,.fp .rb b{color:var(--cream)}
+  .fp .lbl{font-weight:900;font-size:2.2vw;color:var(--haze)}
+  .fp .bl{font-weight:900;font-size:5.4vw;line-height:1}
+  .fp .nx,.fp .rb{font-size:2vw;color:var(--haze);margin-top:.5vh} .fp .nx b,.fp .rb b{color:var(--cream)}
   .fp .rb b{color:var(--teal)}
   .fp .ck{font-weight:900;font-size:10.5vw;line-height:.85;color:var(--sun);text-shadow:0 0 2.5vw rgba(255,154,60,.3)}
   .fp .ck.hurry{color:var(--pink)}
   .fp .ck.brk{font-size:7.4vw;line-height:1;text-transform:uppercase;color:var(--teal);text-shadow:0 0 2.5vw rgba(63,224,197,.3);padding-bottom:1vh}
   .fp .under{font-weight:700;font-size:1.6vw;color:var(--haze);min-height:1.2em;letter-spacing:.2em;text-transform:uppercase}
-  .fp .pp{font-weight:900;font-size:4.6vw;line-height:1} .fp .pays{flex-direction:column;align-items:flex-end;gap:.4vh;font-size:1.7vw;margin-top:.5vh;line-height:1.1}
+  .fp .pp{font-weight:900;font-size:5.4vw;line-height:1} .fp .pays{flex-direction:column;align-items:flex-end;gap:.4vh;font-size:2vw;margin-top:.5vh;line-height:1.1}
 </style>
 </head>
 <body>
@@ -293,7 +303,7 @@
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-live="polite"></div>
 <div class="net" id="net"></div>
-<button class="snd" id="snd" type="button">🔇 Sound is off. Click, tap or press any button to turn it on</button>
+<button class="snd" id="snd" type="button">🔇 Sound off: click or press any button</button>
 <script src="/wsop/core.js"></script>
 <script>
 const $ = (s) => document.querySelector(s), esc = W.esc;
@@ -460,9 +470,9 @@ function preHtml(now) {
   const names = W.headline(W.billing(rsvps, S.players.map((p) => p.name)));
   const lm = W.levelMins(S);
   return `<div class="pre"><h1 class="wordmark stack" aria-label="Wook Series of Poker"><span class="a">Wook Series</span><span class="b">of</span><span class="c">Poker</span></h1>
-    <div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>
+    <div class="info"><div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>
     <div class="deal">${S.buyin === S.rebuyCost ? `<div><b>${W.money(S.buyin)}</b> buy-in and rebuys</div>` : `<div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>${W.money(S.rebuyCost)}</b> rebuys</div>`}<div><b>${lm.first}</b>-minute levels${lm.first === lm.later ? "" : " to start"}</div></div>
-    <div class="pot"><b>Last wook standing</b></div></div>`;
+    <div class="pot"><b>Last wook standing</b></div></div></div>`;
 }
 // Name size on the lineup poster: fewer acts, bigger billing.
 const actSize = (n) => (n <= 3 ? 6 : n <= 6 ? 5 : n <= 9 ? 4.4 : n <= 12 ? 3.6 : n <= 16 ? 3 : 2.4);
