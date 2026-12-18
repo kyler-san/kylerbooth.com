@@ -79,15 +79,24 @@
   .pre .pot{margin-top:2.4vh;font-weight:900;font-size:3.1vw;text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
   .pre .pot b{color:var(--sun)}
   .pre .info{display:flex;flex-direction:column;align-items:center}
-  @media (min-aspect-ratio: 3/2) { /* wide TV: wordmark on the left, the lineup on the right, so the screen is filled */
-    .pre:not(.seatscr){display:grid;grid-template-columns:40vw 56vw;align-content:center;justify-content:center;gap:0 1vw}
-    .pre:not(.seatscr) .wordmark{font-size:min(7.6vw,13vh);width:40vw}
-    .pre:not(.seatscr) .wordmark span{white-space:nowrap}
-    .pre:not(.seatscr) .poster{margin:0 0 4vh;gap:1.4vh}
-    .pre .bill{flex-wrap:nowrap;white-space:nowrap}
-    .pre .bill.xl{font-size:min(6.4vw,12vh)} .pre .bill.l{font-size:min(4.4vw,8vh)} .pre .bill.m{font-size:min(3.4vw,6vh)}
-    .pre .deal{font-size:2.3vw} .pre .pot{font-size:3.6vw;margin-top:3vh}
-  }
+  /* Intro (before Deal, or after Reset): small logo with the Venmo QR under it on the left, the lineup big on the right,
+     "Last wook standing" the biggest thing across the bottom. Same look as kylerbooth.com/wsop on a wide screen. */
+  .intro{height:100vh;display:grid;grid-template-columns:28vw 62vw;justify-content:center;column-gap:3vw;row-gap:2.4vh;align-content:space-evenly;align-items:center;
+    grid-template-areas:"hero right" "pay right" "closer closer";padding:3vh 2vw;text-align:center}
+  .intro .hero{grid-area:hero;font-size:min(5.2vw,9vh)} .intro .hero span{white-space:nowrap}
+  .intro .pay{grid-area:pay;display:flex;align-items:center;gap:.8vw;justify-self:center;align-self:start}
+  .intro .qr{height:min(8vw,13vh);width:auto;background:#fff;padding:min(.3vw,.5vh);border-radius:6px;display:block;box-shadow:0 0 0 .2vw var(--sun)}
+  .intro .pt{text-align:left} .intro .pm{font-weight:700;font-size:min(1.25vw,2.2vh);text-transform:uppercase;color:var(--haze);line-height:1.2} .intro .pm b{color:var(--cream);font-weight:900;font-size:1.2em}
+  .intro .lineup{grid-area:right;padding:4.5vh 2vw;border-radius:6px;
+    background:radial-gradient(90% 45% at 50% 108%,rgba(255,79,163,.32),transparent 70%),linear-gradient(rgba(28,14,61,.55),rgba(43,23,92,.8));
+    box-shadow:inset 0 0 0 2px rgba(255,154,60,.75),inset 0 0 0 7px rgba(28,14,61,.7),inset 0 0 0 9px rgba(255,79,163,.6)}
+  .intro .lu{font-family:var(--wordmark);font-size:min(3vw,5.2vh);line-height:1.15;margin-bottom:2.2vh;background:var(--dye);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  .intro .names{display:flex;flex-direction:column;gap:1.8vh;align-items:center}
+  .intro .bill{flex-wrap:nowrap;white-space:nowrap;gap:0;letter-spacing:0;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .intro .bill.xl{font-size:min(7vw,11.5vh);color:var(--cream)} .intro .bill.l{font-size:min(5vw,8.2vh);color:var(--sun)}
+  .intro .bill.m{font-size:min(3.7vw,6vh);color:var(--teal)} .intro .bill.m:nth-child(even){color:#ff8cc6}
+  .intro .suit{font-size:.45em;padding:0 .45em}
+  .intro .closer{grid-area:closer;display:flex;justify-content:center;font-size:min(10.6vw,19vh);line-height:.9;margin:0} .intro .closer span{white-space:nowrap;flex:none}
   .tables{display:grid;grid-auto-flow:column;gap:4vw;margin:3vh 0;text-align:left}
   .tables h3{margin:0 0 1vh;font-weight:900;font-size:2.6vw;color:var(--sun)}
   .tables div div{font-size:2.3vw;font-weight:700;line-height:1.35;text-transform:uppercase}
@@ -468,11 +477,10 @@ function headHtml(pool, pays) {
 }
 function preHtml(now) {
   const names = W.headline(W.billing(rsvps, S.players.map((p) => p.name)));
-  const lm = W.levelMins(S);
-  return `<div class="pre"><h1 class="wordmark stack" aria-label="Wook Series of Poker"><span class="a">Wook Series</span><span class="b">of</span><span class="c">Poker</span></h1>
-    <div class="info"><div class="poster">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div>
-    <div class="deal">${S.buyin === S.rebuyCost ? `<div><b>${W.money(S.buyin)}</b> buy-in and rebuys</div>` : `<div><b>${W.money(S.buyin)}</b> buy-in</div><div><b>${W.money(S.rebuyCost)}</b> rebuys</div>`}<div><b>${lm.first}</b>-minute levels${lm.first === lm.later ? "" : " to start"}</div></div>
-    <div class="pot"><b>Last wook standing</b></div></div></div>`;
+  return `<div class="intro"><h1 class="wordmark stack hero" aria-label="Wook Series of Poker"><span class="a">Wook Series</span><span class="b">of</span><span class="c">Poker</span></h1>
+    <div class="pay"><img class="qr" src="/wsop/venmo.jpg" alt="Venmo QR code"><div class="pt"><div class="pm"><b>${W.money(S.buyin)}</b> buy-in</div><div class="pm"><b>${W.money(S.rebuyCost)}</b> rebuys</div><div class="pm"><b>${S.levelMin || 20}</b>-min blinds</div></div></div>
+    <div class="lineup"><div class="lu">The Lineup</div><div class="names">${W.poster(names) || `<div class="bill m">The lineup drops soon</div>`}</div></div>
+    <p class="wordmark closer"><span>Last wook standing</span></p></div>`;
 }
 // Name size on the lineup poster: fewer acts, bigger billing.
 const actSize = (n) => (n <= 3 ? 6 : n <= 6 ? 5 : n <= 9 ? 4.4 : n <= 12 ? 3.6 : n <= 16 ? 3 : 2.4);
@@ -608,8 +616,6 @@ async function poll() {
     const key = JSON.stringify(st) + "|" + rsvps.length;
     const first = S === null;
     S = st;
-    // Before the game (or after Reset the tournament) the intro screen lives on the main page.
-    if (!S.started && !S.seating) { location.replace("/wsop/"); return; }
     if (key !== lastKey) { lastKey = key; render(); }
     const fid = S.feed ? S.feed.id : 0;
     if (first) { lastFeed = fid; lastIdx = S.started ? W.clock(S, W.now()).idx : null; }

@@ -40,7 +40,7 @@
   W.fresh = () => ({
     v: 1, rev: 0, date: W.EVENT.date, started: false,
     buyin: 25, rebuyCost: 25, stack: 10000, rebuyStack: 10000,
-    levelMin: 20, rebuyThru: 4, houseCut: 0, payoutPct: "", tables: 2, dealers: false,
+    levelMin: 20, rebuyThru: 6, houseCut: 0, payoutPct: "", tables: 2, dealers: false,
     levelsText: W.DEFAULT_LEVELS,
     clock: { running: false, idx: 0, left: null, endsAt: null },
     players: [], out: [], ko: [], feed: null, seq: 0,
