@@ -112,27 +112,28 @@
   .closer{margin:52px 0 0;font-size:clamp(34px,10.5vw,60px);display:flex;flex-direction:column;align-items:center;line-height:.92;overflow:hidden;padding-bottom:6px}
   .closer span{white-space:nowrap}
   .closer span + span{font-size:1.3em}
-  /* Wide screens (a laptop or a TV): logo left, lineup right, "Last wook standing" big across the bottom.
-     No date, buy-in/blinds row or leaderboard link here (phones still show them). */
+  /* Wide screens (a laptop or a TV): small logo with the Venmo QR under it on the left, the lineup big on the right,
+     "Last wook standing" biggest across the bottom. No date, buy-in/blinds row or leaderboard link here (phones keep those). */
+  .pay{display:none}
   @media (min-width: 1000px) and (min-aspect-ratio: 4/3) {
-    .wrap{max-width:none;min-height:100vh;display:grid;grid-template-columns:38vw 54vw;justify-content:center;column-gap:3vw;row-gap:3vh;
-      align-content:space-evenly;align-items:center;grid-template-areas:"hero right" "closer closer";padding:3vh 1.5vw}
+    html,body{overflow-x:hidden}
+    .wrap{max-width:none;min-height:100vh;display:grid;grid-template-columns:28vw 62vw;justify-content:center;column-gap:3vw;row-gap:2.4vh;
+      align-content:space-evenly;align-items:center;grid-template-areas:"hero right" "pay right" "closer closer";padding:3vh 2vw}
     .hero{grid-area:hero} .right{grid-area:right}
-    body{overflow-x:hidden}
     .wrap .hero .when,.wrap .dealsec,.wrap .foot{display:none}
-    .hero .wordmark{font-size:min(8vw,13vh)}
-    .closer{grid-area:closer;justify-self:center;font-size:min(9vw,15vh);margin:0} .closer span{white-space:nowrap}
-    .lineup{margin-top:0;padding:3.6vh 2vw}
-    .lineup .lu{font-size:min(3.4vw,5.8vh);margin-bottom:2vh}
-    .lineup .acts{gap:1.4vh}
+    .hero .wordmark{font-size:min(5.2vw,9vh)}
+    .closer{grid-area:closer;justify-self:stretch;display:flex;justify-content:center;font-size:min(10.6vw,19vh);margin:0;line-height:.9;overflow:visible} .closer span{white-space:nowrap;flex:none}
+    .lineup{margin-top:0;padding:4.5vh 2vw} .lineup .lu{font-size:min(3vw,5.2vh);margin-bottom:2.2vh} .lineup .acts{gap:1.8vh}
     .lineup .bill{flex-wrap:nowrap;white-space:nowrap}
-    .lineup .bill.xl{font-size:min(6vw,9.4vh)} .lineup .bill.l{font-size:min(4.3vw,6.8vh)} .lineup .bill.m{font-size:min(3.2vw,5vh)}
+    .lineup .bill.xl{font-size:min(7vw,11.5vh)} .lineup .bill.l{font-size:min(5vw,8.2vh)} .lineup .bill.m{font-size:min(3.7vw,6vh)}
+    .pay{grid-area:pay;display:flex;align-items:center;gap:.8vw;justify-self:center;align-self:start}
+    .qr{height:min(8vw,13vh);width:auto;background:#fff;padding:min(.3vw,.5vh);border-radius:6px;display:block;box-shadow:0 0 0 .2vw var(--sun)}
+    .pt{text-align:left} .pm{font-weight:700;font-size:min(1.25vw,2.2vh);text-transform:uppercase;color:var(--haze);line-height:1.2} .pm b{color:var(--cream);font-weight:900;font-size:1.2em}
     #live:not([hidden]) + .rsvp{display:none} /* once the game is on, the live box takes the right side */
     .live{margin-top:0;padding:3vh 2vw}
-    .live .row1{font-size:min(1.8vw,3.2vh)} .live .clk{font-size:min(6vw,10vh)} .live .bl{font-size:min(2.4vw,4.2vh)}
+    .live .row1{font-size:min(1.8vw,3.2vh)} .live .clk{font-size:min(5.4vw,9vh)} .live .bl{font-size:min(2.4vw,4.2vh)}
     .live .facts b{font-size:min(2.2vw,3.8vh)} .live .facts span{font-size:min(1.1vw,2vh)}
-    .stand{display:grid;grid-template-columns:repeat(3,1fr);column-gap:2vw}
-    .stand div{font-size:min(1.3vw,2.2vh);padding:.6vh 0}
+    .stand{display:grid;grid-template-columns:repeat(3,1fr);column-gap:2vw} .stand div{font-size:min(1.3vw,2.2vh);padding:.6vh 0}
   }
   .foot{margin-top:44px;color:var(--haze);font-size:16px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
 </style>
@@ -159,6 +160,8 @@
   <section class="dealsec">
     <div class="deal" id="deal"></div>
   </section>
+
+  <div class="pay" id="pay"><img class="qr" src="/wsop/venmo.jpg" alt="Venmo QR code"><div class="pt" id="paytxt"></div></div>
 
   <p class="wordmark closer" id="closer"><span>Last wook standing</span></p>
 
@@ -227,6 +230,9 @@ function drawDeal() {
   const rows = [...money, ...blindRows()];
   if (S.payoutPct) rows.push(["Payouts", `<b>${pcts}</b>`]);
   if (S.started && pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
+  const lm = W.levelMins(S);
+  $("#paytxt").innerHTML = (S.buyin === S.rebuyCost ? `<div class="pm"><b>${W.money(S.buyin)}</b> buy-in</div><div class="pm"><b>${W.money(S.rebuyCost)}</b> rebuys</div>`
+    : `<div class="pm"><b>${W.money(S.buyin)}</b> buy-in</div><div class="pm"><b>${W.money(S.rebuyCost)}</b> rebuys</div>`) + `<div class="pm"><b>${lm.first}</b>-min blinds</div>`;
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
 }
 
