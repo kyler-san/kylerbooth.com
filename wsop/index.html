@@ -146,33 +146,28 @@ const $ = (s) => document.querySelector(s), esc = W.esc, GAME = W.EVENT.date;
 let S = W.fresh(), responses = [], loaded = false;
 const ALWAYS = ["KB"];
 
-/* ---------- RSVP: only who's in shows; + adds a name, tapping a name drops it ---------- */
+/* ---------- RSVP: only who's in shows; the host adds people from the host page, tapping your name drops it ---------- */
 const key = (n) => n.toLowerCase();
 const clean = (t) => String(t || "").replace(/[<>"&]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
 
 function drawRsvp(msg) {
   drawDeal();
-  const ins = [...ALWAYS, ...W.billing(responses).filter((n) => !ALWAYS.some((a) => key(a) === key(n)))];
+  const rsvpIns = W.billing(responses);
+  // Everyone who's in: the host, RSVPs, and anyone the host added on the host page.
+  const ins = [];
+  [...ALWAYS, ...rsvpIns, ...S.players.map((p) => p.name)].forEach((n) => { if (!ins.some((x) => key(x) === key(n))) ins.push(n); });
   // Billed like a festival poster: headliners up top, then everyone else in RSVP order, suits between names.
   $("#rsvp").innerHTML = `<div class="lineup"><div class="lu">The Lineup</div>
       <div class="acts">${loaded ? W.poster(W.headline(ins)) : `<div class="bill m">Loading who's in…</div>`}</div>
-      <div class="count">${loaded ? (ins.length === 1 ? "Just the host so far" : ins.length + " players") : ""}</div>
-      <button class="plus" id="rv-add" aria-label="Add your name">+</button></div>
+</div>
     <div class="msg" role="status">${msg || ""}</div>`;
-  $("#rv-add").onclick = addName;
   // Tapping your own name takes you off the list (the host can't be).
   document.querySelectorAll("#rsvp .acts span").forEach((s) => {
-    const n = s.textContent; if (ALWAYS.some((a) => key(a) === key(n))) return;
+    const n = s.textContent; if (ALWAYS.some((a) => key(a) === key(n)) || !rsvpIns.some((r) => key(r) === key(n))) return;
     s.setAttribute("role", "button"); s.tabIndex = 0; s.title = "Tap to drop out";
     const go = () => { if (confirm(`Take ${n} off the list?`)) setRsvp(n, "out"); };
     s.onclick = go; s.onkeydown = (e) => { if (e.key === "Enter") go(); };
   });
-}
-function addName() {
-  const n = clean(prompt("Your name (first name and last initial):")); if (!n) return;
-  const hit = W.billing(responses, ALWAYS).find((r) => key(r) === key(n));
-  if (hit) return drawRsvp(`${hit} is already in.`);
-  setRsvp(n, "in");
 }
 async function setRsvp(n, status) {
   drawRsvp("Saving…");
@@ -236,7 +231,7 @@ function drawLive() {
 
 async function loadState() {
   try { S = W.merge(await W.getState()); } catch (e) {}
-  drawLive(); drawDeal();
+  drawLive(); drawRsvp();
 }
 let liveRun = null;
 setInterval(() => {
