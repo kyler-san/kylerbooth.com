@@ -16,12 +16,12 @@
     { name: "Blue", v: 1000, c: "#2563eb", e: "#fff1d6" },
   ];
 
-  // Blinds up every 20 minutes (levelMin), small steps early. No built-in breaks: the host pauses for those.
+  // Chips are cash values in cents (25 = a quarter). Long early levels so a $22.50 stack can play, then 20-minute
+  // levels (levelMin). "break" lines stop the clock and put the TV on break until the host hits Deal.
   W.DEFAULT_LEVELS = [
-    "25/25", "25/50", "50/100", "75/150",
-    "100/200", "150/300", "200/400", "300/600",
-    "400/800", "500/1000", "600/1200", "800/1600",
-    "1000/2000", "1500/3000", "2000/4000", "3000/6000", "4000/8000", "5000/10000",
+    "25/50 40", "50/100 30", "75/150", "break",
+    "100/200", "150/300", "200/400", "break",
+    "300/600", "400/800", "600/1200", "1000/2000", "1500/3000",
   ].join("\n");
   // Earlier structures; a host phone still holding one of them gets upgraded before the game starts.
   W.PREV_LEVELS = [
@@ -116,7 +116,7 @@
     const out = []; let n = 0;
     for (const raw of String(s.levelsText || "").split(/\n|,/)) {
       const line = raw.trim().toLowerCase(); if (!line) continue;
-      if (/^break/.test(line)) continue; // no scheduled breaks; the clock just rolls to the next blinds
+      if (/^break/.test(line)) { if (out.length && out[out.length - 1].type !== "break") out.push({ type: "break", min: 0 }); continue; } // clock stops here until the host hits Deal
       const m = line.match(/^(\d+)\s*\/\s*(\d+)(?:\s*\/\s*(\d+))?(?:\s+(\d+))?/);
       if (m) out.push({ type: "level", n: ++n, sb: +m[1], bb: +m[2], ante: m[3] ? +m[3] : 0, min: +(m[4] || s.levelMin || 20) });
     }
@@ -124,8 +124,7 @@
   };
 
   // Where the clock is at server time `now`. Levels roll forward on their own while it runs.
-  // Breaks are manual: the host pauses the clock and the TV shows "On break". (The break handling below
-  // only matters if break entries ever come back to the schedule; W.levels skips them today.)
+  // A "break" entry stops the clock when the level before it ends; the TV shows "On break" until the host hits Deal.
   W.clock = (s, now) => {
     const L = W.levels(s), c = s.clock || {};
     let idx = Math.min(Math.max(0, c.idx | 0), L.length - 1);
@@ -290,8 +289,6 @@
   W.merge = (s) => {
     const m = Object.assign(W.fresh(), s || {});
     if (!m.started && (m.levelsText === W.OLD_LEVELS || m.levelsText === W.PREV_LEVELS)) { m.levelsText = W.DEFAULT_LEVELS; m.levelMin = 20; }
-    // Breaks aren't scheduled any more; tidy old "break" lines out of the saved schedule before the game.
-    if (!m.started && /^\s*break/im.test(m.levelsText || "")) m.levelsText = m.levelsText.split("\n").filter((l) => !/^\s*break/i.test(l)).join("\n");
     return m;
   };
   // Level length before the first break vs. after it, e.g. { first: 30, later: 20 }.

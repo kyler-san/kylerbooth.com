@@ -232,7 +232,7 @@ function drawDeal() {
   if (S.started && pool.entries) rows.push(["Prize pool", `<b>${W.money(pool.net)}</b> from ${pool.entries} entries and ${pool.rebuys} rebuys`]);
   const lm = W.levelMins(S);
   $("#paytxt").innerHTML = (S.buyin === S.rebuyCost ? `<div class="pm"><b>${W.money(S.buyin)}</b> buy-in</div><div class="pm"><b>${W.money(S.rebuyCost)}</b> rebuys</div>`
-    : `<div class="pm"><b>${W.money(S.buyin)}</b> buy-in</div><div class="pm"><b>${W.money(S.rebuyCost)}</b> rebuys</div>`) + `<div class="pm"><b>${lm.first}</b>-min blinds</div>`;
+    : `<div class="pm"><b>${W.money(S.buyin)}</b> buy-in</div><div class="pm"><b>${W.money(S.rebuyCost)}</b> rebuys</div>`) + `<div class="pm"><b>${S.levelMin || lm.later}</b>-min blinds</div>`;
   $("#deal").innerHTML = rows.map(([k, v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
 }
 
