@@ -261,6 +261,8 @@ function drawLive() {
 
 async function loadState() {
   try { S = W.merge(await W.getState()); } catch (e) {}
+  // On a TV-sized screen, Deal switches this page to the live board (clock, busts, sounds).
+  if (S.started && BIG.matches) { location.replace("/wsop/tv/"); return; }
   drawLive(); drawRsvp();
 }
 let liveRun = null;
@@ -270,8 +272,10 @@ setInterval(() => {
   if (k.running !== liveRun) return drawLive(); // a level ran into a break, or play resumed
   const el = $("#clk"); if (el) el.textContent = W.clockText(k.left);
 }, 500);
+const BIG = matchMedia("(min-width: 640px) and (min-aspect-ratio: 4/3)");
 setInterval(() => (S.started ? loadState() : null), 8000);
-setInterval(loadState, 60000);
+setInterval(loadState, 15000);
+setInterval(() => (BIG.matches && !S.started ? loadState() : null), 3000); // a TV notices Deal within a few seconds
 setInterval(loadRsvps, 45000);
 // Screens left open (like the TV) reload themselves when a new version of this page is pushed,
 // and a stale cached copy reloads on open. At most a few reloads per 10 minutes, so it can never loop.
