@@ -115,7 +115,7 @@
   /* Wide screens (a laptop or a TV): small logo with the Venmo QR under it on the left, the lineup big on the right,
      "Last wook standing" biggest across the bottom. No date, buy-in/blinds row or leaderboard link here (phones keep those). */
   .pay{display:none}
-  @media (min-width: 1000px) and (min-aspect-ratio: 4/3) {
+  @media (min-width: 640px) and (min-aspect-ratio: 4/3) { /* TV browsers often report only ~960px wide */
     html,body{overflow-x:hidden}
     .wrap{max-width:none;min-height:100vh;display:grid;grid-template-columns:28vw 62vw;justify-content:center;column-gap:3vw;row-gap:2.4vh;
       align-content:space-evenly;align-items:center;grid-template-areas:"hero right" "pay right" "closer closer";padding:3vh 2vw}
@@ -273,6 +273,23 @@ setInterval(() => {
 setInterval(() => (S.started ? loadState() : null), 8000);
 setInterval(loadState, 60000);
 setInterval(loadRsvps, 45000);
+// Screens left open (like the TV) reload themselves when a new version of this page is pushed,
+// and a stale cached copy reloads on open. At most a few reloads per 10 minutes, so it can never loop.
+const styleLen = (html) => { const m = html.match(/<style>([\s\S]*?)<\/style>/); return m ? m[1].length : 0; };
+let lastLen = null;
+async function checkVersion() {
+  try {
+    const t = await (await fetch(location.pathname, { cache: "no-store" })).text();
+    const stale = lastLen === null ? styleLen(t) !== document.querySelector("style").textContent.length : t.length !== lastLen;
+    lastLen = t.length;
+    if (!stale) return;
+    const k = "wsop-reloads", now = Date.now(), list = JSON.parse(sessionStorage.getItem(k) || "[]").filter((x) => now - x < 600000);
+    if (list.length >= 3) return;
+    list.push(now); sessionStorage.setItem(k, JSON.stringify(list)); location.reload();
+  } catch (e) {}
+}
+checkVersion(); setInterval(checkVersion, 60000);
+
 drawRsvp(); drawDeal(); loadRsvps(); loadState();
 </script>
 </body>
