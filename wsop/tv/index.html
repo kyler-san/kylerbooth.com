@@ -327,7 +327,13 @@ function soundOn() { return !!AC && AC.state === "running"; }
 function showBadge() { const b = $("#snd"); if (b) b.hidden = soundOn(); }
 function unlock() {
   try {
-    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.onstatechange = showBadge; }
+    if (!AC) {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      // If the browser puts the sound to sleep, wake it straight back up.
+      AC.onstatechange = () => { showBadge(); if (!soundOn()) AC.resume().catch(() => {}); };
+      // A constant, inaudible tone keeps the audio output open so the browser never idles it out.
+      try { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 30; g.gain.value = 0.0002; o.connect(g).connect(AC.destination); o.start(); } catch (e) {}
+    }
     // a silent blip inside the gesture is what Safari/iOS needs to really start audio
     const src = AC.createBufferSource(); src.buffer = AC.createBuffer(1, 1, 22050); src.connect(AC.destination); src.start(0);
     const p = AC.resume();
@@ -344,6 +350,8 @@ const touched = () => {
   if (!fsTried) { fsTried = true; try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} wake(); }
 };
 ["pointerdown", "touchend", "click", "keydown"].forEach((t) => addEventListener(t, touched, true));
+// Belt and braces: every few seconds, if sound was turned on but has gone to sleep, wake it.
+setInterval(() => { if (AC && !soundOn()) AC.resume().then(showBadge, () => {}); }, 3000);
 
 function tone(f, t0, dur, type, vol) {
   const o = AC.createOscillator(), g = AC.createGain();
@@ -633,6 +641,7 @@ setInterval(async () => {
   try {
     const n = (await (await fetch(location.pathname, { cache: "no-store" })).text()).length, was = pageLen; pageLen = n;
     if (was === null || was === n) return;
+    if (soundOn()) return; // never reload a board that has sound on: a reload would switch the sound off
     const k = "wsop-tv-reloads", now = Date.now(), list = JSON.parse(sessionStorage.getItem(k) || "[]").filter((x) => now - x < 600000);
     if (list.length >= 3) return;
     list.push(now); sessionStorage.setItem(k, JSON.stringify(list)); location.reload();
