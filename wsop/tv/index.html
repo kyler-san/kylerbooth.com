@@ -621,6 +621,17 @@ async function pollRsvps() { try { rsvps = await W.getRsvps(W.EVENT.date); lastK
 let idleT; document.addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 3000); });
 pollRsvps().then(poll);
 setInterval(poll, 1000); setInterval(pollRsvps, 30000); setInterval(tick, 250);
+// A board left open reloads itself when a new version of this page is pushed (at most 3 times in 10 minutes).
+let pageLen = null;
+setInterval(async () => {
+  try {
+    const n = (await (await fetch(location.pathname, { cache: "no-store" })).text()).length, was = pageLen; pageLen = n;
+    if (was === null || was === n) return;
+    const k = "wsop-tv-reloads", now = Date.now(), list = JSON.parse(sessionStorage.getItem(k) || "[]").filter((x) => now - x < 600000);
+    if (list.length >= 3) return;
+    list.push(now); sessionStorage.setItem(k, JSON.stringify(list)); location.reload();
+  } catch (e) {}
+}, 60000);
 </script>
 </body>
 </html>
