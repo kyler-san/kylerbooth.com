@@ -161,6 +161,8 @@
   @keyframes glow{to{filter:drop-shadow(0 0 2.2vw rgba(63,224,197,.75))}}
   @keyframes bounce{0%,100%{transform:none}50%{transform:translateY(-1.4vh)}}
 
+  .snd{position:fixed;right:1.6vw;bottom:1.6vh;z-index:7;font:700 1.5vw/1.2 inherit;font-family:inherit;color:#fff;background:rgba(255,60,140,.85);border:0;border-radius:99px;padding:.7vw 1.4vw;cursor:pointer;box-shadow:0 0 2vw rgba(255,60,140,.5)}
+  .snd[hidden]{display:none}
   .net{position:fixed;left:1.6vw;bottom:1.2vh;font-size:1.1vw;color:var(--pink);z-index:6}
 
   /* ---------- wook mode: liquid light show, slow sunburst, lasers (all behind the board) ---------- */
@@ -291,25 +293,38 @@
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-live="polite"></div>
 <div class="net" id="net"></div>
+<button class="snd" id="snd" type="button">🔇 Sound is off. Click, tap or press any button to turn it on</button>
 <script src="/wsop/core.js"></script>
 <script>
 const $ = (s) => document.querySelector(s), esc = W.esc;
 let S = null, rsvps = [], lastFeed = null, lastIdx = null, lastKey = "", splashT = null, failures = 0;
 
-/* ---------- sound (unlocked by the first click) ---------- */
-let AC = null;
+/* ---------- sound (unlocked by a click, tap or key press) ---------- */
+// Browsers only allow sound after someone touches the page. Until sound is on, a badge in the corner
+// says so; any click, tap or remote/key press turns sound on (and full screen, and keeps the screen awake).
+let AC = null, chimed = false;
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} // iPhone: play even on silent
+function soundOn() { return !!AC && AC.state === "running"; }
+function showBadge() { const b = $("#snd"); if (b) b.hidden = soundOn(); }
 function unlock() {
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
-  try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {}
-  wake();
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.onstatechange = showBadge; }
+    // a silent blip inside the gesture is what Safari/iOS needs to really start audio
+    const src = AC.createBufferSource(); src.buffer = AC.createBuffer(1, 1, 22050); src.connect(AC.destination); src.start(0);
+    const p = AC.resume();
+    const done = () => { showBadge(); if (soundOn() && !chimed) { chimed = true; sound("level"); } };
+    if (p && p.then) p.then(done, done); else done();
+  } catch (e) {}
 }
 let lock = null;
 async function wake() { try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} }
-document.addEventListener("visibilitychange", () => { if (lock && document.visibilityState === "visible") wake(); });
-// Browsers only allow sound and full screen after someone touches the page, so the first click,
-// tap or key press anywhere on the board turns both on (and keeps the screen awake). No button.
-const firstTouch = () => { unlock(); ["pointerdown", "keydown"].forEach((t) => removeEventListener(t, firstTouch)); };
-["pointerdown", "keydown"].forEach((t) => addEventListener(t, firstTouch));
+document.addEventListener("visibilitychange", () => { if (lock && document.visibilityState === "visible") wake(); if (AC && !soundOn()) AC.resume().catch(() => {}); });
+let fsTried = false;
+const touched = () => {
+  if (!soundOn()) unlock();
+  if (!fsTried) { fsTried = true; try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} wake(); }
+};
+["pointerdown", "touchend", "click", "keydown"].forEach((t) => addEventListener(t, touched, true));
 
 function tone(f, t0, dur, type, vol) {
   const o = AC.createOscillator(), g = AC.createGain();
@@ -360,7 +375,9 @@ function hornDrop(ctx, t, out) {
   ws.connect(lp).connect(gg).connect(comp); lfo.start(d); lfo.stop(d + 2.05);
 }
 function sound(kind) {
-  if (!AC || AC.state !== "running") return;
+  if (!AC) return;
+  if (AC.state !== "running") { AC.resume().then(() => soundOn() && sound(kind), () => {}); return; } // woke up suspended: try once
+
   const t = AC.currentTime;
   if (kind === "blinds") return hornDrop(AC, t, AC.destination);
   if (kind === "bust") { // the drop: sub sweep under a wobbling saw
@@ -415,6 +432,9 @@ function onFeed(f) {
   } else if (f.type === "start") {
     splash(`<div class="k">Shuffle up and deal</div><div class="n">${esc(W.blinds(W.clock(S, W.now()).cur))}</div><div class="d">Blind 1</div>`, 5000, false);
     sound("level");
+  } else if (f.type === "soundcheck") {
+    splash(`<div class="k">Sound check</div><div class="n">${soundOn() ? "Can you hear this?" : "Sound is off"}</div>${soundOn() ? "" : `<div class="d">Click, tap or press a button on this screen to turn it on</div>`}`, 5000, false);
+    sound("bust");
   } else if (f.type === "seats") {
     sound("level"); // the seat screen itself stays up until the host hits Deal
   }
