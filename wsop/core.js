@@ -16,12 +16,12 @@
     { name: "Blue", v: 1000, c: "#2563eb", e: "#fff1d6" },
   ];
 
-  // Chips are cash values in cents (25 = a quarter). Long early levels so a $22.50 stack can play, then 20-minute
+  // Blinds are typed and shown in dollars (.25/.50 is a quarter and a half dollar); inside they are kept in cents. Long early levels so a $22.50 stack can play, then 20-minute
   // levels (levelMin). "break" lines stop the clock and put the TV on break until the host hits Deal.
   W.DEFAULT_LEVELS = [
-    "25/50 40", "50/100 30", "75/150", "break",
-    "100/200", "150/300", "200/400", "break",
-    "300/600", "400/800", "600/1200", "1000/2000", "1500/3000",
+    ".25/.50 40", ".50/1 30", ".75/1.50", "break",
+    "1/2", "1.50/3", "2/4", "break",
+    "3/6", "4/8", "6/12", "10/20", "15/30", "25/50", "50/100",
   ].join("\n");
   // Earlier structures; a host phone still holding one of them gets upgraded before the game starts.
   W.PREV_LEVELS = [
@@ -109,16 +109,31 @@
   };
   W.timeText = (ms) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
   W.localDate = (s) => { const [a, b] = s.split("T"), [y, m, d] = a.split("-").map(Number), [h, mi] = (b || "0:0").split(":").map(Number); return new Date(y, m - 1, d, h, mi); };
-  W.blinds = (L) => (L.type === "break" ? "Break" : W.num(L.sb) + " / " + W.num(L.bb) + (L.ante ? " (ante " + W.num(L.ante) + ")" : ""));
+  // Blind amounts are cents inside and dollars on screen: 25 shows as .25, 150 as 1.50, 5000 as 50.
+  W.cash = (c) => { const d = c / 100; return d % 1 === 0 ? d.toLocaleString("en-US") : d < 1 ? d.toFixed(2).slice(1) : d.toFixed(2); };
+  W.blinds = (L) => (L.type === "break" ? "Break" : W.cash(L.sb) + " / " + W.cash(L.bb) + (L.ante ? " (ante " + W.cash(L.ante) + ")" : ""));
 
   /* ---------- blind structure + clock ---------- */
+  // A schedule typed the old way, in cents (25/50, 5000/10000): no decimals and a first small blind of 5 or more.
+  const AMT = "(\\d*\\.?\\d+)";
+  const LINE = new RegExp("^" + AMT + "\\s*\\/\\s*" + AMT + "(?:\\s*\\/\\s*" + AMT + ")?(?:\\s+(\\d+))?");
+  W.inCents = (text) => {
+    const lines = String(text || "").split(/\n|,/).map((l) => l.trim()).filter((l) => l && !/^break/i.test(l));
+    const first = lines.length && lines[0].match(LINE);
+    return !!first && !lines.some((l) => /\./.test(l)) && +first[1] >= 5;
+  };
+  // Rewrites a cents schedule in dollars, keeping level lengths and breaks.
+  W.toDollars = (text) => String(text || "").split("\n").map((raw) => {
+    const m = raw.trim().match(LINE); if (!m) return raw.trim();
+    return [m[1], m[2], m[3]].filter((x) => x != null).map((x) => W.cash(+x)).join("/") + (m[4] ? " " + m[4] : "");
+  }).join("\n");
   W.levels = (s) => {
-    const out = []; let n = 0;
+    const out = []; let n = 0; const mult = W.inCents(s.levelsText) ? 1 : 100;
     for (const raw of String(s.levelsText || "").split(/\n|,/)) {
       const line = raw.trim().toLowerCase(); if (!line) continue;
       if (/^break/.test(line)) { if (out.length && out[out.length - 1].type !== "break") out.push({ type: "break", min: 0 }); continue; } // clock stops here until the host hits Deal
-      const m = line.match(/^(\d+)\s*\/\s*(\d+)(?:\s*\/\s*(\d+))?(?:\s+(\d+))?/);
-      if (m) out.push({ type: "level", n: ++n, sb: +m[1], bb: +m[2], ante: m[3] ? +m[3] : 0, min: +(m[4] || s.levelMin || 20) });
+      const m = line.match(LINE), c = (x) => Math.round(+x * mult);
+      if (m) out.push({ type: "level", n: ++n, sb: c(m[1]), bb: c(m[2]), ante: m[3] ? c(m[3]) : 0, min: +(m[4] || s.levelMin || 20) });
     }
     return out.length ? out : [{ type: "level", n: 1, sb: 25, bb: 50, ante: 0, min: s.levelMin || 20 }];
   };
@@ -289,6 +304,9 @@
   W.merge = (s) => {
     const m = Object.assign(W.fresh(), s || {});
     if (!m.started && (m.levelsText === W.OLD_LEVELS || m.levelsText === W.PREV_LEVELS)) { m.levelsText = W.DEFAULT_LEVELS; m.levelMin = 20; }
+    // Before a game: a schedule that opens 25/25 becomes the default (the first level is always .25/.50),
+    // and any other schedule still written in cents is rewritten in dollars.
+    if (!m.started && W.inCents(m.levelsText)) m.levelsText = /^\s*25\s*\/\s*25\b/.test(m.levelsText) ? W.DEFAULT_LEVELS : W.toDollars(m.levelsText);
     return m;
   };
   // Level length before the first break vs. after it, e.g. { first: 30, later: 20 }.

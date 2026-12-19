@@ -304,7 +304,7 @@ function stackHtml(plan) {
   if (!plan.total) return `<span class="warn">${plan.warn}</span>`;
   const used = plan.per.filter((c) => c.each), small = plan.per[0], why = [];
   if (small.each) why.push(`${small.each} ${small.name.toLowerCase()}s each so everyone can post the early blinds without making change`);
-  why.push(`About ${Math.round(plan.total / plan.ref.bb)} big blinds at ${W.num(plan.ref.sb)}/${W.num(plan.ref.bb)}, ${plan.count} chips a stack`);
+  why.push(`About ${Math.round(plan.total / plan.ref.bb)} big blinds at ${W.cash(plan.ref.sb)}/${W.cash(plan.ref.bb)}, ${plan.count} chips a stack`);
   const top = plan.per[plan.per.length - 1];
   if (top.have && !top.each) why.push(`${top.name}s stay in the bank for color-ups and rebuys`);
   if (plan.colorUp) {
@@ -401,7 +401,7 @@ function draw() {
   </div></details>
 
   <details class="dd"><summary>Blinds</summary>
-  <div class="box"><label class="muted" for="s-levels">One level per line: small/big, optional /ante, optional minutes. No breaks in here: pause the clock when you take one.</label>
+  <div class="box"><label class="muted" for="s-levels">One level per line in dollars, like .25/.50 or 1/2, with optional minutes after it (.25/.50 40). A line that says break stops the clock there until you tap Deal.</label>
     <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
     <div class="row"><button class="btn" id="lv-reset">Use default levels</button><button class="btn go" id="lv-save">Save levels</button></div></div></details>
 
