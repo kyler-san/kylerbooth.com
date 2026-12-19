@@ -346,6 +346,7 @@ function draw() {
     <div class="grid4">${[["m5", "−5 min"], ["m1", "−1 min"], ["p1", "+1 min"], ["p5", "+5 min"]].map(([id, t]) => `<button class="btn" id="${id}" ${k.onBreak ? "disabled" : ""}>${t}</button>`).join("")}</div>
     <div class="grid2"><button class="btn" id="prev">◀ Level</button><button class="btn" id="next">Level ▶</button></div>
     ${S.started ? `<button class="btn wide" id="screen" style="margin-top:8px">${S.saver ? "Show the live board on the TV" : "Send the TV to the screensaver"}</button>` : ""}
+    <button class="btn wide" id="rbtoggle" style="margin-top:8px">${S.rebuysClosed ? "Rebuys are closed. Tap to reopen" : "Close rebuys"}</button>
     <button class="btn wide" id="sndchk" style="margin-top:8px">Sound check on the TV</button>
     <div class="adj" id="adj">${adj ? "Clock " + adj : ""}</div>
   </div>
@@ -363,7 +364,7 @@ function draw() {
     const bl = W.blindOf(S, p.name), bt = W.buttonOf(S, p.name);
     const meta = [p.table ? `Table ${p.table}, seat ${p.seat}` : "", bt ? "dealer" : "", bl ? (bl === "SB" ? "small blind" : "big blind") : "", rbMeta(p, i)].filter(Boolean).join(", ");
     h += `<div class="box pl"><div><div class="nm">${esc(p.name)}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>
-      <button class="btn cool" data-rebuy="${i}" ${S.started ? "" : "disabled"}>Rebuy</button>
+      <button class="btn cool" data-rebuy="${i}" ${S.started && !S.rebuysClosed ? "" : "disabled"}>Rebuy</button>
       <button class="btn hot" data-bust="${i}" ${S.started ? "" : "disabled"}>Bust</button>${rm(p, i)}`;
     if (ui.open === i) {
       h += `<div class="pick"><div class="q">${esc(p.name)} busted.${k.rebuysOpen ? " Rebuys are open." : ""}</div>
@@ -394,14 +395,13 @@ function draw() {
   <details class="dd"><summary>Settings</summary><div class="box set">
     <label for="s-buyin">Buy-in $</label><input class="t tnum" id="s-buyin" data-set="buyin" inputmode="decimal" value="${S.buyin}">
     <label for="s-rc">Rebuy $</label><input class="t tnum" id="s-rc" data-set="rebuyCost" inputmode="decimal" value="${S.rebuyCost}">
-    <label for="s-thru">Rebuys through level (0 = all night)</label><input class="t tnum" id="s-thru" data-set="rebuyThru" inputmode="numeric" value="${S.rebuyThru}">
     <label for="s-min">Minutes per level</label><input class="t tnum" id="s-min" data-set="levelMin" inputmode="numeric" value="${S.levelMin}">
     <label for="s-cut">Rake $</label><input class="t tnum" id="s-cut" data-set="houseCut" inputmode="decimal" value="${S.houseCut || 0}">
     <label for="s-pay">Payout % (blank = winner take all, 2nd gets money back)</label><input class="t tnum" id="s-pay" data-setstr="payoutPct" placeholder="50/30/20" value="${esc(S.payoutPct || "")}">
   </div></details>
 
   <details class="dd"><summary>Blinds</summary>
-  <div class="box"><label class="muted" for="s-levels">One level per line in dollars, like .25/.50 or 1/2, with optional minutes after it (.25/.50 40). A line that says break stops the clock there until you tap Deal.</label>
+  <div class="box"><label class="muted" for="s-levels">One level per line in dollars, like .25/.50 or 1/2, with optional minutes after it (.25/.50 40). No breaks in here: tap Pause when you take one.</label>
     <textarea class="t tnum" id="s-levels" style="margin-top:8px">${esc(S.levelsText)}</textarea>
     <div class="row"><button class="btn" id="lv-reset">Use default levels</button><button class="btn go" id="lv-save">Save levels</button></div></div></details>
 
@@ -423,6 +423,7 @@ function bind(k, alive) {
   on("m5", () => nudge(-300000)); on("m1", () => nudge(-60000)); on("p1", () => nudge(60000)); on("p5", () => nudge(300000));
   on("addnew", () => addPlayer($("#newname").value)); on("seats", drawSeats);
   on("screen", () => act(() => { S.saver = !S.saver; }));
+  on("rbtoggle", () => act(() => { S.rebuysClosed = !S.rebuysClosed; }, () => ({ type: "rebuys", open: !S.rebuysClosed })));
   on("sndchk", () => act(() => {}, { type: "soundcheck" }));
   const dl = $("#s-dealers"); if (dl) dl.onchange = () => act(() => { S.dealers = dl.checked; });
   const nn = $("#newname"); if (nn) nn.onkeydown = (e) => { if (e.key === "Enter") addPlayer(e.target.value); };

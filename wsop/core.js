@@ -16,11 +16,12 @@
     { name: "Blue", v: 1000, c: "#2563eb", e: "#fff1d6" },
   ];
 
-  // Blinds are typed and shown in dollars (.25/.50 is a quarter and a half dollar); inside they are kept in cents. Long early levels so a $22.50 stack can play, then 20-minute
-  // levels (levelMin). "break" lines stop the clock and put the TV on break until the host hits Deal.
+  // Blinds are typed and shown in dollars (.25/.50 is a quarter and a half dollar); inside they are kept in cents.
+  // Long early levels so a $22.50 stack can play, then 20-minute levels (levelMin).
+  // No built-in breaks and no automatic rebuy cutoff: the host pauses for a break and closes rebuys by hand.
   W.DEFAULT_LEVELS = [
-    ".25/.50 40", ".50/1 30", ".75/1.50", "break",
-    "1/2", "1.50/3", "2/4", "break",
+    ".25/.50 40", ".50/1 30", ".75/1.50",
+    "1/2", "1.50/3", "2/4",
     "3/6", "4/8", "6/12", "10/20", "15/30", "25/50", "50/100",
   ].join("\n");
   // Earlier structures; a host phone still holding one of them gets upgraded before the game starts.
@@ -40,7 +41,7 @@
   W.fresh = () => ({
     v: 1, rev: 0, date: W.EVENT.date, started: false,
     buyin: 25, rebuyCost: 25, stack: 10000, rebuyStack: 10000,
-    levelMin: 20, rebuyThru: 6, houseCut: 0, payoutPct: "", tables: 2, dealers: false,
+    levelMin: 20, rebuyThru: 0, houseCut: 0, payoutPct: "", tables: 2, dealers: false,
     levelsText: W.DEFAULT_LEVELS,
     clock: { running: false, idx: 0, left: null, endsAt: null },
     players: [], out: [], ko: [], feed: null, seq: 0,
@@ -131,7 +132,7 @@
     const out = []; let n = 0; const mult = W.inCents(s.levelsText) ? 1 : 100;
     for (const raw of String(s.levelsText || "").split(/\n|,/)) {
       const line = raw.trim().toLowerCase(); if (!line) continue;
-      if (/^break/.test(line)) { if (out.length && out[out.length - 1].type !== "break") out.push({ type: "break", min: 0 }); continue; } // clock stops here until the host hits Deal
+      if (/^break/.test(line)) continue; // no scheduled breaks: the host pauses the clock for those
       const m = line.match(LINE), c = (x) => Math.round(+x * mult);
       if (m) out.push({ type: "level", n: ++n, sb: c(m[1]), bb: c(m[2]), ante: m[3] ? c(m[3]) : 0, min: +(m[4] || s.levelMin || 20) });
     }
@@ -139,7 +140,8 @@
   };
 
   // Where the clock is at server time `now`. Levels roll forward on their own while it runs.
-  // A "break" entry stops the clock when the level before it ends; the TV shows "On break" until the host hits Deal.
+  // Breaks are manual: the host pauses the clock and the TV shows "On break". (W.levels skips "break" lines,
+  // so the break handling below never triggers.)
   W.clock = (s, now) => {
     const L = W.levels(s), c = s.clock || {};
     let idx = Math.min(Math.max(0, c.idx | 0), L.length - 1);
@@ -157,17 +159,16 @@
     const cur = L[idx];
     if (cur.type === "break") { running = false; left = 0; endsAt = null; }
     const next = L.slice(idx + 1).find((x) => x.type === "level") || null;
-    const thruIdx = s.rebuyThru > 0 ? L.findIndex((x) => x.type === "level" && x.n === +s.rebuyThru) : -1;
-    // Rebuys close the moment the last rebuy level ends, whatever pauses or added time did to it.
-    const rebuysOpen = !(s.rebuyThru > 0) || thruIdx === -1 || idx <= thruIdx;
+    // Rebuys stay open until the host closes them on the host page (s.rebuysClosed). No level-based cutoff.
+    const thruIdx = -1, rebuysOpen = !s.rebuysClosed;
     const lastLevel = cur.type === "level" ? cur : [...L.slice(0, idx)].reverse().find((x) => x.type === "level") || L[0];
     return { L, idx, cur, next, left, endsAt, running, onBreak: cur.type === "break", rebuysOpen, thruIdx, levelNo: lastLevel.n, dur };
   };
   // Play time left until rebuys close: the rest of this level plus every level up to the last rebuy level.
   // Built from the same clock, so a pause freezes it, added or removed time moves it, and breaks don't count.
   W.rebuyLeft = (s, k) => {
-    if (!(s.rebuyThru > 0) || k.thruIdx === -1) return { all: true };
     if (!k.rebuysOpen) return { closed: true };
+    if (!(s.rebuyThru > 0) || k.thruIdx === -1) return { all: true };
     let t = k.onBreak ? 0 : k.left;
     for (let i = k.idx + 1; i <= k.thruIdx; i++) t += k.dur(i);
     return { ms: t };
@@ -306,6 +307,8 @@
     if (!m.started && (m.levelsText === W.OLD_LEVELS || m.levelsText === W.PREV_LEVELS)) { m.levelsText = W.DEFAULT_LEVELS; m.levelMin = 20; }
     // Before a game: a schedule that opens 25/25 becomes the default (the first level is always .25/.50),
     // and any other schedule still written in cents is rewritten in dollars.
+    // Scheduled breaks are gone: tidy "break" lines out of a saved schedule before the game.
+    if (!m.started && /^\s*break/im.test(m.levelsText || "")) m.levelsText = m.levelsText.split("\n").filter((l) => !/^\s*break/i.test(l)).join("\n");
     if (!m.started && W.inCents(m.levelsText)) m.levelsText = /^\s*25\s*\/\s*25\b/.test(m.levelsText) ? W.DEFAULT_LEVELS : W.toDollars(m.levelsText);
     return m;
   };
