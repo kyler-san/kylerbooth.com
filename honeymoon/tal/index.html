@@ -157,7 +157,7 @@ const S=[
 {c:'Chamonix, France',s:'Chamonix',a:9,b:13,d:'Sat, Jan 9 to Wed, Jan 13',h:'Le Hameau Albert 1er',ad:'38 Route du Bouchet, 74400 Chamonix-Mont-Blanc',p:'+33 4 50 53 05 09',g:'by mountain train, about 4 hours',w:'Three ski days around Mont Blanc, January 10 to 12.'},
 {c:'Stop to be decided',s:'open',o:1,a:13,b:15,d:'Wed, Jan 13 to Fri, Jan 15',g:'details to come',w:'Two nights between Chamonix and Lyon. The new plan will go here.'},
 {c:'Lyon, France',s:'Lyon',a:15,b:17,d:'Fri, Jan 15 to Sun, Jan 17',h:'Villa Maïa',ad:'8 Rue du Professeur Pierre Marion, 69005 Lyon',p:'+33 4 78 16 01 01',g:'details to come',w:'Old Lyon, the Fourvière hill and plenty of good food.'},
-{c:'Paris, France',s:'Paris',a:17,b:19,d:'Sun, Jan 17 to Tue, Jan 19',g:'by fast train from Lyon, about 2 hours',w:'Two last nights before the flight home.'}];
+{c:'Paris, France',s:'Paris',a:17,b:19,d:'Sun, Jan 17 to Tue, Jan 19',h:'Saint James Paris',ad:'5 Place du Chancelier Adenauer, 75116 Paris',p:'+33 1 44 05 81 81',g:'by fast train from Lyon, about 2 hours',w:'Two last nights before the flight home.'}];
 const $=i=>document.getElementById(i),T=Date.parse,AZ=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Phoenix'});
 const until=(d,t)=>Math.round((T(d)-T(AZ.format(t)))/864e5);
 const dep=T('2027-01-03T00:47Z'),land=T('2027-01-03T13:15Z'),off=T('2027-01-19T09:10Z'),home=T('2027-01-19T20:21Z');
