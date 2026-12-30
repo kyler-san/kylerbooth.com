@@ -49,6 +49,36 @@ header p{font-size:19px;font-weight:600;margin-top:8px}
 @keyframes ds{0%,17%{opacity:0;transform:scale(.6)}20%,44%{opacity:1;transform:none}47%,100%{opacity:0;transform:scale(.6)}}
 @keyframes ms{0%,48%{opacity:0;transform:scale(.6)}51%,73%{opacity:1;transform:none}76%,100%{opacity:0;transform:scale(.6)}}
 @keyframes snow{from{transform:translateY(-20px)}to{transform:translateY(290px)}}
+.room{overflow:visible}
+.room .guy,.room .turn,.room .vac,.room .push,.room .lg{transform-box:view-box;transform-origin:0 0}
+.guy{transform:translateX(880px)}.vac{transform:rotate(-22deg)}
+.vr{font-size:24px;font-weight:700;font-style:italic;fill:#17384f}
+@media(prefers-reduced-motion:no-preference){
+.guy{animation:roam 24s linear infinite}.turn{animation:turn 24s step-end infinite}.vac{animation:lift 24s ease-in-out infinite}
+.push{animation:push .55s ease-in-out infinite alternate}
+.lg{animation:leg .55s ease-in-out infinite alternate}.lg2{animation-direction:alternate-reverse}
+.vr{animation:buzz .16s linear infinite alternate}}
+@keyframes roam{0%{transform:translateX(512px)}10.400%{transform:translateX(300px)}20%{transform:translateX(185px)}31%{transform:translateX(300px)}60.400%{transform:translateX(900px)}70.500%{transform:translateX(1090px)}81%{transform:translateX(900px)}100%{transform:translateX(512px)}}
+@keyframes turn{0%{transform:scaleX(-1)}20%{transform:none}70.500%,100%{transform:scaleX(-1)}}
+@keyframes lift{0%,36%,49%,86%,97%,100%{transform:rotate(-22deg)}39%,46%,89%,94%{transform:rotate(-128deg)}}
+@keyframes push{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+@keyframes leg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes buzz{from{transform:translate(-2px,1px)}to{transform:translate(2px,-1px)}}
+.room .girl,.room .gl,.room .pup{transform-box:view-box;transform-origin:0 0}
+.girl{transform:translateX(424px)}.g2{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.girl{animation:inout 24s linear infinite}.gl1{animation:st1 24s linear infinite}.gl2{animation:st2 24s linear infinite}
+.pup{animation:roll 24s ease-in-out infinite}.ghead{transform-origin:50% 100%;animation:gh 24s ease-in-out infinite}
+.gbody{transform-origin:50% 100%;animation:sigh 24s ease-in-out infinite}
+.g1,.g2{transform-origin:30% 100%}.g1{animation:g1 24s infinite}.g2{animation:g2 24s infinite}}
+@keyframes inout{0%,12.50%{transform:translateX(-90px)}27.50%,60.00%{transform:translateX(424px)}74.17%,100%{transform:translateX(-90px)}}
+@keyframes st1{0%{transform:none}12.50%{transform:rotate(0deg)}13.75%{transform:rotate(15deg)}15.00%{transform:rotate(-15deg)}16.25%{transform:rotate(15deg)}17.50%{transform:rotate(-15deg)}18.75%{transform:rotate(15deg)}20.00%{transform:rotate(-15deg)}21.25%{transform:rotate(15deg)}22.50%{transform:rotate(-15deg)}23.75%{transform:rotate(15deg)}25.00%{transform:rotate(-15deg)}26.25%{transform:rotate(15deg)}27.50%{transform:rotate(0deg)}60.00%{transform:rotate(0deg)}61.25%{transform:rotate(15deg)}62.50%{transform:rotate(-15deg)}63.75%{transform:rotate(15deg)}65.00%{transform:rotate(-15deg)}66.25%{transform:rotate(15deg)}67.50%{transform:rotate(-15deg)}68.75%{transform:rotate(15deg)}70.00%{transform:rotate(-15deg)}71.25%{transform:rotate(15deg)}72.50%{transform:rotate(-15deg)}74.17%{transform:rotate(0deg)}100%{transform:none}}
+@keyframes st2{0%{transform:none}12.50%{transform:rotate(0deg)}13.75%{transform:rotate(-15deg)}15.00%{transform:rotate(15deg)}16.25%{transform:rotate(-15deg)}17.50%{transform:rotate(15deg)}18.75%{transform:rotate(-15deg)}20.00%{transform:rotate(15deg)}21.25%{transform:rotate(-15deg)}22.50%{transform:rotate(15deg)}23.75%{transform:rotate(-15deg)}25.00%{transform:rotate(15deg)}26.25%{transform:rotate(-15deg)}27.50%{transform:rotate(0deg)}60.00%{transform:rotate(0deg)}61.25%{transform:rotate(-15deg)}62.50%{transform:rotate(15deg)}63.75%{transform:rotate(-15deg)}65.00%{transform:rotate(15deg)}66.25%{transform:rotate(-15deg)}67.50%{transform:rotate(15deg)}68.75%{transform:rotate(-15deg)}70.00%{transform:rotate(15deg)}71.25%{transform:rotate(-15deg)}72.50%{transform:rotate(15deg)}74.17%{transform:rotate(0deg)}100%{transform:none}}
+@keyframes roll{0%,30.00%{transform:none}31.67%{transform:translate(-4px,0)}33.33%{transform:translate(-3px,-5px)}35.83%{transform:translate(3px,-5px)}37.50%,44.17%{transform:translate(4px,0)}45.83%{transform:translate(3px,-5px)}48.33%{transform:translate(-3px,-5px)}50.83%,100%{transform:none}}
+@keyframes gh{0%,30.00%{transform:none}34.58%{transform:rotate(-8deg)}38.33%,44.17%{transform:rotate(6deg)}47.50%{transform:rotate(9deg)}52.50%,100%{transform:rotate(0)}}
+@keyframes sigh{0%,51.67%{transform:none}54.17%{transform:scaleY(1.03)}57.50%{transform:scaleY(.96)}59.58%,100%{transform:none}}
+@keyframes g1{0%,30.83%{opacity:0;transform:scale(.6)}32.08%,41.25%{opacity:1;transform:none}42.08%,100%{opacity:0;transform:scale(.6)}}
+@keyframes g2{0%,43.75%{opacity:0;transform:scale(.6)}45.00%,57.50%{opacity:1;transform:none}58.75%,100%{opacity:0;transform:scale(.6)}}
 .now{background:#c8202f;color:#fff;padding:20px max(5vw,16px)}
 .now .in{display:flex;flex-wrap:wrap;gap:4px 32px;justify-content:space-between;align-items:baseline}
 .now .big{font-size:26px;font-weight:600}
@@ -79,7 +109,7 @@ h3{font-size:30px;font-weight:600}
 <header>
 
 <div class="band"><div class="in"><h1>Kyler and Talia's honeymoon</h1><p>January 2 to 19, 2027. Munich, the Alps and Paris.</p></div></div>
-<svg class="room" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Cartoon of Mom and a white dog in a plaid bandana, sitting on the couch and waiting for Kyler and Talia to come home">
+<svg class="room" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Cartoon of Mom and a white dog in a plaid bandana, sitting on the couch and waiting for Kyler and Talia to come home while a man with a white beard and a black cap vacuums nonstop behind them and a grumpy teenager with crossed arms wanders in and out, rolling her eyes">
 <rect y="438" width="1200" height="62" fill="#b98257"/><path d="M0 438H1200V446H0Z" fill="#fff"/>
 <g><rect x="92" y="34" width="196" height="250" fill="#5b3a2a"/><svg x="102" y="44" width="176" height="230" viewBox="395 20 460 601" preserveAspectRatio="xMidYMid slice"><rect x="0" y="-80" width="1200" height="760" fill="#6fb3d3"/>
 <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe6f1"/></linearGradient>
@@ -107,6 +137,17 @@ h3{font-size:30px;font-weight:600}
 <path d="M596 18h8V284h-8Z" fill="#fff"/><path d="M376 284H824V300H376Z" fill="#e8dccb"/>
 <g transform="translate(930 112)"><circle r="52" fill="#c8202f"/><circle r="43" fill="#fff"/><path d="M0-37V-31M0 37V31M-37 0H-31M37 0H31" stroke="#17384f" stroke-width="4"/><path class="hr" d="M0 0V-20" stroke="#17384f" stroke-width="6" stroke-linecap="round"/><path class="mn" d="M0 0V-32" stroke="#17384f" stroke-width="4" stroke-linecap="round"/><circle r="4" fill="#c8202f"/></g>
 <g transform="translate(1020 56)"><rect width="128" height="140" fill="#fff"/><rect width="128" height="34" fill="#17384f"/><text x="64" y="24" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Days till home</text><text id="days" x="64" y="112" text-anchor="middle" font-size="66" font-weight="700" fill="#c8202f">17</text></g>
+<g transform="translate(0 448)"><g class="guy"><g class="turn">
+<g transform="translate(-6 -172)"><g class="lg lg2"><path d="M-15-8H16L13 160H-13Z" fill="#565b66"/><path d="M-14 158H16q18 2 18 14H-14Z" fill="#23262e"/></g></g><g transform="translate(8 -172)"><g class="lg"><path d="M-17-8H16L14 160H-13Z" fill="#6b717e"/><path d="M-14 158H16q18 2 18 14H-14Z" fill="#30343e"/></g></g>
+<g class="push"><path d="M-38-288Q-34-304-10-306H14Q34-304 38-286L42-168Q0-154-42-168Z" fill="#f7f7f5"/><path d="M-38-284Q0-272 39-280L39-268Q0-260-39-272ZM-40-256Q0-244 40-252V-246Q0-238-40-250ZM-40-234Q0-222 41-230V-216Q0-208-41-220ZM-41-204Q0-192 41-200V-194Q0-186-41-198ZM-42-182Q0-170 42-178V-168Q0-154-42-168Z" fill="#24272e"/>
+<path d="M-16-322H18V-300Q2-290-16-300Z" fill="#e39a80"/><path d="M-24-308 0-292 6-304 14-292 32-306 24-316H-18Z" fill="#24272e"/><circle cx="6" cy="-284" r="3" fill="#fff" stroke="#24272e"/>
+<ellipse cx="-30" cy="-362" rx="7" ry="11" fill="#e39a80"/><path d="M-30-380Q-32-330 2-326 38-328 38-380Z" fill="#f0b096"/>
+<path d="M-31-362C-34-326-22-302 6-302 34-302 42-328 40-358 34-350 28-350 24-354 14-360 6-360-2-354-12-346-24-350-31-362Z" fill="#fff"/><path d="M-31-362C-34-326-22-302 6-302-10-312-20-332-22-354Z" fill="#dfe3e6"/><path d="M0-341Q12-334 24-341 20-330 12-330 4-330 0-341Z" fill="#9c4a44"/>
+<g class="blink"><ellipse cx="2" cy="-372" rx="3.500" ry="4.500" fill="#4d7f99"/><ellipse cx="25" cy="-372" rx="3.500" ry="4.500" fill="#4d7f99"/></g><path d="M-6-381 7-379M20-379 33-381" stroke="#e8e4de" stroke-width="4" stroke-linecap="round"/><path d="M14-374Q25-358 13-357 5-357 8-364Z" fill="#e0866c"/>
+<path d="M-33-380C-36-414-16-424 4-424 28-424 40-408 39-382Z" fill="#1d1f25"/><path d="M-6-388Q30-396 60-380 62-374 54-375 26-384-6-380Z" fill="#30333c"/><path d="M-6-396 4-408 10-403 18-414 26-403 32-398" stroke="#fff" stroke-width="2.500" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(62 -218)"><g class="vac"><path d="M0-8V120" stroke="#3a3f4a" stroke-width="8" stroke-linecap="round"/><path d="M-15 92Q-15 78 0 78 15 78 15 92L19 196H-19Z" fill="#c8202f"/><path d="M-9 100H9L11 160H-11Z" fill="#f4c56a"/><g transform="translate(0 208) rotate(22)"><path d="M-26-14H20Q36-12 38 6V14H-28Z" fill="#23262e"/><path d="M8-8H26l4 9H8Z" fill="#fff3b8"/></g></g></g>
+<path d="M-24-284Q-4-296 10-278L20-246 62-228Q70-220 62-211L10-222Q-4-226-8-238Z" fill="#f7f7f5"/><path d="M-20-272Q0-282 14-264L17-256Q0-270-16-260ZM-12-248Q4-256 20-246L26-243 20-232Q6-242-8-236Z" fill="#24272e"/><path d="M26-243 62-228Q72-219 62-210L22-219Z" fill="#f0b096"/><circle cx="62" cy="-219" r="11" fill="#f0b096"/></g></g>
+<text class="vr" x="0" y="-440" text-anchor="middle">VRRRRR</text></g></g>
 <g><path d="M968 446V250" stroke="#17384f" stroke-width="7"/><path d="M930 446h76" stroke="#17384f" stroke-width="9" stroke-linecap="round"/><path d="M936 200h64l22 62H914Z" fill="#f4c56a"/></g>
 <ellipse cx="600" cy="478" rx="330" ry="18" fill="#7f4f33" opacity=".35"/>
 <path d="M372 290Q374 254 412 254H590Q600 254 600 264 600 254 610 254H788Q826 254 828 290V440H372Z" fill="#5d342c"/><path d="M600 264V380" stroke="#43231d" stroke-width="4"/><path d="M392 282Q396 266 416 266H570" stroke="#875347" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -132,6 +173,19 @@ h3{font-size:30px;font-weight:600}
 <g class="blink b2"><ellipse cx="523" cy="198" rx="4.500" ry="5.500" fill="#34566b"/><ellipse cx="557" cy="198" rx="4.500" ry="5.500" fill="#34566b"/><circle cx="524.500" cy="196" r="1.600" fill="#fff"/><circle cx="558.500" cy="196" r="1.600" fill="#fff"/></g>
 <g fill="#ffffff55" stroke="#7a5f80" stroke-width="3.500"><rect x="508" y="187" width="28" height="21" rx="9"/><rect x="544" y="187" width="28" height="21" rx="9"/><path d="M536 195q4-3 8 0" fill="none"/></g><path d="M514 181q9-6 18-2M548 179q9-4 18 2" stroke="#4e2a27" stroke-width="3" fill="none" stroke-linecap="round"/>
 <path d="M540 204q5 8-1 9" stroke="#d7977b" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M522 219Q540 225 558 219 554 237 540 237 526 237 522 219Z" fill="#fff" stroke="#b9504f" stroke-width="2.500" stroke-linejoin="round"/></g></g>
+<g transform="translate(0 486)"><g class="girl"><g transform="translate(-14 -146)"><g class="gl gl1"><path d="M-17-10H17L13 134H-12Z" fill="#7f9dbd"/><path d="M-15 130H14Q20 136 20 146H-17Z" fill="#fff"/><path d="M-17 142H20V147H-17Z" fill="#b9c4cc"/></g></g><g transform="translate(14 -146)"><g class="gl gl2"><path d="M-17-10H17L13 134H-12Z" fill="#8fadcb"/><path d="M-15 130H14Q20 136 20 146H-17Z" fill="#fff"/><path d="M-17 142H20V147H-17Z" fill="#b9c4cc"/></g></g>
+<g class="gbody"><path d="M-34-232Q-30-246-12-248H12Q30-246 34-232L32-142H-32Z" fill="#46506f"/><path d="M-33-222H33M-33-208H33M-32-194H32M-32-180H32M-32-166H32M-32-152H32" stroke="#fff" stroke-width="3"/>
+<path d="M-11-262H11V-246Q0-234-11-246Z" fill="#e8b79f"/><path d="M-12-248Q0-228 12-248" stroke="#d8a844" stroke-width="2" fill="none"/>
+<path d="M-32-238Q-46-232-48-206L-28-198-24-226ZM32-238Q46-232 48-206L28-198 24-226Z" fill="#3b4562"/><path d="M-46-220-27-213M46-220 27-213" stroke="#fff" stroke-width="3"/>
+<path d="M-47-207Q-50-180-36-176L18-184 16-197-26-192-29-199ZM47-207Q50-172 34-168L-22-176-20-190 26-186 29-199Z" fill="#f4c9b3" stroke="#d9a48b" stroke-width="1.500"/><path d="M-20-191-9-189-10-174-21-176Z" fill="#fff" stroke="#b9c4cc"/><circle cx="18" cy="-190" r="7" fill="#f4c9b3"/>
+<g class="ghead"><path d="M20-300Q44-296 42-262 40-240 30-232 34-256 22-272Z" fill="#c79f62"/><ellipse cy="-296" rx="34" ry="34" fill="#d9b577"/><ellipse cx="-31" cy="-288" rx="5" ry="8" fill="#e8b79f"/><ellipse cx="31" cy="-288" rx="5" ry="8" fill="#e8b79f"/>
+<path d="M-30-300Q-30-324 0-324 30-324 30-300 30-270 14-258 0-250-14-258-30-270-30-300Z" fill="#f7d0bb"/><path d="M0-326C-20-326-32-312-31-290-26-304-14-312 0-319 14-312 26-304 31-290 32-312 20-326 0-326Z" fill="#d9b577"/>
+<ellipse cx="-13" cy="-289" rx="8.500" ry="7" fill="#fff"/><ellipse cx="13" cy="-289" rx="8.500" ry="7" fill="#fff"/><g class="pup"><circle cx="-13" cy="-287" r="3.800" fill="#4a6572"/><circle cx="13" cy="-287" r="3.800" fill="#4a6572"/></g>
+<path d="M-23-289Q-22-298-13-298-4-298-3-289ZM3-289Q4-298 13-298 22-298 23-289Z" fill="#e9b9a2" transform="translate(0 -2)"/><path d="M-24-291H-3M3-291H24" stroke="#5a4334" stroke-width="2.500" stroke-linecap="round"/><path d="M-23-300-5-297M5-297 23-300" stroke="#a37c4c" stroke-width="3.500" stroke-linecap="round"/>
+<path d="M0-284Q5-276-1-275" stroke="#dc9f88" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M-9-262Q0-270 11-264" stroke="#b5615c" stroke-width="3.500" fill="none" stroke-linecap="round"/>
+<path d="M-31-280V-272M31-280V-272" stroke="#d8a844" stroke-width="2"/><path transform="translate(-31 -266)" d="M0-6 1.800-2 6-2 2.700 1 4 6 0 3-4 6-2.700 1-6-2-1.800-2Z" fill="#e2b13c"/><path transform="translate(31 -266)" d="M0-6 1.800-2 6-2 2.700 1 4 6 0 3-4 6-2.700 1-6-2-1.800-2Z" fill="#e2b13c"/>
+<path d="M-31-326Q-31-334-20-334-4-334-2-328H2Q4-334 20-334 31-334 31-326 30-314 17-314 4-314 2-325H-2Q-4-314-17-314-30-314-31-326Z" fill="#1d1f25"/><path d="M-25-328-17-330M9-328 17-330" stroke="#6b7785" stroke-width="2.500" stroke-linecap="round"/></g></g>
+<g class="say g1"><path d="M-34-386H32Q44-386 44-374V-354Q44-342 32-342H8L-2-328-8-342H-34Q-46-342-46-354V-374Q-46-386-34-386Z" fill="#fff" stroke="#17384f" stroke-width="3"/><text x="-1" y="-356" text-anchor="middle">Ugh.</text></g><g class="say g2"><path d="M-34-386H74Q86-386 86-374V-354Q86-342 74-342H8L-2-328-8-342H-34Q-46-342-46-354V-374Q-46-386-34-386Z" fill="#fff" stroke="#17384f" stroke-width="3"/><text x="20" y="-356" text-anchor="middle">So. Loud.</text></g></g></g>
 <g class="say dsay"><path d="M652 32H782Q794 32 794 44V72Q794 84 782 84H716L702 104 698 84H652Q640 84 640 72V44Q640 32 652 32Z" fill="#fff" stroke="#17384f" stroke-width="3"/><text id="dt" x="717" y="66" text-anchor="middle">Is it them?</text></g>
 <g class="say msay"><path d="M420 32H594Q606 32 606 44V72Q606 84 594 84H556L546 108 536 84H420Q408 84 408 72V44Q408 32 420 32Z" fill="#fff" stroke="#17384f" stroke-width="3"/><text id="mt" x="507" y="66" text-anchor="middle">Not yet, sweetie</text></g>
 </svg>
